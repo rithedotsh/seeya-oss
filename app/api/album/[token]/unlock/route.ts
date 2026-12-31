@@ -13,6 +13,7 @@ import {
 } from '@/lib/album'
 import { makeToken, rsvpCookieOptions } from '@/lib/form'
 import { getOrigin } from '@/lib/session'
+import { hit } from '@/lib/rate-limit'
 
 // Guests type the host's password here. A right answer leaves a cookie so they stay in on this phone.
 export async function POST(request: NextRequest, ctx: { params: Promise<{ token: string }> }) {
@@ -22,6 +23,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
 
   const ipKey = ipKeyOf(request)
   if (await tooManyTries(album.id, ipKey))
+    return json({ error: 'Too many tries. Wait a few minutes, or ask the host for the password.' }, 429)
+
+  // Across all networks, too: stops guessing spread over many IPs. Far above a real party's sign-ins.
+  if (!(await hit(`album:unlock:${album.id}`, 300, 3600)))
     return json({ error: 'Too many tries. Wait a few minutes, or ask the host for the password.' }, 429)
 
   const body = await request.json().catch(() => ({}))

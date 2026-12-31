@@ -95,10 +95,17 @@ function clip(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
-export async function GET(_request: Request, ctx: { params: Promise<{ slug: string }> }) {
+export async function GET(request: Request, ctx: { params: Promise<{ slug: string }> }) {
   const { slug } = await ctx.params
   const [event] = await db.select().from(events).where(eq(events.slug, slug)).limit(1)
   if (!event || event.status === 'archived') return new Response('Not found', { status: 404 })
+
+  // Drawing the image is heavy. Only the current ?v= is drawn (and cached); any other query
+  // string is sent there, so random query strings can't skip the cache and burn CPU.
+  const url = new URL(request.url)
+  const v = event.updatedAt.getTime().toString(36)
+  if (url.search !== `?v=${v}`)
+    return Response.redirect(new URL(`/i/${encodeURIComponent(slug)}/og?v=${v}`, url), 307)
 
   const night = isNight(event.theme)
   const sky = night && event.photos.length === 0

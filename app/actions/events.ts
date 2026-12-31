@@ -1,6 +1,6 @@
 'use server'
 
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
@@ -30,12 +30,34 @@ import { TEMPLATES } from '@/lib/templates'
 import { makeToken, str } from '@/lib/form'
 import { themeOf } from '@/lib/invite'
 import { safeUrl } from '@/lib/messages'
+import { hit } from '@/lib/rate-limit'
+import { deleteEventMedia } from '@/lib/event-cleanup'
+
+// Generous for real hosts; stops a script from filling the database with parties.
+const MAX_NEW_EVENTS_PER_DAY = 25
+const MAX_EVENTS_PER_ACCOUNT = 500
+
+// Custom invite links can't pose as Seeya itself or as a bank or payment service.
+const RESERVED_SLUG_WORDS = [
+  'seeya', 'admin', 'administrator', 'support', 'help', 'login', 'signin', 'sign-in', 'signup', 'sign-up',
+  'account', 'verify', 'verification', 'password', 'security', 'billing', 'payment', 'refund', 'invoice',
+  'official', 'staff', 'paypal', 'venmo', 'zelle', 'cashapp', 'bank', 'chase', 'wellsfargo', 'apple',
+  'google', 'amazon', 'microsoft', 'facebook', 'instagram', 'whatsapp', 'netflix', 'irs', 'crypto',
+  'bitcoin', 'wallet', 'giftcard', 'gift-card',
+]
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const TIME = /^\d{2}:\d{2}$/
 
 export async function createEvent(formData: FormData) {
   const userId = await getUserId()
+  if (!(await hit(`events:new:${userId}`, MAX_NEW_EVENTS_PER_DAY, 86400)))
+    throw new Error('You have made a lot of parties today. Please try again tomorrow.')
+  const [{ total }] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(events)
+    .where(eq(events.userId, userId))
+  if (total >= MAX_EVENTS_PER_ACCOUNT) throw new Error('This account has reached the party limit.')
   const title = str(formData, 'title', 120) || 'Untitled party'
   const kindRaw = str(formData, 'kind')
   const kind = (kindRaw in EVENT_KINDS ? kindRaw : 'other') as EventKind
@@ -266,7 +288,9 @@ export async function rotateLink(eventId: string) {
 
 export async function deleteEvent(eventId: string) {
   const userId = await getUserId()
-  await getOwnedEvent(eventId, userId)
+  const event = await getOwnedEvent(eventId, userId)
+  // Photos, videos and the album go too, so nothing stays reachable after the party is deleted.
+  await deleteEventMedia(event)
   await Promise.all([
     db.delete(rsvps).where(and(eq(rsvps.eventId, eventId), eq(rsvps.userId, userId))),
     db.delete(guests).where(and(eq(guests.eventId, eventId), eq(guests.userId, userId))),
@@ -300,6 +324,11 @@ export async function setCustomLink(eventId: string, _prev: LinkState, formData:
   if (slug.length < 3 || slug.length > 40)
     return { ok: false, message: 'Use 3 to 40 letters, numbers or dashes.' }
   if (slug === current.slug) return { ok: true, message: 'That’s already your link.' }
+  const words = slug.split('-')
+  if (RESERVED_SLUG_WORDS.some((w) => (w.includes('-') ? slug.includes(w) : words.includes(w))))
+    return { ok: false, message: 'That link uses a word we keep reserved. Try your names or the occasion.' }
+  if (!(await hit(`slug:${userId}`, 20, 3600)))
+    return { ok: false, message: 'Too many link changes. Please try again in an hour.' }
   const [taken] = await db.select({ id: events.id }).from(events).where(eq(events.slug, slug)).limit(1)
   if (taken) return { ok: false, message: 'That link is taken. Try adding a word or the year.' }
   await db

@@ -5,7 +5,7 @@ import { cookies, headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { sendPushToUser } from '@/lib/push'
-import { sendText } from '@/lib/sms'
+import { sendText, textsEnabled } from '@/lib/sms'
 import { db } from '@/lib/db'
 import { events, guests, rsvps } from '@/lib/db/schema'
 import { isRsvpOpen } from '@/lib/event-utils'
@@ -14,6 +14,10 @@ import { ALLERGENS, DIETS, formatKids, parseKids } from '@/lib/guest-details'
 import { getOrigin, getUserId } from '@/lib/session'
 import { track } from '@/lib/insights'
 import { onRsvp } from '@/lib/watch'
+import { allow, currentIpKey, hit, SLOW_DOWN } from '@/lib/rate-limit'
+
+// Most real parties get a few dozen replies; this only stops scripted floods.
+const MAX_REPLIES_PER_EVENT = 1500
 
 export type RsvpState = {
   ok: boolean
@@ -39,6 +43,11 @@ export async function submitRsvp(
   if (!event) return { ok: false, message: 'This invite link is no longer active.' }
   if (!isRsvpOpen(event)) return { ok: false, message: 'Replies are closed for this event.' }
 
+  const ip = await currentIpKey()
+  // A family on one Wi-Fi can still reply many times; a script can't flood the list.
+  if (!(await allow([`rsvp:${event.id}:${ip}`, 15, 600], [`rsvp:${ip}`, 60, 3600])))
+    return { ok: false, message: SLOW_DOWN }
+
   const name = str(formData, 'name', 80)
   const statusRaw = str(formData, 'status')
   if (!name) return { ok: false, message: 'Please tell us your name.' }
@@ -46,7 +55,7 @@ export async function submitRsvp(
     return { ok: false, message: 'Let us know if you can make it.' }
   const status = statusRaw as 'going' | 'maybe' | 'no'
   const phone = str(formData, 'phone', 30)
-  // The number is optional. When given, it lets the same guest update their reply from another device.
+  // The number is optional. The host sees it, and it can get a confirmation text when texting is on.
   const phoneMatch = phone ? phoneKey(phone) : null
   if (phone && !phoneMatch) return { ok: false, message: 'That mobile number looks incomplete. Fix it or leave it blank.' }
 
@@ -75,20 +84,18 @@ export async function submitRsvp(
         .where(and(eq(rsvps.eventId, event.id), eq(rsvps.editToken, existingToken)))
         .limit(1)
     : []
-  // Same number replying again from another phone or browser updates the earlier reply.
-  const [byPhone] = byToken || !phoneMatch
-    ? []
-    : await db
-        .select()
-        .from(rsvps)
-        .where(
-          and(
-            eq(rsvps.eventId, event.id),
-            sql`right(regexp_replace(coalesce(${rsvps.phone}, ''), '[^0-9]', '', 'g'), 10) = ${phoneMatch}`,
-          ),
-        )
-        .limit(1)
-  const existing = byToken ?? byPhone
+  // A reply is only ever changed from the browser (or /r/ link) that made it. Matching on a
+  // phone number alone would let anyone who knows a guest's number take over their reply.
+  const existing = byToken
+
+  if (!existing) {
+    const [{ n }] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(rsvps)
+      .where(eq(rsvps.eventId, event.id))
+    if (n >= MAX_REPLIES_PER_EVENT)
+      return { ok: false, message: 'This invite has stopped taking new replies. Please contact the host.' }
+  }
 
   let waitlisted = false
   if (status === 'going' && event.kidsCap && kids > 0) {
@@ -163,7 +170,8 @@ export async function submitRsvp(
   revalidatePath(`/events/${event.id}`, 'layout')
 
   const changed = !existing || existing.status !== status || existing.adults + existing.kids !== adults + kids
-  if (changed) {
+  // Cap pushes per event so a burst of replies can't buzz the host's phone nonstop.
+  if (changed && (await hit(`push:rsvp:${event.id}`, 30, 600))) {
     const party = adults + kids
     const verb =
       status === 'going'
@@ -190,7 +198,18 @@ export async function submitRsvp(
     status === 'no'
       ? `Thanks ${firstName}, we've let the host know you can't make ${event.title}. Change your mind? ${origin}/r/${editToken}`
       : `Thanks ${firstName}! ${waitlisted ? "You're on the waitlist for" : status === 'maybe' ? "You're a maybe for" : "You're on the list for"} ${event.title}${party ? ` (party of ${party})` : ''}. Change your reply anytime: ${origin}/r/${editToken} Reply STOP to opt out.`
-  after(() => sendText(phone, confirmation))
+  // Text only for a brand new reply, and within daily caps per number, per event and overall,
+  // so the form can't be used to send unlimited texts to any number.
+  if (!existing && phoneMatch && textsEnabled)
+    after(async () => {
+      const ok = await allow(
+        [`sms:to:${phoneMatch}`, 2, 86400],
+        [`sms:event:${event.id}`, 100, 86400],
+        [`sms:ip:${ip}`, 5, 86400],
+        ['sms:all', 1000, 86400],
+      )
+      if (ok) await sendText(phone, confirmation)
+    })
 
   const message =
     status === 'no'

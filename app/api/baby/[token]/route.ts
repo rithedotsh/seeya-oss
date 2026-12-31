@@ -6,6 +6,8 @@ import { db } from '@/lib/db'
 import { babyPhotos } from '@/lib/db/schema'
 import { makeToken } from '@/lib/form'
 import { putFile } from '@/lib/storage'
+import { looksLikeMedia } from '@/lib/album'
+import { allow, currentIpKey } from '@/lib/rate-limit'
 
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -21,6 +23,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
   if (!game.uploadsOpen)
     return NextResponse.json({ error: 'Photo collection is closed. Thank you!' }, { status: 400 })
 
+  // A whole family may share one Wi-Fi, so this only stops scripted floods.
+  if (!(await allow([`baby:up:${game.id}:${await currentIpKey(request.headers)}`, 40, 3600])))
+    return NextResponse.json({ error: 'Too many photos from your network. Try again in a while.' }, { status: 429 })
+
   const form = await request.formData()
   const name = cleanName(typeof form.get('name') === 'string' ? (form.get('name') as string) : '')
   const file = form.get('file')
@@ -29,6 +35,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     return NextResponse.json({ error: 'Use a JPG, PNG or WebP photo.' }, { status: 400 })
   if (file.size > MAX_BABY_PHOTO_BYTES)
     return NextResponse.json({ error: 'That photo is too large.' }, { status: 400 })
+
+  const start = new Uint8Array(await file.slice(0, 32).arrayBuffer())
+  if (!looksLikeMedia(start, 'photo'))
+    return NextResponse.json({ error: 'Use a JPG, PNG or WebP photo.' }, { status: 400 })
 
   const [{ n }] = await db.select({ n: count() }).from(babyPhotos).where(eq(babyPhotos.gameId, game.id))
   if (n >= MAX_BABY_PHOTOS)

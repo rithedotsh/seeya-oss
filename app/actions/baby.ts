@@ -16,6 +16,7 @@ import {
 import { db } from '@/lib/db'
 import { babyGames, babyGuesses, babyPhotos } from '@/lib/db/schema'
 import { rsvpCookieOptions, str, UUID } from '@/lib/form'
+import { allow, currentIpKey } from '@/lib/rate-limit'
 import { getOrigin, getOwnedEvent, getUserId } from '@/lib/session'
 import { removeStoredFiles } from '@/lib/storage'
 
@@ -143,6 +144,8 @@ export async function submitGuesses(token: string, _prev: GuessState, formData: 
 
   const name = cleanName(str(formData, 'player', 80))
   if (!name) return { ok: false, message: 'Add your name so we can score you.' }
+  if (!(await allow([`baby:guess:${game.id}:${await currentIpKey()}`, 60, 3600], [`baby:guess:${game.id}`, 2000, 86400])))
+    return { ok: false, message: 'Too many answers from your network. Try again in a few minutes.' }
 
   const photos = await gamePhotos(game.id)
   const allowed = new Map(nameChoices(game, photos).map((n) => [nameKey(n), n]))

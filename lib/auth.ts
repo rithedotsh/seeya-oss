@@ -45,6 +45,8 @@ export const auth = betterAuth({
       })
       await sendEmail({ to: user.email, subject: 'Reset your Seeya password', text, html })
     },
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
   },
   trustedOrigins: [
     ...(process.env.NODE_ENV === 'development'
@@ -94,8 +96,34 @@ export const auth = betterAuth({
       later(() => onSignInFailed(email, { headers }))
     }),
   },
+  // Counts live in the database so every serverless instance shares them
+  // (the default in-memory store resets per instance and barely limits anything).
+  rateLimit: {
+    enabled: process.env.NODE_ENV === 'production',
+    storage: 'database',
+    window: 60,
+    max: 60,
+    customRules: {
+      '/sign-in/email': { window: 300, max: 10 },
+      '/sign-up/email': { window: 3600, max: 5 },
+      '/forget-password': { window: 3600, max: 5 },
+      '/request-password-reset': { window: 3600, max: 5 },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
+  },
+  // Which header holds the visitor's IP for the limits above, matching lib/client-ip.ts.
+  // Vercel sets its header itself, so visitors can't fake their IP to dodge limits. Elsewhere
+  // x-forwarded-for is only trusted behind a proxy that overwrites it (TRUST_PROXY=1).
+  advanced: {
+    ipAddress: {
+      ipAddressHeaders: process.env.VERCEL
+        ? ['x-vercel-forwarded-for', 'x-forwarded-for']
+        : process.env.TRUST_PROXY === '1'
+          ? ['x-forwarded-for', 'x-real-ip']
+          : ['x-real-ip'],
+    },
   },
 })
