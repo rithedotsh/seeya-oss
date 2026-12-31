@@ -24,7 +24,8 @@ export async function adminUserIds() {
     const { rows } = await pool.query(`select "id" from "user" where lower("email") = any($1)`, [emails])
     ids = rows.map((r) => r.id as string)
   }
-  cache = { ids, at: Date.now() }
+  // An admin who has not signed up yet would otherwise stay locked out for the full 5 minutes.
+  cache = { ids, at: ids.length < emails.length ? Date.now() - 4.5 * 60_000 : Date.now() }
   return ids
 }
 

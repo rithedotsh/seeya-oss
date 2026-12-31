@@ -4,6 +4,7 @@
 import { createHmac } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { insightsEnabled, recentCount, track, type TrackInput } from '@/lib/insights'
+import { emailAdmins } from '@/lib/admin-email'
 import { alertAdmins, notifyAdmins } from '@/lib/notify'
 
 // A few of the most common throwaway-email services. Not a block list, just a hint in the alert.
@@ -42,12 +43,31 @@ export async function onSignup(user: { id: string; name: string; email: string }
     await alertAdmins('signup-wave', 'all', `${rows[0].hour} sign-ups in the last hour. Big news, or a bot. Individual sign-up pings are paused for now.`, 1)
     return
   }
-  await notifyAdmins({
-    title: '🎉 New Seeya host',
-    body: `${user.name || 'Someone'} (@${emailDomain(user.email)}) just signed up${info ? ` ${where(info.country, info.device)}` : ''}. That's host #${total}.${disposable ? ' Uses a throwaway email.' : ''}`,
-    url: '/admin',
-    tag: `signup-${user.id}`,
-  })
+  const from = info ? where(info.country, info.device) : ''
+  await Promise.all([
+    notifyAdmins({
+      title: '🎉 New Seeya host',
+      body: `${user.name || 'Someone'} (@${emailDomain(user.email)}) just signed up${from ? ` ${from}` : ''}. That's host #${total}.${disposable ? ' Uses a throwaway email.' : ''}`,
+      url: '/admin',
+      tag: `signup-${user.id}`,
+    }),
+    emailAdmins({
+      subject: `New Seeya host: ${user.name || user.email}`,
+      intro: `${user.name || 'Someone'} just created an account. That's host #${total}.`,
+      sections: [
+        {
+          heading: 'New account',
+          rows: [
+            ['Name', user.name || '-'],
+            ['Email', user.email],
+            ['From', from || 'unknown'],
+            ['Throwaway email', disposable ? 'yes' : 'no'],
+          ],
+        },
+      ],
+      link: '/admin',
+    }),
+  ])
 }
 
 export async function onSignIn(userId: string, input: TrackInput) {
@@ -78,10 +98,45 @@ export async function onEventCreated(userId: string, eventId: string, input: Tra
   if (!insightsEnabled()) return
   await track('event_created', { ...input, userId, eventId, path: '/events' })
   const n = await recentCount('event_created', 'userId', userId, 60)
+  const { rows } = await pool.query(
+    `select u."email", u."name", e."title", e."kind", e."startsAt", e."timezone",
+       (select count(*)::int from events x where x."userId" = u."id") as parties,
+       (select count(*)::int from events) as total
+     from events e join "user" u on u."id" = e."userId" where e."id" = $1`,
+    [eventId],
+  )
+  const r = rows[0]
   if (n >= 10) {
-    const { rows } = await pool.query(`select "email" from "user" where "id" = $1`, [userId])
-    await alertAdmins('event-burst', userId, `${rows[0]?.email ?? 'One account'} made ${n} parties in the last hour. Could be spam invites.`)
+    await alertAdmins('event-burst', userId, `${r?.email ?? 'One account'} made ${n} parties in the last hour. Could be spam invites.`)
+    return
   }
+  if (!r) return
+  const when = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: r.timezone || 'UTC' }).format(r.startsAt)
+  await Promise.all([
+    notifyAdmins({
+      title: '🥳 New party on Seeya',
+      body: `${r.name || r.email} made "${r.title}" for ${when}. Party #${r.total} on the site.`,
+      url: '/admin',
+      tag: `party-${eventId}`,
+    }),
+    emailAdmins({
+      subject: `New party: ${r.title}`,
+      intro: `${r.name || r.email} just made a party. That's party #${r.total} on the site.`,
+      sections: [
+        {
+          heading: 'New party',
+          rows: [
+            ['Title', r.title],
+            ['Kind', r.kind],
+            ['When', when],
+            ['Host', `${r.name || '-'} (${r.email})`],
+            ["Host's parties so far", String(r.parties)],
+          ],
+        },
+      ],
+      link: '/admin',
+    }),
+  ])
 }
 
 export async function onRsvp(eventId: string, input: TrackInput & { status: string; isNew: boolean }) {

@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { AdminTools } from '@/components/admin-test-emails'
 import { cn } from '@/lib/utils'
 
-// Tabs across the admin pages.
+// Tabs across the admin pages, with the occasional tools tucked in a menu on the right.
 export function AdminNav({ current }: { current: 'overview' | 'reports' }) {
   const tabs = [
     { key: 'overview', href: '/admin', label: 'Overview' },
@@ -27,6 +28,7 @@ export function AdminNav({ current }: { current: 'overview' | 'reports' }) {
           ))}
         </ul>
       </nav>
+      <AdminTools />
     </div>
   )
 }
