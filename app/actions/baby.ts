@@ -1,6 +1,5 @@
 'use server'
 
-import { del } from '@vercel/blob'
 import { and, eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
@@ -18,6 +17,7 @@ import { db } from '@/lib/db'
 import { babyGames, babyGuesses, babyPhotos } from '@/lib/db/schema'
 import { rsvpCookieOptions, str, UUID } from '@/lib/form'
 import { getOrigin, getOwnedEvent, getUserId } from '@/lib/session'
+import { removeStoredFiles } from '@/lib/storage'
 
 // --- Host --------------------------------------------------------------------
 
@@ -79,7 +79,7 @@ export async function deletePhoto(eventId: string, photoId: string) {
     .delete(babyPhotos)
     .where(and(eq(babyPhotos.id, photoId), eq(babyPhotos.gameId, game.id)))
     .returning({ pathname: babyPhotos.pathname })
-  if (photo) await del(photo.pathname).catch((error) => console.error('Blob delete failed:', error))
+  if (photo) await removeStoredFiles([photo.pathname])
   refresh(eventId)
 }
 

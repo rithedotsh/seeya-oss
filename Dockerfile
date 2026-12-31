@@ -23,7 +23,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    ALBUM_LOCAL_DIR=/data/album
+    STORAGE_DIR=/data/album
 WORKDIR /app
 RUN groupadd --system seeya && useradd --system --gid seeya seeya \
  && mkdir -p /data/album && chown -R seeya:seeya /data

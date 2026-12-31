@@ -6,7 +6,6 @@ import {
   deviceCookie,
   hashKey,
   json,
-  localStorageMode,
   MAX_ALBUM_ITEMS,
   MAX_PHOTO_BYTES,
   MAX_VIDEO_BYTES,
@@ -15,11 +14,13 @@ import {
   openAlbum,
   removeFiles,
   safeFileName,
+  uploadMode,
 } from '@/lib/album'
 import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { makeToken, rsvpCookieOptions } from '@/lib/form'
 import { getOrigin } from '@/lib/session'
+import { presignedPut } from '@/lib/storage'
 
 // Step 1 of an upload: reserve a spot and get the file names to upload to.
 export async function POST(request: NextRequest, ctx: { params: Promise<{ token: string }> }) {
@@ -81,9 +82,21 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     })
     .returning()
 
+  const mode = uploadMode()
+  // S3: hand out one signed PUT URL per file. finish checks the stored sizes afterwards.
+  const urls =
+    mode === 's3'
+      ? {
+          orig: await presignedPut(item.origPath, item.contentType),
+          view: item.viewPath ? await presignedPut(item.viewPath, 'image/jpeg') : null,
+          thumb: item.thumbPath ? await presignedPut(item.thumbPath, 'image/jpeg') : null,
+        }
+      : undefined
+
   return json({
     id: item.id,
-    mode: localStorageMode() ? 'local' : 'blob',
+    mode,
+    urls,
     orig: item.origPath,
     view: item.viewPath,
     thumb: item.thumbPath,

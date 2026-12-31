@@ -14,8 +14,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://seeya:${POSTGRES_PASSWORD:-seeya}@db:5432/seeya
-      ALBUM_LOCAL_FILES: "1"
-      ALBUM_LOCAL_DIR: /data/album
+      STORAGE_DIR: /data/album
     volumes:
       - uploads:/data
     depends_on:

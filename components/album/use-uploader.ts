@@ -18,7 +18,9 @@ export type UploadJob = {
 
 type Plan = {
   id: string
-  mode: 'local' | 'blob'
+  mode: 'local' | 'blob' | 's3'
+  /** S3 only: a signed URL to PUT each file to. */
+  urls?: { orig: string; view: string | null; thumb: string | null }
   orig: string
   view: string | null
   thumb: string | null
@@ -40,17 +42,18 @@ const PREPARE_MS = 20_000
 
 class Stalled extends Error {}
 
-function putLocal(
-  token: string,
-  id: string,
-  pathname: string,
+/** PUTs a file with progress: to this server (local disk) or to a signed S3 URL. */
+function putXhr(
+  url: string,
   body: Blob,
+  contentType: string | null,
   onProgress: (f: number) => void,
   signal: AbortSignal,
 ) {
   return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', `/api/album/${token}/local?id=${id}&path=${encodeURIComponent(pathname)}`)
+    xhr.open('PUT', url)
+    if (contentType) xhr.setRequestHeader('Content-Type', contentType)
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total)
     xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error('Upload failed')))
     xhr.onerror = () => reject(new Error('Upload failed'))
@@ -69,7 +72,13 @@ async function send(
   onProgress: (f: number) => void,
   signal: AbortSignal,
 ) {
-  if (plan.mode === 'local') return putLocal(token, plan.id, pathname, body, onProgress, signal)
+  if (plan.mode === 'local')
+    return putXhr(`/api/album/${token}/local?id=${plan.id}&path=${encodeURIComponent(pathname)}`, body, null, onProgress, signal)
+  if (plan.mode === 's3') {
+    const url = pathname === plan.orig ? plan.urls?.orig : pathname === plan.view ? plan.urls?.view : plan.urls?.thumb
+    if (!url) throw new Error('Upload not allowed.')
+    return putXhr(url, body, type, onProgress, signal)
+  }
   await blobUpload(pathname, body, {
     access: 'private',
     handleUploadUrl: `/api/album/${token}/blob`,

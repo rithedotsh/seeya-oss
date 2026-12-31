@@ -1,7 +1,4 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import path from 'node:path'
-import { del, get, head } from '@vercel/blob'
 import { and, desc, eq, ne, or } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
@@ -11,6 +8,7 @@ import { fileKey } from '@/lib/album-media'
 import { makeToken } from '@/lib/form'
 import { features } from '@/lib/features'
 import { getSession } from '@/lib/session'
+import { openStoredFile, removeStoredFiles, sendStoredFile, storageDriver, storedFileSize } from '@/lib/storage'
 
 export const MAX_ALBUM_ITEMS = 3000
 export const MAX_PHOTO_BYTES = 60 * 1024 * 1024
@@ -261,128 +259,20 @@ export async function clearFails(albumId: string, ipKey: string) {
 }
 
 // --- File storage --------------------------------------------------------------
-// Files live in the private Blob store. Running locally without a Blob token,
-// they go to .album-local/ instead so the whole flow can be tried offline.
-// Self-hosted (Docker): set ALBUM_LOCAL_FILES=1 and ALBUM_LOCAL_DIR to a mounted volume.
+// Files go through lib/storage (Vercel Blob, S3-compatible or this server's disk).
 
-export const localStorageMode = () =>
-  !process.env.BLOB_READ_WRITE_TOKEN && (process.env.NODE_ENV === 'development' || process.env.ALBUM_LOCAL_FILES === '1')
-const LOCAL_ROOT = path.resolve(/*turbopackIgnore: true*/ process.env.ALBUM_LOCAL_DIR || path.join(process.cwd(), '.album-local'))
+/** How the browser uploads: straight to Vercel Blob, to a signed S3 URL, or through this server. */
+export const uploadMode = () => storageDriver()
 
-function localFile(pathname: string) {
-  const file = path.join(/*turbopackIgnore: true*/ LOCAL_ROOT, pathname)
-  if (!file.startsWith(LOCAL_ROOT + path.sep)) throw new Error('Bad path')
-  return file
-}
-
-export async function writeLocal(pathname: string, body: ArrayBuffer, contentType: string) {
-  const file = localFile(pathname)
-  await mkdir(path.dirname(file), { recursive: true })
-  await writeFile(file, Buffer.from(body))
-  await writeFile(`${file}.type`, contentType)
-}
-
-/** Size of a stored file, or null when it is not there. */
-export async function storedSize(pathname: string) {
-  if (localStorageMode()) {
-    try {
-      return (await stat(localFile(pathname))).size
-    } catch {
-      return null
-    }
-  }
-  try {
-    return (await head(pathname)).size
-  } catch {
-    return null
-  }
-}
-
-export async function removeFiles(paths: (string | null | undefined)[]) {
-  const list = paths.filter((p): p is string => !!p)
-  if (!list.length) return
-  if (localStorageMode()) {
-    await Promise.all(list.map((p) => rm(localFile(p), { force: true }).catch(() => undefined)))
-    return
-  }
-  await del(list).catch((error) => console.error('Album blob delete failed:', error))
-}
-
+export const storedSize = storedFileSize
+export const removeFiles = removeStoredFiles
 /** Opens a stored file as a web stream, for the zip download. */
-export async function openFile(pathname: string): Promise<ReadableStream<Uint8Array> | null> {
-  if (localStorageMode()) {
-    try {
-      const buf = await readFile(localFile(pathname))
-      return new Blob([buf]).stream()
-    } catch {
-      return null
-    }
-  }
-  const result = await get(pathname, { access: 'private' })
-  return result?.statusCode === 200 ? result.stream : null
-}
+export const openFile = openStoredFile
 
-/**
- * Streams a file to the browser. Passes Range through so videos can seek and
- * so iPhones (which only play video with range support) can play them.
- */
-export async function sendFile(pathname: string, request: Request, opts: { download?: string; type?: string } = {}) {
-  const range = request.headers.get('range')
-  const disposition: Record<string, string> = opts.download
-    ? { 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(opts.download)}` }
-    : {}
+/** Streams a file to the browser, with Range support for video. */
+export function sendFile(pathname: string, request: Request, opts: { download?: string; type?: string } = {}) {
   // Paths are random and never reused, so the browser can keep files for a while.
-  const cache: Record<string, string> = { 'Cache-Control': 'private, max-age=86400, immutable', 'Accept-Ranges': 'bytes', ...disposition }
-
-  if (localStorageMode()) {
-    try {
-      const file = localFile(pathname)
-      const buf = await readFile(file)
-      const type = opts.type ?? (await readFile(`${file}.type`, 'utf8').catch(() => 'application/octet-stream'))
-      const m = range?.match(/bytes=(\d*)-(\d*)/)
-      if (m && (m[1] || m[2])) {
-        const start = m[1] ? Number(m[1]) : Math.max(0, buf.length - Number(m[2]))
-        const end = m[1] && m[2] ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1
-        return new NextResponse(new Uint8Array(buf.subarray(start, end + 1)), {
-          status: 206,
-          headers: {
-            ...cache,
-            'Content-Type': type,
-            'Content-Range': `bytes ${start}-${end}/${buf.length}`,
-            'Content-Length': String(end - start + 1),
-          },
-        })
-      }
-      return new NextResponse(new Uint8Array(buf), {
-        headers: { ...cache, 'Content-Type': type, 'Content-Length': String(buf.length) },
-      })
-    } catch {
-      return new NextResponse('Not found', { status: 404 })
-    }
-  }
-
-  try {
-    const result = await get(pathname, {
-      access: 'private',
-      headers: range ? { range } : undefined,
-      ifNoneMatch: range ? undefined : (request.headers.get('if-none-match') ?? undefined),
-    })
-    if (!result) return new NextResponse('Not found', { status: 404 })
-    const pass: Record<string, string> = { ETag: result.blob.etag, ...cache }
-    if (result.statusCode === 304) return new NextResponse(null, { status: 304, headers: pass })
-    for (const h of ['content-range', 'content-length']) {
-      const v = result.headers.get(h)
-      if (v) pass[h] = v
-    }
-    const partial = !!result.headers.get('content-range')
-    return new NextResponse(result.stream, {
-      status: partial ? 206 : 200,
-      headers: { ...pass, 'Content-Type': opts.type ?? result.blob.contentType },
-    })
-  } catch (error) {
-    console.error('Album file delivery failed:', error)
-    return new NextResponse('Unavailable', { status: 502 })
-  }
+  return sendStoredFile(pathname, request, { ...opts, cache: 'private, max-age=86400, immutable' })
 }
 
 // --- Route helpers -------------------------------------------------------------

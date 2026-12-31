@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import type { NextRequest } from 'next/server'
-import { json, maxBytesFor, openAlbum, removeFiles, storedSize, toMedia } from '@/lib/album'
+import { itemPaths, json, maxBytesFor, openAlbum, removeFiles, storedSize, toMedia } from '@/lib/album'
 import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { UUID } from '@/lib/form'
@@ -29,8 +29,13 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
   const [orig, view, thumb] = await Promise.all(
     [item.origPath, item.viewPath, item.thumbPath].map((p) => (p ? storedSize(p) : Promise.resolve(null))),
   )
-  if (orig === null || orig > maxBytesFor(item, item.origPath))
-    return json({ error: 'The upload did not finish. Try again.' }, 400)
+  if (orig === null) return json({ error: 'The upload did not finish. Try again.' }, 400)
+  // Signed S3 uploads can't cap the size up front, so a file that is too big is caught here.
+  if (orig > maxBytesFor(item, item.origPath)) {
+    await removeFiles(itemPaths(item))
+    await db.delete(albumItems).where(eq(albumItems.id, item.id))
+    return json({ error: 'That file is too big.' }, 400)
+  }
 
   const duration = Number(body.duration)
   const [saved] = await db

@@ -1,4 +1,3 @@
-import { del, put } from '@vercel/blob'
 import { and, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
@@ -7,6 +6,7 @@ import { db } from '@/lib/db'
 import { events, type EventPhoto } from '@/lib/db/schema'
 import { makeToken } from '@/lib/form'
 import { MAX_PHOTO_BYTES, MAX_PHOTOS } from '@/lib/invite'
+import { putFile, removeStoredFiles } from '@/lib/storage'
 
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -48,11 +48,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const h = Math.min(Math.max(Number(form.get('h')) || 1200, 1), 10000)
 
   try {
-    const blob = await put(`events/${event.id}/${makeToken(8)}.${TYPES[file.type]}`, file, {
-      access: 'private',
-      contentType: file.type,
-    })
-    const photos = [...event.photos, { id: makeToken(6), pathname: blob.pathname, w, h }]
+    const pathname = await putFile(`events/${event.id}/${makeToken(8)}.${TYPES[file.type]}`, file, file.type)
+    const photos = [...event.photos, { id: makeToken(6), pathname, w, h }]
     await db
       .update(events)
       .set({ photos, updatedAt: new Date() })
@@ -108,6 +105,6 @@ export async function DELETE(request: NextRequest, ctx: { params: Promise<{ id: 
     .update(events)
     .set({ photos, updatedAt: new Date() })
     .where(and(eq(events.id, event.id), eq(events.userId, event.userId)))
-  await del(target.pathname).catch((error) => console.error('Blob delete failed:', error))
+  await removeStoredFiles([target.pathname])
   return done(event.id, photos)
 }

@@ -1,4 +1,3 @@
-import { get } from '@vercel/blob'
 import { asc, eq } from 'drizzle-orm'
 import { downloadZip } from 'client-zip'
 import { type NextRequest, NextResponse } from 'next/server'
@@ -8,6 +7,7 @@ import { ensureBabyTables, gamePhotos, scoreGuesses } from '@/lib/baby'
 import { db } from '@/lib/db'
 import { babyGames, babyGuesses, babyPhotos, events } from '@/lib/db/schema'
 import { UUID } from '@/lib/form'
+import { openStoredFile } from '@/lib/storage'
 
 export const maxDuration = 300
 
@@ -73,8 +73,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     yield { name: 'all data.json', input: json, lastModified: now }
     for (const f of files) {
       try {
-        const result = await get(f.photo.pathname, { access: 'private' })
-        if (result?.stream) yield { name: f.name, input: result.stream, lastModified: f.photo.createdAt }
+        const stream = await openStoredFile(f.photo.pathname)
+        if (stream) yield { name: f.name, input: stream, lastModified: f.photo.createdAt }
         else console.error('Baby backup: missing file', f.photo.pathname)
       } catch (error) {
         console.error('Baby backup: read failed', f.photo.pathname, error)

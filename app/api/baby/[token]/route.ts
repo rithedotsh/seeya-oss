@@ -1,10 +1,10 @@
-import { put } from '@vercel/blob'
 import { count, eq } from 'drizzle-orm'
 import { type NextRequest, NextResponse } from 'next/server'
 import { cleanName, findGame, MAX_BABY_PHOTO_BYTES, MAX_BABY_PHOTOS } from '@/lib/baby'
 import { db } from '@/lib/db'
 import { babyPhotos } from '@/lib/db/schema'
 import { makeToken } from '@/lib/form'
+import { putFile } from '@/lib/storage'
 
 const TYPES: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -37,13 +37,10 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
   const h = Math.min(Math.max(Number(form.get('h')) || 1200, 1), 10000)
   try {
     // The file name is random so the stored path says nothing about who is in the photo.
-    const blob = await put(`baby/${game.id}/${makeToken(12)}.${TYPES[file.type]}`, file, {
-      access: 'private',
-      contentType: file.type,
-    })
+    const pathname = await putFile(`baby/${game.id}/${makeToken(12)}.${TYPES[file.type]}`, file, file.type)
     await db
       .insert(babyPhotos)
-      .values({ gameId: game.id, name, pathname: blob.pathname, w, h, sortKey: Math.random() })
+      .values({ gameId: game.id, name, pathname, w, h, sortKey: Math.random() })
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error('Baby photo upload failed:', error)

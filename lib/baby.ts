@@ -1,6 +1,4 @@
-import { get } from '@vercel/blob'
 import { and, asc, eq } from 'drizzle-orm'
-import { NextResponse } from 'next/server'
 import { db, pool } from '@/lib/db'
 import {
   babyGames,
@@ -12,6 +10,7 @@ import {
 } from '@/lib/db/schema'
 import { features } from '@/lib/features'
 import { makeToken } from '@/lib/form'
+import { sendStoredFile } from '@/lib/storage'
 
 export const MAX_BABY_PHOTOS = 200
 export const MAX_BABY_PHOTO_BYTES = 4 * 1024 * 1024
@@ -164,21 +163,7 @@ export function scoreGuesses(photos: BabyPhotoRow[], guesses: BabyGuessRow[]) {
   return { total, players, correctByPhoto }
 }
 
-/** Streams a photo from the private blob store. Callers check access first. */
-export async function sendPhoto(pathname: string, request: Request) {
-  try {
-    const result = await get(pathname, {
-      access: 'private',
-      ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
-    })
-    if (!result) return new NextResponse('Not found', { status: 404 })
-    const headers = { ETag: result.blob.etag, 'Cache-Control': 'private, max-age=300, must-revalidate' }
-    if (result.statusCode === 304) return new NextResponse(null, { status: 304, headers })
-    return new NextResponse(result.stream, {
-      headers: { ...headers, 'Content-Type': result.blob.contentType },
-    })
-  } catch (error) {
-    console.error('Baby photo delivery failed:', error)
-    return new NextResponse('Unavailable', { status: 502 })
-  }
+/** Streams a stored photo. Callers check access first. */
+export function sendPhoto(pathname: string, request: Request) {
+  return sendStoredFile(pathname, request, { cache: 'private, max-age=300, must-revalidate' })
 }

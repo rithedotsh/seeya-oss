@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { get } from '@vercel/blob'
 import { eq } from 'drizzle-orm'
 import { encode as jpegEncode } from 'jpeg-js'
 import { ImageResponse } from 'next/og'
@@ -9,6 +8,7 @@ import { db } from '@/lib/db'
 import { events } from '@/lib/db/schema'
 import { accentOf, formatTimeRange } from '@/lib/event-utils'
 import { NIGHT, isNight } from '@/lib/invite'
+import { openStoredFile } from '@/lib/storage'
 
 export const runtime = 'nodejs'
 
@@ -52,9 +52,9 @@ async function loadCover(event: { kind: string; photos: { pathname: string }[] }
   const first = event.photos[0]
   if (first) {
     try {
-      const result = await get(first.pathname, { access: 'private' })
-      if (result?.stream) {
-        const data = await streamToBuffer(result.stream)
+      const stream = await openStoredFile(first.pathname)
+      if (stream) {
+        const data = await streamToBuffer(stream)
         const type = imageType(data)
         if (type) return { data, type }
       }

@@ -6,7 +6,7 @@ import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { UUID } from '@/lib/form'
 
-// Step 2: the browser uploads straight to the private Blob store (big videos don't fit through a
+// Step 2 (Vercel Blob installs): the browser uploads straight to the private Blob store (big videos don't fit through a
 // server function), using a short-lived token we only hand out for the paths reserved in step 1.
 export async function POST(request: NextRequest, ctx: { params: Promise<{ token: string }> }) {
   const { token } = await ctx.params

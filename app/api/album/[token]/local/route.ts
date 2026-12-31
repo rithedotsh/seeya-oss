@@ -1,13 +1,15 @@
 import { and, eq } from 'drizzle-orm'
 import type { NextRequest } from 'next/server'
-import { itemPaths, json, localStorageMode, maxBytesFor, openAlbum, writeLocal } from '@/lib/album'
+import { itemPaths, json, maxBytesFor, openAlbum, uploadMode } from '@/lib/album'
 import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { UUID } from '@/lib/form'
+import { writeLocalStream } from '@/lib/storage'
 
-// Local development only: stands in for the Blob store when there is no Blob token.
+// Uploads for installs that keep files on this server's disk. The body is streamed to disk,
+// never held in memory, so big videos work on a small server.
 export async function PUT(request: NextRequest, ctx: { params: Promise<{ token: string }> }) {
-  if (!localStorageMode()) return json({ error: 'Not found' }, 404)
+  if (uploadMode() !== 'local') return json({ error: 'Not found' }, 404)
   const { token } = await ctx.params
   const open = await openAlbum(token)
   if ('error' in open) return open.error
@@ -22,8 +24,10 @@ export async function PUT(request: NextRequest, ctx: { params: Promise<{ token: 
     .limit(1)
   if (!item || item.ownerKey !== viewer.ownerKey || !itemPaths(item).includes(pathname))
     return json({ error: 'Bad upload' }, 400)
-  const body = await request.arrayBuffer()
-  if (body.byteLength > maxBytesFor(item, pathname)) return json({ error: 'Too big' }, 400)
-  await writeLocal(pathname, body, pathname === item.origPath ? item.contentType : 'image/jpeg')
+  const max = maxBytesFor(item, pathname)
+  if (Number(request.headers.get('content-length') ?? 0) > max) return json({ error: 'Too big' }, 413)
+  if (!request.body) return json({ error: 'Bad upload' }, 400)
+  const saved = await writeLocalStream(pathname, request.body, pathname === item.origPath ? item.contentType : 'image/jpeg', max)
+  if (!saved.ok) return json({ error: 'Too big' }, 413)
   return json({ ok: true })
 }
