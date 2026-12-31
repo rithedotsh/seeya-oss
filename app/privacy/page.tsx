@@ -62,6 +62,12 @@ export default function PrivacyPage() {
             ? `We use service providers to run this service: ${process.env.LEGAL_PROVIDERS}. They process data only to provide these services to us.`
             : 'This server is run by its operator, who chooses where its data is stored. Nothing is sent to the Seeya project.'}
         </p>
+        <p>
+          The AI party planner is optional and runs on the host&apos;s own AI account. When a host uses it, their
+          browser sends the party description they typed straight to Anthropic, and, if they ask for a picture, the
+          resulting plan to OpenAI. The keys and the plan stay in the host&apos;s browser. This server never receives
+          the keys, and only receives the plan items a host adds to their menu or to-do list.
+        </p>
       </section>
       <section className="flex flex-col gap-2">
         <h2>Deleting your information</h2>

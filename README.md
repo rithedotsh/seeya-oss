@@ -124,7 +124,8 @@ guests upload childhood photos and the TV does the big reveal.
 </tr>
 </table>
 
-There's also party planning (tasks, a menu sized to your headcount, a budget), push
+There's also party planning (tasks, a menu sized to your headcount, a budget, theme ideas
+and an optional AI planner on the host's own Claude key), push
 notifications when someone replies, one-tap WhatsApp reminders, and animated themes
 in your choice of colors.
 

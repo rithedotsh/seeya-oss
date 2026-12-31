@@ -23,7 +23,7 @@ const CSP_REPORT_ONLY = [
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com",
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com https://api.anthropic.com https://api.openai.com",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-ancestors 'self'",

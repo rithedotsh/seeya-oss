@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { db } from '@/lib/db'
 import { budgetItems, menuItems, rsvps, tasks } from '@/lib/db/schema'
-import { formatShortDate, money, partsInZone, summarize, todayInZone } from '@/lib/event-utils'
+import { EVENT_KINDS, formatDay, formatShortDate, money, partsInZone, summarize, todayInZone } from '@/lib/event-utils'
 import { decorDueDate, themesFor } from '@/lib/party-ideas'
 import { getOwnedEvent, requireUser } from '@/lib/session'
 import { checkboxClass } from '@/lib/ui'
@@ -56,6 +56,12 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
   const planned = budget.reduce((a, b) => a + b.plannedCents, 0)
   const actual = budget.reduce((a, b) => a + b.actualCents, 0)
   const doneCount = taskList.filter((t) => t.done).length
+  const kindLabel = EVENT_KINDS[event.kind as keyof typeof EVENT_KINDS] ?? 'Party'
+  const headcount =
+    s.goingAdults + s.goingKids > 0
+      ? `${s.goingAdults} adults and ${s.goingKids} kids have said yes so far`
+      : 'About 15 guests (change this)'
+  const brief = `${kindLabel}: "${event.title}" on ${formatDay(event.startsAt, event.timezone)}${event.locationName ? ` at ${event.locationName}` : ''}. ${headcount}. Budget: about $200 (change this). Things we love: `
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -68,6 +74,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
           Pick a theme for colors and a feel. Add any food to the menu or decor to the to-do list with one tap.
         </p>
         <PartyIdeas
+          brief={brief}
           eventId={event.id}
           themes={themesFor(event.kind)}
           menuNames={menu.map((m) => m.name)}
