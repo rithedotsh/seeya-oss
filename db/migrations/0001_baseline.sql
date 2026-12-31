@@ -1,6 +1,6 @@
--- Seeya database schema. Safe to run again: it only creates what is missing.
--- Generated from lib/db/schema.ts. Applied by `pnpm db:setup` (scripts/migrate.mjs)
--- and automatically when the Docker image starts.
+-- Baseline: every table as of the first open source release.
+-- It only creates what is missing, so it is safe on databases that already have these tables.
+-- Never edit this file. Change the schema by adding a new numbered file (see db/README.md).
 
 CREATE TABLE IF NOT EXISTS "account" (
 	"id" text PRIMARY KEY NOT NULL,

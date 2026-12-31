@@ -40,5 +40,5 @@ COPY --from=build --chown=seeya:seeya /app/scripts/demo ./scripts/demo
 USER seeya
 VOLUME /data
 EXPOSE 3000
-# Create any missing tables, then start the server.
+# Apply any new database migrations, then start the server.
 CMD ["sh", "-c", "node scripts/migrate.mjs && node server.js"]
