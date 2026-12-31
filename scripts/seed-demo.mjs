@@ -5,6 +5,8 @@
 //
 // Needs: the app running at SITE_URL (default http://localhost:3000), DATABASE_URL,
 // and local file storage (STORAGE_DIR or ALBUM_LOCAL_DIR, default ./.album-local).
+// The photos are copied to local disk, so on an install that stores files in S3 or
+// Vercel Blob the demo party loads but its photos won't show.
 // Signs in as demo@seeya.local / demo-party-2027 (creating that host if needed).
 
 import { randomBytes, randomUUID } from 'node:crypto'
