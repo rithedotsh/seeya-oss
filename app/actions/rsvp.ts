@@ -45,7 +45,7 @@ export async function submitRsvp(
 
   const ip = await currentIpKey()
   // A family on one Wi-Fi can still reply many times; a script can't flood the list.
-  if (!(await allow([`rsvp:${event.id}:${ip}`, 15, 600], [`rsvp:${ip}`, 60, 3600])))
+  if (!(await allow([`rsvp:${event.id}:${ip}`, 40, 600], [`rsvp:${ip}`, 150, 3600])))
     return { ok: false, message: SLOW_DOWN }
 
   const name = str(formData, 'name', 80)

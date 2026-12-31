@@ -24,7 +24,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     return NextResponse.json({ error: 'Photo collection is closed. Thank you!' }, { status: 400 })
 
   // A whole family may share one Wi-Fi, so this only stops scripted floods.
-  if (!(await allow([`baby:up:${game.id}:${await currentIpKey(request.headers)}`, 40, 3600])))
+  if (!(await allow([`baby:up:${game.id}:${await currentIpKey(request.headers)}`, 150, 3600])))
     return NextResponse.json({ error: 'Too many photos from your network. Try again in a while.' }, { status: 429 })
 
   const form = await request.formData()

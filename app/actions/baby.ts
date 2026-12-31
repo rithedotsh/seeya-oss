@@ -144,7 +144,7 @@ export async function submitGuesses(token: string, _prev: GuessState, formData: 
 
   const name = cleanName(str(formData, 'player', 80))
   if (!name) return { ok: false, message: 'Add your name so we can score you.' }
-  if (!(await allow([`baby:guess:${game.id}:${await currentIpKey()}`, 60, 3600], [`baby:guess:${game.id}`, 2000, 86400])))
+  if (!(await allow([`baby:guess:${game.id}:${await currentIpKey()}`, 500, 3600], [`baby:guess:${game.id}`, 10000, 86400])))
     return { ok: false, message: 'Too many answers from your network. Try again in a few minutes.' }
 
   const photos = await gamePhotos(game.id)

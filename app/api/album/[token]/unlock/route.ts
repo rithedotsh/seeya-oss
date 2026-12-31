@@ -26,7 +26,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     return json({ error: 'Too many tries. Wait a few minutes, or ask the host for the password.' }, 429)
 
   // Across all networks, too: stops guessing spread over many IPs. Far above a real party's sign-ins.
-  if (!(await hit(`album:unlock:${album.id}`, 300, 3600)))
+  if (!(await hit(`album:unlock:${album.id}`, 1500, 3600)))
     return json({ error: 'Too many tries. Wait a few minutes, or ask the host for the password.' }, 429)
 
   const body = await request.json().catch(() => ({}))
