@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, Loader2, Play, RotateCcw, Send } from 'lucide-react'
@@ -7,11 +8,16 @@ import { Avatar, CHOICES, Clock, Dial, Doodle, useSecondsLeft } from '@/componen
 import { HostOffer } from '@/components/host-offer'
 import { DrawPad } from '@/components/games/draw-pad'
 import { useRoom, type Snapshot } from '@/components/games/use-room'
-import { QUIZ_PACKS } from '@/lib/games/content'
-import { GAME_KINDS, GAMES, MAX_CLUE, MAX_TEXT, type DoodleGuess, type Reveal, type Stroke, type View } from '@/lib/games/engine'
+import { PackPicker } from '@/components/games/pack-picker'
+import { GAME_KINDS, GAMES, MAX_CLUE, MAX_TEXT, packsFor, type DoodleGuess, type Reveal, type Stroke, type View } from '@/lib/games/engine'
 import { celebrate } from '@/lib/confetti'
 import { cn } from '@/lib/utils'
 
+// Brings the album's uploader with it, so it only loads for Photo Bingo.
+const BingoPlay = dynamic(() => import('@/components/games/bingo-phone').then((m) => m.BingoPlay))
+const AlbumGate = dynamic(() => import('@/components/games/bingo-phone').then((m) => m.AlbumGate))
+
+type AlbumLink = NonNullable<Snapshot['album']> & { onUnlock: () => void }
 type Send = (body: Record<string, unknown>) => Promise<string>
 
 // A guest's phone: join with a name, then answer, vote, draw or guess as the TV runs the game.
@@ -26,6 +32,7 @@ export function PlayerRoom({
   offer: string | null
 }) {
   const { snap, error, gone, send, now } = useRoom(code, { initial })
+  const [unlocked, setUnlocked] = useState(false)
 
   if (gone)
     return (
@@ -60,6 +67,7 @@ export function PlayerRoom({
 
   const v = snap.view
   const me = v.me!
+  const album = snap.album ? { ...snap.album, unlocked: snap.album.unlocked || unlocked, onUnlock: () => setUnlocked(true) } : null
   return (
     <Frame>
       <header className="flex items-center gap-3 rounded-3xl bg-card p-3 sticker-sm">
@@ -77,7 +85,7 @@ export function PlayerRoom({
           {error}
         </p>
       )}
-      <Stage key={`${v.game}-${v.round}-${v.phase}`} v={v} send={send} />
+      <Stage key={`${v.game}-${v.round}-${v.phase}-${v.card.spot ?? ''}`} v={v} send={send} album={album} />
       {offer && v.phase === 'final' && <HostOffer href={offer} at="game" />}
     </Frame>
   )
@@ -197,8 +205,8 @@ function Waiting({ title, children }: { title: string; children?: React.ReactNod
   )
 }
 
-function Stage({ v, send }: { v: View; send: Send }) {
-  if (v.phase === 'lobby') return <Lobby v={v} send={send} />
+function Stage({ v, send, album }: { v: View; send: Send; album: AlbumLink | null }) {
+  if (v.phase === 'lobby') return <Lobby v={v} send={send} album={album} />
   if (v.phase === 'final') return <Final v={v} send={send} />
   if (v.phase === 'reveal') return <RoundResult v={v} send={send} />
   switch (v.kind) {
@@ -212,10 +220,14 @@ function Stage({ v, send }: { v: View; send: Send }) {
       return <DialPlay v={v} send={send} />
     case 'doodle':
       return <DoodlePlay v={v} send={send} />
+    case 'whosaid':
+      return v.phase === 'vote' ? <WhoVote v={v} send={send} /> : <WhoWrite v={v} send={send} />
+    case 'bingo':
+      return <BingoPlay v={v} send={send} album={album} />
   }
 }
 
-function Lobby({ v, send }: { v: View; send: Send }) {
+function Lobby({ v, send, album }: { v: View; send: Send; album: AlbumLink | null }) {
   const me = v.me!
   const { err, busy, go } = useSend(send)
   const info = GAMES[v.kind]
@@ -228,7 +240,7 @@ function Lobby({ v, send }: { v: View; send: Send }) {
         <h2 className="font-display text-2xl font-extrabold">You&apos;re in!</h2>
         <p className="text-sm text-muted-foreground">
           Next up: <b className="text-foreground">{info.title}</b>
-          {v.kind === 'quiz' ? ` · ${QUIZ_PACKS.find((p) => p.id === v.pack)?.title}` : ''}. Look at the TV.
+          {packsFor(v.kind).length ? ` · ${packsFor(v.kind).find((p) => p.id === v.pack)?.title}` : ''}. Look at the TV.
         </p>
         <ul className="flex flex-wrap justify-center gap-1.5" aria-label="Players">
           {v.players.map((p) => (
@@ -238,46 +250,40 @@ function Lobby({ v, send }: { v: View; send: Send }) {
           ))}
         </ul>
       </Panel>
+      {v.kind === 'bingo' && album && <AlbumGate album={album} />}
       {me.lead ? (
         <section className="flex flex-col gap-3 rounded-3xl bg-card p-5 sticker">
           <h3 className="font-display text-lg font-extrabold">You&apos;re the game captain 👑</h3>
           <p className="-mt-2 text-xs text-muted-foreground">Pick a game and start when everyone&apos;s in.</p>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {GAME_KINDS.map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => go({ op: 'cmd', cmd: 'select', args: { kind: k } })}
                 className={cn(
-                  'flex items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left',
+                  'flex items-center gap-2 rounded-2xl border-2 px-2.5 py-2 text-left',
                   v.kind === k ? 'border-foreground bg-pop-soft' : 'border-input bg-card',
                 )}
               >
                 <span className="text-2xl" aria-hidden="true">
                   {GAMES[k].emoji}
                 </span>
-                <span className="flex-1 font-bold">{GAMES[k].title}</span>
-                <span className="text-xs text-muted-foreground">{GAMES[k].minPlayers}+ players</span>
+                <span className="min-w-0 flex-1 text-sm leading-tight font-bold">
+                  {GAMES[k].title}
+                  <span className="block text-xs font-normal text-muted-foreground">{GAMES[k].minPlayers}+ players</span>
+                </span>
               </button>
             ))}
           </div>
-          {v.kind === 'quiz' && (
-            <div className="flex flex-wrap gap-1.5">
-              {QUIZ_PACKS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => go({ op: 'cmd', cmd: 'select', args: { pack: p.id } })}
-                  className={cn(
-                    'rounded-full border-2 px-3 py-1 text-sm font-bold',
-                    v.pack === p.id ? 'border-foreground bg-secondary' : 'border-input',
-                  )}
-                >
-                  {p.emoji} {p.title}
-                </button>
-              ))}
-            </div>
-          )}
+          <PackPicker
+            kind={v.kind}
+            pack={v.pack}
+            onPick={(pack) => go({ op: 'cmd', cmd: 'select', args: { pack } })}
+            className="px-3 py-1 text-sm"
+            on="border-foreground bg-secondary"
+            off="border-input"
+          />
           <ErrorLine err={err} />
           <BigButton disabled={busy} onClick={() => go({ op: 'cmd', cmd: 'start' })}>
             <Play className="size-5" aria-hidden="true" /> Start {info.title}
@@ -430,35 +436,107 @@ function ZingerVote({ v, send }: { v: View; send: Send }) {
   )
 }
 
+function WhoWrite({ v, send }: { v: View; send: Send }) {
+  if (v.me?.mine) return <Waiting title="Got it. Act natural.">You said: “{String(v.me.mine)}”. Waiting for everyone else.</Waiting>
+  return (
+    <TextAnswer
+      send={send}
+      stage="answer"
+      max={MAX_TEXT}
+      label="Your answer"
+      placeholder="Your answer…"
+      prompt={
+        <>
+          <p className="font-display text-2xl leading-tight font-extrabold text-balance">{String(v.card.prompt)}</p>
+          <p className="text-sm text-muted-foreground">It shows on the TV without your name, then everyone guesses who said it.</p>
+        </>
+      }
+    />
+  )
+}
+
+function WhoVote({ v, send }: { v: View; send: Send }) {
+  const yours = v.card.yours === true
+  const spot = Number(v.card.spot ?? 0)
+  const before = Array.isArray(v.me?.mine) ? (v.me.mine as (string | null)[])[spot] : null
+  return (
+    <PlayerPick
+      v={v}
+      send={send}
+      before={before ?? null}
+      hideMe
+      locked={(name) => (yours ? 'Nice bluff!' : `You think it’s ${name}`)}
+      note={yours ? 'Keep a straight face.' : 'The answer is coming up on the TV.'}
+    >
+      <p className="text-center text-sm font-semibold text-muted-foreground">{String(v.card.prompt)}</p>
+      <p className="-mt-2 text-center font-display text-2xl leading-tight font-extrabold text-balance">“{String(v.card.text)}”</p>
+      <p className={cn('-mt-1 text-center text-sm font-bold', yours && 'rounded-xl bg-pop-soft px-3 py-2')}>
+        {yours ? 'This one’s yours! 🤫 Tap anyone to blend in. It won’t count.' : 'Who said it?'}
+      </p>
+    </PlayerPick>
+  )
+}
+
 function LikelyPlay({ v, send }: { v: View; send: Send }) {
+  return (
+    <PlayerPick
+      v={v}
+      send={send}
+      before={(v.me?.mine as string | null) ?? null}
+      locked={(name) => `You picked ${name}`}
+      note="No take-backs. See what the room thinks on the TV."
+    >
+      <p className="text-center font-display text-2xl leading-tight font-extrabold text-balance">{String(v.card.prompt)}</p>
+    </PlayerPick>
+  )
+}
+
+/** A grid of everyone in the room to vote for. */
+function PlayerPick({
+  v,
+  send,
+  before,
+  hideMe = false,
+  locked,
+  note,
+  children,
+}: {
+  v: View
+  send: Send
+  before: string | null
+  hideMe?: boolean
+  locked: (name: string) => string
+  note: string
+  children: React.ReactNode
+}) {
   const { err, go } = useSend(send)
-  const [picked, setPicked] = useState<string | null>((v.me?.mine as string | null) ?? null)
-  if (picked) {
-    const p = v.players.find((x) => x.id === picked)
+  const [picked, setPicked] = useState<string | null>(before)
+  if (picked)
     return (
-      <Waiting title={`You picked ${p?.name ?? 'someone'}`}>
-        <p className="text-sm text-muted-foreground">No take-backs. See what the room thinks on the TV.</p>
+      <Waiting title={locked(v.players.find((x) => x.id === picked)?.name ?? 'someone')}>
+        <p className="text-sm text-muted-foreground">{note}</p>
       </Waiting>
     )
-  }
   return (
     <>
-      <p className="text-center font-display text-2xl leading-tight font-extrabold text-balance">{String(v.card.prompt)}</p>
+      {children}
       <div className="grid grid-cols-2 gap-2">
-        {v.players.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={async () => {
-              setPicked(p.id)
-              if (!(await go({ op: 'move', stage: 'vote', value: p.id }))) setPicked(null)
-            }}
-            className="press flex flex-col items-center gap-1 rounded-2xl border-2 border-foreground bg-card px-2 py-3 font-bold shadow-[3px_3px_0_0_var(--foreground)]"
-          >
-            <Avatar n={p.avatar} className="size-12 text-2xl" />
-            <span className="w-full truncate">{p.id === v.me?.id ? `${p.name} (you)` : p.name}</span>
-          </button>
-        ))}
+        {v.players
+          .filter((p) => !hideMe || p.id !== v.me?.id)
+          .map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={async () => {
+                setPicked(p.id)
+                if (!(await go({ op: 'move', stage: 'vote', value: p.id }))) setPicked(null)
+              }}
+              className="press flex flex-col items-center gap-1 rounded-2xl border-2 border-foreground bg-card px-2 py-3 font-bold shadow-[3px_3px_0_0_var(--foreground)]"
+            >
+              <Avatar n={p.avatar} className="size-12 text-2xl" />
+              <span className="w-full truncate">{p.id === v.me?.id ? `${p.name} (you)` : p.name}</span>
+            </button>
+          ))}
       </div>
       <ErrorLine err={err} />
     </>
@@ -628,7 +706,24 @@ function myResult(r: Reveal, meId: string, v: View) {
       return { pts, line: pts ? 'Nice and close!' : v.turn === meId ? 'Tough crowd' : 'Way off this time' }
     case 'doodle':
       return { pts, line: v.turn === meId ? `${r.solved.length} got your drawing` : pts ? 'You got it!' : `It was “${r.word}”` }
+    case 'whosaid': {
+      const fooled = pts / 100
+      if (r.authors.includes(meId)) return { pts, line: fooled ? `You fooled ${fooled}!` : 'They know you too well' }
+      if (!r.guesses.some((g) => g.playerId === meId)) return { pts, line: 'No guess this time' }
+      return { pts, line: pts ? 'You know your people!' : `It was ${r.authors.map((id) => v.players.find((p) => p.id === id)?.name).filter(Boolean).join(' and ') || 'someone else'}` }
+    }
+    case 'bingo': {
+      const mine = r.results.find((x) => x.playerId === meId)
+      if (r.first === meId) return { pts, line: 'First to bingo! 🎉' }
+      return { pts, line: mine?.lines ? `Bingo! ${mine.found} of 9 found` : `${mine?.found ?? 0} of 9 found` }
+    }
   }
+}
+
+/** What the Next button does after a reveal. Who Said It has a few answers per round. */
+export function nextLabel(v: View) {
+  if (v.kind === 'whosaid' && Number(v.card.spot ?? 0) + 1 < Number(v.card.spots ?? 0)) return 'Next answer'
+  return v.round + 1 < v.rounds ? 'Next round' : 'See the winner'
 }
 
 function RoundResult({ v, send }: { v: View; send: Send }) {
@@ -653,7 +748,7 @@ function RoundResult({ v, send }: { v: View; send: Send }) {
         <>
           <ErrorLine err={err} />
           <BigButton disabled={busy} onClick={() => go({ op: 'cmd', cmd: 'next' })}>
-            {v.round + 1 < v.rounds ? 'Next round' : 'See the winner'} <ChevronRight className="size-5" aria-hidden="true" />
+            {nextLabel(v)} <ChevronRight className="size-5" aria-hidden="true" />
           </BigButton>
         </>
       )}

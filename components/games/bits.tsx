@@ -36,6 +36,8 @@ export function useSecondsLeft(deadline: number | null, now: () => number) {
 
 export function Clock({ left, className }: { left: number | null; className?: string }) {
   if (left === null) return null
+  // Photo Bingo runs for minutes, so long clocks read 9:58 instead of 598.
+  const long = left >= 100
   return (
     <span
       role="timer"
@@ -44,9 +46,10 @@ export function Clock({ left, className }: { left: number | null; className?: st
         'inline-flex size-14 items-center justify-center rounded-full border-2 border-foreground bg-card font-display text-2xl font-extrabold text-foreground tabular-nums',
         left <= 5 && 'animate-wobble bg-pop text-primary-foreground',
         className,
+        long && 'w-auto min-w-14 px-3 text-lg',
       )}
     >
-      {left}
+      {long ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : left}
     </span>
   )
 }

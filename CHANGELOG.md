@@ -7,6 +7,8 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 ### Added
 
 - Private messages: guests who replied can chat with the host on the invite, without an account. On for new parties, off for existing ones until the host turns it on under Invite, More options.
+- Two new Seeya Games. Who Said It: everyone answers in secret, then the room guesses who wrote what. Photo Bingo: race to photograph three in a row, with photos going into the party album behind its password.
+- Six more quiz packs, and packs to pick from in Zingers and Most Likely To.
 - "Throw your own": guests who said they're coming get a link to start a party with the same look, after replying, after a game and in the album. "Sent with seeya" on the invite is now a link. `/admin` shows how many guests became hosts.
 - Parties in any country: local phone numbers and WhatsApp links, date style, every time zone and a budget currency. Existing parties read as before until the host picks a country.
 

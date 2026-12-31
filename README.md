@@ -66,11 +66,13 @@ room. Try it at [seeya.events/games](https://seeya.events/games).
 
 | Game | How it plays | Players |
 | --- | --- | --- |
-| ⚡ **Quiz Rush** | Trivia in five packs. Tap the answer on your phone; faster right answers score more. | 1+ |
+| ⚡ **Quiz Rush** | Trivia in eleven packs, from food to movies to one for little kids. Tap the answer on your phone; faster right answers score more. | 1+ |
 | 🎤 **Zingers** | Everyone writes the funniest answer to the same prompt, then votes. Names stay hidden until the reveal. | 3+ |
 | 👉 **Most Likely To** | "Who's most likely to…" Point at a player. Score by agreeing with the room. | 3+ |
 | 🎯 **Dial It In** | One player secretly sees a spot on a scale (Cold ↔ Hot) and gives a clue. Everyone slides to guess. | 2+ |
 | ✏️ **Doodle Dash** | One phone draws, the TV shows it live, everyone races to type the answer. | 2+ |
+| 💬 **Who Said It** | Everyone answers the same question in secret. Answers go up one at a time, and the room guesses who wrote each one. | 3+ |
+| 📸 **Photo Bingo** | Nine things to find around the party. Snap each one, get three in a row. Photos can go into the party album, behind its password, and show on the TV. | 2+ |
 | 👶 **Guess Who's the Baby** | Guests upload childhood photos before the party, then guess on the night. Lives on each party's Games tab. | Your guest list |
 
 Under the hood, the rules are pure functions in [`lib/games/engine.ts`](lib/games/engine.ts) (tested in
@@ -118,7 +120,7 @@ zip, or play it on the TV.
 <td valign="top">
 <img src="docs/media/tv-baby-game.jpg" alt="Eight illustrated baby photos on a TV under the title Meet the babies">
 <h4>Party games on the TV</h4>
-Five <a href="#-seeya-games">Seeya Games</a> played on phones, plus Guess Who's the Baby:
+Seven <a href="#-seeya-games">Seeya Games</a> played on phones, plus Guess Who's the Baby:
 guests upload childhood photos and the TV does the big reveal.
 </td>
 </tr>
@@ -342,7 +344,7 @@ text message accounts. Every feature on seeya.events is free today too.
 - [x] Password reset by email
 - [x] A published Docker image and a health check endpoint
 - [x] Seeya Games: trivia, a write-and-vote game, Most Likely To, a clue game and live drawing
-- [ ] More games and question packs ("who said it", photo bingo)
+- [x] More games and question packs: Who Said It, Photo Bingo and more packs for the rest
 - [ ] More invite themes, including ones from the community
 - [ ] Translations
 - [ ] One-click deploys for Railway, Render and Fly.io

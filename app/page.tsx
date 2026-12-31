@@ -241,8 +241,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               Game night on the TV. Everyone plays on their phone.
             </h2>
             <p className="max-w-lg text-lg leading-relaxed opacity-90">
-              Five party games built in: trivia, a write-the-funniest-answer game, Most Likely To, a one-clue guessing
-              game and live drawing. Guests scan a code. No app, no accounts, up to 24 players.
+              Seven party games built in: trivia, a write-the-funniest-answer game, Most Likely To, live drawing, Who
+              Said It, Photo Bingo and more. Guests scan a code. No app, no accounts, up to 24 players.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" className="bg-pop" data-track="home_games" render={<Link href="/games" />}>

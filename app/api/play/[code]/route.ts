@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { type NextRequest, NextResponse } from 'next/server'
 import { makeToken } from '@/lib/form'
+import { ownPhoto } from '@/lib/games/album'
 import type { Stage } from '@/lib/games/engine'
 import {
   findRoom,
@@ -8,7 +9,7 @@ import {
   normalizeCode,
   playCookieName,
   playerByToken,
-  roomView,
+  roomSnapshot,
   runCommand,
   submitMove,
   tickIfDue,
@@ -22,7 +23,7 @@ import { getSession } from '@/lib/session'
 export const dynamic = 'force-dynamic'
 
 const NO_STORE = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
-const STAGES: Stage[] = ['answer', 'vote', 'clue', 'guess', 'strokes']
+const STAGES: Stage[] = ['answer', 'vote', 'clue', 'guess', 'strokes', 'snap']
 const COMMANDS: Command[] = ['select', 'start', 'next', 'end', 'kick', 'again']
 
 function fail(error: string, status = 400) {
@@ -37,13 +38,7 @@ async function isHost(room: RoomRow) {
 async function snapshot(room: RoomRow, tv: boolean) {
   const token = (await cookies()).get(playCookieName(room.id))?.value
   const me = tv ? null : await playerByToken(room.id, token)
-  return {
-    version: room.version,
-    room: { code: room.code, title: room.title },
-    joined: Boolean(me?.active),
-    kicked: Boolean(me && !me.active),
-    view: await roomView(room, me),
-  }
+  return roomSnapshot(room, me, tv)
 }
 
 // Phones and the TV poll this about once a second. ?v= is the version the screen already has:
@@ -93,16 +88,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ code: 
     })
     const fresh = (await findRoom(code)) ?? room
     const me = await playerByToken(room.id, joined.token)
-    return NextResponse.json(
-      {
-        version: fresh.version,
-        room: { code: fresh.code, title: fresh.title },
-        joined: true,
-        kicked: false,
-        view: await roomView(fresh, me),
-      },
-      { headers: NO_STORE },
-    )
+    return NextResponse.json(await roomSnapshot(fresh, me, false), { headers: NO_STORE })
   }
 
   const host = await isHost(room)
@@ -114,7 +100,12 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ code: 
     if (!STAGES.includes(stage)) return fail('Bad request.')
     // Drawing sends a few updates a second; everything else is one tap per round.
     if (!(await allow([`play:move:${me.id}`, 400, 60]))) return fail('Slow down a little!', 429)
-    const out = await submitMove(room, me.id, stage, body.value)
+    let value = body.value
+    if (stage === 'snap' && value && typeof value === 'object') {
+      const item = (value as { item?: unknown }).item
+      value = { ...value, item: item ? await ownPhoto(room, item) : null }
+    }
+    const out = await submitMove(room, me.id, stage, value)
     if (!out.ok) return fail(out.error)
   } else if (body.op === 'cmd') {
     const cmd = body.cmd as Command

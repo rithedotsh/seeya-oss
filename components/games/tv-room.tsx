@@ -6,7 +6,9 @@ import { ChevronRight, Crown, Loader2, Maximize, Play, RotateCcw, Square, X } fr
 import { Avatar, CHOICES, Clock, Dial, Doodle, useSecondsLeft } from '@/components/games/bits'
 import { NO_FULLSCREEN_NOTE, toggleFullscreen } from '@/components/baby/tv-controls'
 import { useRoom, type Snapshot } from '@/components/games/use-room'
-import { QUIZ_PACKS } from '@/lib/games/content'
+import { BingoReveal, BingoScreen } from '@/components/games/bingo-tv'
+import { PackPicker } from '@/components/games/pack-picker'
+import { nextLabel } from '@/components/games/player-room'
 import { GAME_KINDS, GAMES, type PublicPlayer, type Reveal, type Stroke, type View } from '@/lib/games/engine'
 import { celebrate } from '@/lib/confetti'
 import { cn } from '@/lib/utils'
@@ -41,7 +43,7 @@ export function TvRoom({ code, initial, qr, joinUrl }: { code: string; initial: 
         {v.phase !== 'lobby' && (
           <span className="rounded-full bg-primary-foreground/10 px-3 py-1 text-sm font-bold">
             {GAMES[v.kind].emoji} {GAMES[v.kind].title}
-            {v.phase !== 'final' && ` · Round ${v.round + 1} of ${v.rounds}`}
+            {v.phase !== 'final' && v.rounds > 1 && ` · Round ${v.round + 1} of ${v.rounds}`}
           </span>
         )}
         <span className="ml-auto rounded-full bg-primary-foreground/10 px-4 py-1.5 text-base font-bold md:text-lg">
@@ -51,7 +53,7 @@ export function TvRoom({ code, initial, qr, joinUrl }: { code: string; initial: 
       </header>
 
       <main className="relative flex min-h-0 flex-1 flex-col px-6 py-4 md:px-10">
-        <Screen key={`${v.game}-${v.round}-${v.phase}`} v={v} qr={qr} joinUrl={joinUrl} run={run} code={code} title={s.room.title} />
+        <Screen key={`${v.game}-${v.round}-${v.phase}-${v.card.spot ?? ''}`} v={v} album={s.album?.token ?? null} qr={qr} joinUrl={joinUrl} run={run} code={code} title={s.room.title} />
       </main>
 
       <footer className="relative flex items-center gap-3 px-6 pb-5 md:px-10">
@@ -121,7 +123,7 @@ function PlayerStrip({ v }: { v: View }) {
     <div className="flex min-w-0 items-center gap-3">
       {counting && (
         <span className="shrink-0 rounded-full bg-primary-foreground/10 px-3 py-1 text-sm font-bold tabular-nums">
-          {done}/{v.phase === 'clue' ? 1 : v.players.length - (v.turn ? 1 : 0)} in
+          {done}/{v.phase === 'clue' ? 1 : v.players.length - (v.turn ? 1 : 0)} {v.kind === 'bingo' ? 'have bingo' : 'in'}
         </span>
       )}
       <ul className="flex min-w-0 gap-1.5 overflow-hidden">
@@ -140,6 +142,7 @@ function PlayerStrip({ v }: { v: View }) {
 
 function Screen({
   v,
+  album,
   qr,
   joinUrl,
   run,
@@ -147,15 +150,16 @@ function Screen({
   title,
 }: {
   v: View
+  album: string | null
   qr: string
   joinUrl: string
   run: (b: Record<string, unknown>) => Promise<void>
   code: string
   title: string | null
 }) {
-  if (v.phase === 'lobby') return <Lobby v={v} qr={qr} joinUrl={joinUrl} run={run} code={code} title={title} />
+  if (v.phase === 'lobby') return <Lobby v={v} album={Boolean(album)} qr={qr} joinUrl={joinUrl} run={run} code={code} title={title} />
   if (v.phase === 'final') return <Final v={v} run={run} />
-  if (v.phase === 'reveal' && v.reveal) return <RevealScreen v={v} r={v.reveal} run={run} />
+  if (v.phase === 'reveal' && v.reveal) return <RevealScreen v={v} album={album} r={v.reveal} run={run} />
   switch (v.kind) {
     case 'quiz':
       return <QuizScreen v={v} />
@@ -167,11 +171,20 @@ function Screen({
       return <DialScreen v={v} />
     case 'doodle':
       return <DoodleScreen v={v} />
+    case 'whosaid':
+      return v.phase === 'vote' ? (
+        <WhoScreen v={v} />
+      ) : (
+        <PromptScreen v={v} prompt={String(v.card.prompt)} hint="Answer on your phone. Don’t say it out loud 🤫" />
+      )
+    case 'bingo':
+      return <BingoScreen v={v} album={album} />
   }
 }
 
 function Lobby({
   v,
+  album,
   qr,
   joinUrl,
   run,
@@ -179,6 +192,7 @@ function Lobby({
   title,
 }: {
   v: View
+  album: boolean
   qr: string
   joinUrl: string
   run: (b: Record<string, unknown>) => Promise<void>
@@ -231,8 +245,10 @@ function Lobby({
         </ul>
       </section>
 
-      <section className="flex min-h-0 flex-col gap-4 overflow-y-auto rounded-3xl bg-primary-foreground/5 p-5">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+      <section className="flex min-h-0 flex-col gap-4 rounded-3xl bg-primary-foreground/5 p-5">
+        {/* The list scrolls on a short screen; Start always stays in view. */}
+        <div className="-m-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1">
+        <div className="grid grid-cols-3 gap-2 xl:grid-cols-4">
           {GAME_KINDS.map((k) => (
             <button
               key={k}
@@ -240,49 +256,42 @@ function Lobby({
               onClick={() => run({ op: 'cmd', cmd: 'select', args: { kind: k } })}
               aria-pressed={v.kind === k}
               className={cn(
-                'flex flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left transition-transform',
+                'flex flex-col items-start rounded-2xl border-2 px-3 py-2 text-left transition-transform',
                 v.kind === k ? 'scale-[1.02] border-primary-foreground' : 'border-transparent bg-primary-foreground/5 hover:bg-primary-foreground/10',
               )}
               style={v.kind === k ? { background: GAMES[k].color } : undefined}
             >
-              <span className="text-3xl" aria-hidden="true">
+              <span className="text-2xl" aria-hidden="true">
                 {GAMES[k].emoji}
               </span>
-              <span className="font-display text-lg leading-tight font-extrabold">{GAMES[k].title}</span>
+              <span className="font-display text-base leading-tight font-extrabold">{GAMES[k].title}</span>
               <span className="text-xs font-semibold opacity-80">{GAMES[k].minPlayers}+ players</span>
             </button>
           ))}
         </div>
-        <div className="flex flex-col gap-2">
-          <h2 className="font-display text-3xl font-extrabold">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-2xl font-extrabold xl:text-3xl">
             {info.emoji} {info.title}
           </h2>
-          <p className="text-lg opacity-90">{info.tagline}</p>
-          <ol className="flex flex-col gap-1 text-base opacity-80">
-            {info.howTo.map((h, i) => (
-              <li key={i}>
-                {i + 1}. {h}
-              </li>
-            ))}
-          </ol>
+          <p className="text-base leading-snug opacity-90 xl:text-lg">{info.tagline}</p>
         </div>
-        {v.kind === 'quiz' && (
-          <div className="flex flex-wrap gap-2">
-            {QUIZ_PACKS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => run({ op: 'cmd', cmd: 'select', args: { pack: p.id } })}
-                aria-pressed={v.pack === p.id}
-                className={cn('rounded-full border-2 px-3 py-1.5 font-bold', v.pack === p.id ? 'border-primary-foreground bg-primary-foreground/20' : 'border-primary-foreground/20')}
-              >
-                {p.emoji} {p.title}
-              </button>
-            ))}
-          </div>
+        <PackPicker
+          kind={v.kind}
+          pack={v.pack}
+          onPick={(pack) => run({ op: 'cmd', cmd: 'select', args: { pack } })}
+          className="px-3 py-1 text-sm"
+          on="border-primary-foreground bg-primary-foreground/20"
+          off="border-primary-foreground/20"
+        />
+        {v.kind === 'bingo' && (
+          <p className="text-sm font-semibold opacity-80">
+            {album
+              ? 'Photos go into your party album and show up here. Guests type the album password once.'
+              : 'Photos stay on each phone. To collect them, open the game room from a party whose album is on.'}
+          </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-bold opacity-80">Rounds</span>
+          <span className="text-sm font-bold opacity-80">{info.unit ?? 'Rounds'}</span>
           {[0, ...info.lengths].map((n) => (
             <button
               key={n}
@@ -295,7 +304,15 @@ function Lobby({
             </button>
           ))}
         </div>
-        <div className="mt-auto flex items-center gap-4">
+        <ol className="flex flex-col gap-1 text-base opacity-80">
+          {info.howTo.map((h, i) => (
+            <li key={i}>
+              {i + 1}. {h}
+            </li>
+          ))}
+        </ol>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
           <BigAction
             disabled={busy}
             onClick={async () => {
@@ -360,6 +377,22 @@ function QuizScreen({ v }: { v: View }) {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+function WhoScreen({ v }: { v: View }) {
+  const spots = Number(v.card.spots ?? 1)
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+      <p className="text-2xl font-semibold opacity-80">{String(v.card.prompt)}</p>
+      <h1 className="animate-pop-in max-w-5xl rounded-[2rem] bg-card px-10 py-8 font-display text-5xl leading-[1.05] font-extrabold text-balance text-foreground sticker xl:text-7xl">
+        “{String(v.card.text)}”
+      </h1>
+      <p className="font-display text-3xl font-extrabold">
+        Who said it?{spots > 1 && <span className="ml-3 text-xl opacity-70">Answer {Number(v.card.spot) + 1} of {spots}</span>}
+      </p>
+      <Waiters v={v} />
     </div>
   )
 }
@@ -464,19 +497,18 @@ function Leaderboard({ v, deltas }: { v: View; deltas: Record<string, number> })
   )
 }
 
-function RevealScreen({ v, r, run }: { v: View; r: Reveal; run: (b: Record<string, unknown>) => Promise<void> }) {
-  const last = v.round + 1 >= v.rounds
+function RevealScreen({ v, album, r, run }: { v: View; album: string | null; r: Reveal; run: (b: Record<string, unknown>) => Promise<void> }) {
   return (
     <div className="grid min-h-0 flex-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
       <section className="flex min-h-0 flex-col justify-center gap-6">
-        <RevealBody v={v} r={r} />
+        {r.kind === 'bingo' ? <BingoReveal v={v} r={r} album={album} /> : <RevealBody v={v} r={r} />}
       </section>
       <aside className="flex min-h-0 flex-col gap-4">
         <h2 className="font-display text-2xl font-extrabold">Scores</h2>
         <Leaderboard v={v} deltas={r.deltas} />
         <div className="mt-auto">
           <BigAction onClick={() => run({ op: 'cmd', cmd: 'next' })}>
-            {last ? 'See the winner' : 'Next round'} <ChevronRight className="size-6" aria-hidden="true" />
+            {nextLabel(v)} <ChevronRight className="size-6" aria-hidden="true" />
           </BigAction>
         </div>
       </aside>
@@ -488,7 +520,7 @@ function name(v: View, id: string): PublicPlayer | undefined {
   return v.players.find((p) => p.id === id)
 }
 
-function RevealBody({ v, r }: { v: View; r: Reveal }) {
+function RevealBody({ v, r }: { v: View; r: Exclude<Reveal, { kind: 'bingo' }> }) {
   switch (r.kind) {
     case 'quiz': {
       const options = (v.card.options as string[]) ?? []
@@ -542,6 +574,47 @@ function RevealBody({ v, r }: { v: View; r: Reveal }) {
               )
             })}
           </ul>
+        </>
+      )
+    }
+    case 'whosaid': {
+      const authors = r.authors.map((id) => name(v, id)).filter(Boolean) as PublicPlayer[]
+      const right = r.guesses.filter((g) => r.authors.includes(g.pick))
+      const wrong = r.guesses.filter((g) => !r.authors.includes(g.pick))
+      if (!r.authors.length) return <h1 className="font-display text-4xl font-extrabold">Nobody answered this one!</h1>
+      return (
+        <>
+          <p className="text-xl font-semibold opacity-80">{String(v.card.prompt ?? '')}</p>
+          <h1 className="-mt-3 font-display text-4xl leading-tight font-extrabold text-balance xl:text-5xl">“{r.text}”</h1>
+          <div className="flex flex-wrap items-end gap-6">
+            {authors.map((a) => (
+              <div key={a.id} className="animate-slap flex items-center gap-5">
+                <Avatar n={a.avatar} className="size-28 border-4 text-6xl" />
+                <p className="font-display text-5xl font-extrabold">{a.name}!</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-3 text-lg font-bold">
+            <p className="flex flex-wrap items-center gap-2">
+              {right.length ? 'Got it:' : 'Nobody got it!'}
+              {right.map((g) => (
+                <span key={g.playerId} className="flex items-center gap-2 rounded-full bg-[#2fb380] py-1 pr-4 pl-1">
+                  <Avatar n={name(v, g.playerId)?.avatar ?? 0} className="size-9 text-lg" /> {name(v, g.playerId)?.name}
+                </span>
+              ))}
+            </p>
+            {wrong.length > 0 && (
+              <p className="flex flex-wrap items-center gap-2">
+                Fooled:
+                {wrong.map((g) => (
+                  <span key={g.playerId} className="flex items-center gap-2 rounded-full bg-primary-foreground/10 py-1 pr-4 pl-1">
+                    <Avatar n={name(v, g.playerId)?.avatar ?? 0} className="size-9 text-lg" /> {name(v, g.playerId)?.name}
+                    <span className="text-sm opacity-70">said {name(v, g.pick)?.name}</span>
+                  </span>
+                ))}
+              </p>
+            )}
+          </div>
         </>
       )
     }

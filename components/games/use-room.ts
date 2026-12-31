@@ -1,15 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { View } from '@/lib/games/engine'
+import type { RoomSnapshot } from '@/lib/games/rooms'
 
-export type Snapshot = {
-  version: number
-  room: { code: string; title: string | null }
-  joined: boolean
-  kicked: boolean
-  view: View
-}
+export type Snapshot = RoomSnapshot
 
 /**
  * Keeps a screen in step with its room by polling. The server answers { same: true } when

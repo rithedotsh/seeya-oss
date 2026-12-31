@@ -1,6 +1,7 @@
 import { createHash, randomInt } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { pool } from '@/lib/db'
+import { albumForGame, onlyLivePhotos, type RoomAlbum } from './album'
 import { AVATARS } from './content'
 import {
   activePlayers,
@@ -18,6 +19,7 @@ import {
   type Player,
   type RoomState,
   type Stage,
+  type View,
 } from './engine'
 
 // Rooms live for two days after their last change, then the code is free for someone else.
@@ -214,6 +216,31 @@ export async function roomView(room: RoomRow, me: Player | null) {
   const [players, moves] = await Promise.all([loadPlayers(pool, room.id), loadMoves(pool, room.id, state)])
   const mine = me ? (players.find((p) => p.id === me.id) ?? null) : null
   return viewFor(state, players, moves, Date.now(), mine)
+}
+
+export type RoomSnapshot = {
+  version: number
+  room: { code: string; title: string | null }
+  joined: boolean
+  kicked: boolean
+  view: View
+  /** Photo Bingo only: the party album photos can go to. Never sent to a phone that hasn't joined. */
+  album: RoomAlbum | null
+}
+
+/** Everything one screen needs: the TV when `me` is null and `tv` is set, otherwise a phone. */
+export async function roomSnapshot(room: RoomRow, me: Player | null, tv: boolean): Promise<RoomSnapshot> {
+  const joined = !tv && Boolean(me?.active)
+  const [raw, album] = await Promise.all([roomView(room, me), tv || joined ? albumForGame(room) : null])
+  return {
+    version: room.version,
+    room: { code: room.code, title: room.title },
+    joined,
+    kicked: Boolean(me && !me.active),
+    // Photo ids are for the host's TV. Anyone can load the join page, so they never go there.
+    view: tv ? await onlyLivePhotos(room, raw) : { ...raw, card: { ...raw.card, photos: undefined } },
+    album,
+  }
 }
 
 export type JoinResult = { ok: true; token: string; playerId: string } | { ok: false; error: string }

@@ -6,25 +6,30 @@ import { GitHubMark } from '@/components/home/mockups'
 import { Logo } from '@/components/logo'
 import { SubmitButton } from '@/components/submit-button'
 import { Button } from '@/components/ui/button'
-import { DIAL_SPECTRA, DOODLE_WORDS, LIKELY_PROMPTS, QUIZ_PACKS, ZINGER_PROMPTS } from '@/lib/games/content'
-import { GAME_KINDS, GAMES, MAX_PLAYERS } from '@/lib/games/engine'
+import { BINGO_PACKS, DIAL_SPECTRA, DOODLE_WORDS, LIKELY_PACKS, QUIZ_PACKS, WHO_PACKS, ZINGER_PACKS, type PromptPack } from '@/lib/games/content'
+import { GAME_KINDS, GAMES, MAX_PLAYERS, type GameKind } from '@/lib/games/engine'
 import { latestRooms } from '@/lib/games/rooms'
 import { getSession } from '@/lib/session'
 
 export const metadata: Metadata = {
   title: 'Party games on your TV, played on your phones · Seeya',
   description:
-    'Five free party games for your living room: trivia, a funny write-and-vote game, Most Likely To, a guess-the-spot clue game and live drawing. Guests join with a code. No app.',
+    'Seven free party games for your living room: trivia, a funny write-and-vote game, Most Likely To, live drawing, Who Said It, Photo Bingo and more. Guests join with a code. No app.',
 }
 
 const REPO_URL = 'https://github.com/rithedotsh/seeya-oss'
 
-const COUNTS = {
+const inPacks = (packs: PromptPack[], what: string) =>
+  `${packs.reduce((n, p) => n + p.prompts.length, 0)} ${what} in ${packs.length} packs`
+
+const COUNTS: Record<GameKind, string> = {
   quiz: `${QUIZ_PACKS.reduce((n, p) => n + p.questions.length, 0)} questions in ${QUIZ_PACKS.length} packs`,
-  zingers: `${ZINGER_PROMPTS.length} prompts`,
-  likely: `${LIKELY_PROMPTS.length} prompts`,
+  zingers: inPacks(ZINGER_PACKS, 'prompts'),
+  likely: inPacks(LIKELY_PACKS, 'prompts'),
   dial: `${DIAL_SPECTRA.length} scales`,
   doodle: `${DOODLE_WORDS.length} words`,
+  whosaid: inPacks(WHO_PACKS, 'questions'),
+  bingo: inPacks(BINGO_PACKS, 'things to find'),
 }
 
 export default async function GamesPage({ searchParams }: { searchParams: Promise<{ slow?: string }> }) {
@@ -77,7 +82,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
                 Game night on the TV. Everyone plays on their phone.
               </h1>
               <p className="max-w-lg text-lg leading-relaxed font-medium">
-                Open Seeya on the TV, and your guests scan the code. Five party games, up to {MAX_PLAYERS} players,
+                Open Seeya on the TV, and your guests scan the code. Seven party games, up to {MAX_PLAYERS} players,
                 nothing to install, and nobody needs an account but you.
               </p>
               <div className="flex flex-wrap gap-3">

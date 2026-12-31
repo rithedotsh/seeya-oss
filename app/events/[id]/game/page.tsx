@@ -134,8 +134,8 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="font-display text-2xl font-extrabold">Party games on the TV 🎮</h2>
           <p className="text-sm leading-relaxed opacity-90">
-            Quiz Rush, Zingers, Most Likely To, Dial It In and Doodle Dash. Open the TV screen, guests scan the code
-            and play on their phones. No sign-up for them.
+            Seven games, from Quiz Rush to Who Said It and Photo Bingo. Open the TV screen, guests scan the code and
+            play on their phones. No sign-up for them.
           </p>
         </div>
         <form action={startRoom}>

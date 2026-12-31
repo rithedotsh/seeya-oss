@@ -2,11 +2,11 @@
 // so every rule is easy to test (tests/party-games.test.ts). lib/games/rooms.ts loads a room,
 // calls these inside a row lock, and saves the result.
 
-import { DIAL_SPECTRA, DOODLE_WORDS, LIKELY_PROMPTS, QUIZ_PACKS, ZINGER_PROMPTS } from './content'
+import { BINGO_PACKS, DIAL_SPECTRA, DOODLE_WORDS, LIKELY_PACKS, QUIZ_PACKS, WHO_PACKS, ZINGER_PACKS, type PromptPack } from './content'
 
-export type GameKind = 'quiz' | 'zingers' | 'likely' | 'dial' | 'doodle'
+export type GameKind = 'quiz' | 'zingers' | 'likely' | 'dial' | 'doodle' | 'whosaid' | 'bingo'
 export type Phase = 'lobby' | 'clue' | 'play' | 'vote' | 'reveal' | 'final'
-export type Stage = 'answer' | 'vote' | 'clue' | 'guess' | 'strokes'
+export type Stage = 'answer' | 'vote' | 'clue' | 'guess' | 'strokes' | 'snap'
 
 export type GameInfo = {
   kind: GameKind
@@ -16,6 +16,8 @@ export type GameInfo = {
   howTo: string[]
   minPlayers: number
   lengths: number[]
+  /** What `lengths` counts, when it isn't rounds. */
+  unit?: 'Minutes'
   color: string
 }
 
@@ -70,6 +72,27 @@ export const GAMES: Record<GameKind, GameInfo> = {
     lengths: [4, 6, 8],
     color: '#c38cf0',
   },
+  whosaid: {
+    kind: 'whosaid',
+    title: 'Who Said It',
+    emoji: '💬',
+    tagline: 'Everyone answers the same question in secret. Then the room works out who wrote what.',
+    howTo: ['Answer the question on your phone. Keep it honest, keep it sneaky.', 'Answers appear on the TV one at a time, with no name.', 'Pick who said it. You score for right guesses, and for everyone you fool.'],
+    minPlayers: 3,
+    lengths: [2, 3, 5],
+    color: '#ff6b2c',
+  },
+  bingo: {
+    kind: 'bingo',
+    title: 'Photo Bingo',
+    emoji: '📸',
+    tagline: 'Nine things to find around the party. Snap a photo of each, and race to get three in a row.',
+    howTo: ['Your phone shows a card with nine things to find. Everyone’s card is in a different order.', 'Tap a square and take a photo of it.', 'Three in a row is bingo. First one there gets a bonus, and a full card ends the game.'],
+    minPlayers: 2,
+    lengths: [5, 10, 20],
+    unit: 'Minutes',
+    color: '#17a2a2',
+  },
 }
 
 export const GAME_KINDS = Object.keys(GAMES) as GameKind[]
@@ -81,12 +104,22 @@ export const SECONDS = {
   likely: { play: 25 },
   dial: { clue: 60, play: 35 },
   doodle: { play: 80 },
+  whosaid: { play: 60, vote: 30 },
+  bingo: { play: 600 },
 } as const
 
 export const MAX_PLAYERS = 24
 export const MAX_TEXT = 80
 export const MAX_CLUE = 40
 export const MAX_STROKE_POINTS = 6000
+/** Who Said It: how many answers the room guesses each round. */
+export const WHO_SPOTS = 3
+export const BINGO_CELLS = 9
+const BINGO_LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
 
 export type Player = { id: string; name: string; avatar: number; score: number; active: boolean; joinedAt: number }
 export type Move = { value: unknown; at: number }
@@ -104,6 +137,8 @@ export type Reveal =
   | { kind: 'likely'; tally: { playerId: string; voters: string[] }[]; top: string[]; deltas: Deltas }
   | { kind: 'dial'; target: number; clue: string | null; guesses: { playerId: string; value: number }[]; deltas: Deltas }
   | { kind: 'doodle'; word: string; solved: string[]; deltas: Deltas }
+  | { kind: 'whosaid'; text: string; authors: string[]; guesses: { playerId: string; pick: string }[]; deltas: Deltas }
+  | { kind: 'bingo'; first: string | null; results: { playerId: string; found: number; lines: number }[]; deltas: Deltas }
 
 export type RoomState = {
   /** Counts games played in this room, so moves from an earlier game never mix in. */
@@ -126,8 +161,15 @@ export type RoomState = {
   startedAt: number
   deadline: number | null
   reveal: Reveal | null
-  /** Zingers: player ids in the order their answers are shown for voting. Votes are indexes. */
+  /**
+   * Zingers: player ids in the order their answers are shown for voting. Votes are indexes.
+   * Who Said It: whose answers the room guesses this round, one after another.
+   */
   ballot: string[]
+  /** Who Said It: which of the ballot's answers is up now. */
+  spot: number
+  /** Who Said It: whose answers have been up already this game, so everyone gets a turn. */
+  seen: string[]
 }
 
 export type Rng = () => number
@@ -149,6 +191,8 @@ export function newState(): RoomState {
     deadline: null,
     reveal: null,
     ballot: [],
+    spot: 0,
+    seen: [],
   }
 }
 
@@ -185,14 +229,36 @@ export function quizPack(id: string) {
   return QUIZ_PACKS.find((p) => p.id === id) ?? QUIZ_PACKS[0]
 }
 
+/** The packs a game has, if any. The first one is the default. */
+export function packsFor(kind: GameKind): { id: string; title: string; emoji: string }[] {
+  if (kind === 'quiz') return QUIZ_PACKS
+  return PROMPT_PACKS[kind] ?? []
+}
+
+const PROMPT_PACKS: Partial<Record<GameKind, PromptPack[]>> = {
+  zingers: ZINGER_PACKS,
+  likely: LIKELY_PACKS,
+  whosaid: WHO_PACKS,
+  bingo: BINGO_PACKS,
+}
+
+function promptPack(s: Pick<RoomState, 'kind' | 'pack'>): PromptPack {
+  const packs = PROMPT_PACKS[s.kind] ?? ZINGER_PACKS
+  return packs.find((p) => p.id === s.pack) ?? packs[0]
+}
+
+/** The prompt at a place in the deck. */
+const promptAt = (s: RoomState, i: number) => promptPack(s).prompts[s.deck[i]] ?? ''
+
 function contentSize(s: RoomState) {
   switch (s.kind) {
     case 'quiz':
       return quizPack(s.pack).questions.length
     case 'zingers':
-      return ZINGER_PROMPTS.length
     case 'likely':
-      return LIKELY_PROMPTS.length
+    case 'whosaid':
+    case 'bingo':
+      return promptPack(s).prompts.length
     case 'dial':
       return DIAL_SPECTRA.length
     case 'doodle':
@@ -204,6 +270,8 @@ function defaultRounds(kind: GameKind, players: number) {
   if (kind === 'quiz') return 10
   if (kind === 'zingers') return 4
   if (kind === 'likely') return 8
+  if (kind === 'whosaid') return 3
+  if (kind === 'bingo') return 1
   return Math.min(8, Math.max(4, players))
 }
 
@@ -215,7 +283,9 @@ export function select(s: RoomState, opts: { kind?: unknown; pack?: unknown; len
     if (opts.kind !== s.kind) next.length = 0
     next.kind = opts.kind as GameKind
   }
-  if (typeof opts.pack === 'string' && QUIZ_PACKS.some((p) => p.id === opts.pack)) next.pack = opts.pack
+  const packs = packsFor(next.kind)
+  if (typeof opts.pack === 'string' && packs.some((p) => p.id === opts.pack)) next.pack = opts.pack
+  if (packs.length && !packs.some((p) => p.id === next.pack)) next.pack = packs[0].id
   if (typeof opts.length === 'number' && (opts.length === 0 || GAMES[next.kind].lengths.includes(opts.length)))
     next.length = opts.length
   return next
@@ -227,18 +297,21 @@ export function startGame(s: RoomState, players: Player[], now: number, rng: Rng
   const info = GAMES[s.kind]
   if (here.length < info.minPlayers)
     return { error: `${info.title} needs at least ${info.minPlayers} players. ${here.length} joined so far.` }
-  let rounds = s.length || defaultRounds(s.kind, here.length)
+  // Photo Bingo is one long round, and its length is in minutes.
+  let rounds = (s.kind !== 'bingo' && s.length) || defaultRounds(s.kind, here.length)
   rounds = Math.min(rounds, s.kind === 'quiz' ? contentSize(s) : rounds)
   const base: RoomState = {
     ...s,
     game: s.game + 1,
     round: 0,
     rounds,
-    deck: deckOf(contentSize(s), rounds, rng),
+    deck: deckOf(contentSize(s), s.kind === 'bingo' ? BINGO_CELLS : rounds, rng),
     perms: s.kind === 'quiz' ? Array.from({ length: rounds }, () => shuffle([0, 1, 2, 3], rng)) : [],
     order: [],
     targets: s.kind === 'dial' ? Array.from({ length: rounds }, () => 5 + Math.floor(rng() * 91)) : [],
     ballot: [],
+    spot: 0,
+    seen: [],
     reveal: null,
   }
   if (s.kind === 'dial' || s.kind === 'doodle') {
@@ -251,11 +324,12 @@ export function startGame(s: RoomState, players: Player[], now: number, rng: Rng
 
 function enterRound(s: RoomState, round: number, now: number): RoomState {
   const phase: Phase = s.kind === 'dial' ? 'clue' : 'play'
-  return { ...s, round, phase, startedAt: now, deadline: now + seconds(s.kind, phase) * 1000, reveal: null, ballot: [] }
+  return { ...s, round, phase, startedAt: now, deadline: now + seconds(s, phase) * 1000, reveal: null, ballot: [], spot: 0 }
 }
 
-function seconds(kind: GameKind, phase: Phase) {
-  const table = SECONDS[kind] as Partial<Record<Phase, number>>
+function seconds(s: Pick<RoomState, 'kind' | 'length'>, phase: Phase) {
+  if (s.kind === 'bingo' && s.length) return s.length * 60
+  const table = SECONDS[s.kind] as Partial<Record<Phase, number>>
   return table[phase] ?? 30
 }
 
@@ -270,8 +344,14 @@ export function stageFor(s: RoomState, playerId: string): Stage | null {
   switch (`${s.kind}:${s.phase}`) {
     case 'quiz:play':
     case 'zingers:play':
+    case 'whosaid:play':
       return 'answer'
+    case 'bingo:play':
+    // A photo can still be uploading when the game ends, so it may join the reveal late.
+    case 'bingo:reveal':
+      return 'snap'
     case 'zingers:vote':
+    case 'whosaid:vote':
     case 'likely:play':
       return 'vote'
     case 'dial:clue':
@@ -284,6 +364,64 @@ export function stageFor(s: RoomState, playerId: string): Stage | null {
       return null
   }
 }
+
+// --- Who Said It -----------------------------------------------------------
+
+const normText = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || t.trim()
+const answerOf = (moves: Moves, id: string) => String(moves.answer?.[id]?.value ?? '')
+
+/** Everyone who wrote the answer that's up now. Two people can write the same thing, and both count. */
+function authorsOf(s: RoomState, moves: Moves): string[] {
+  const id = s.ballot[s.spot]
+  if (!id) return []
+  const text = normText(answerOf(moves, id))
+  return Object.keys(moves.answer ?? {}).filter((x) => x === id || normText(answerOf(moves, x)) === text)
+}
+
+const picksOf = (m: Move | undefined) => (Array.isArray(m?.value) ? (m.value as (string | null)[]) : [])
+
+/** Picks this round's answers: no repeats, and people who haven't been up yet go first. */
+function whoBallot(s: RoomState, players: Player[], moves: Moves, rng: Rng) {
+  const here = new Set(activePlayers(players).map((p) => p.id))
+  const wrote = shuffle(Object.keys(moves.answer ?? {}).filter((id) => here.has(id)), rng)
+  wrote.sort((a, b) => Number(s.seen.includes(a)) - Number(s.seen.includes(b)))
+  const used = new Set<string>()
+  const out: string[] = []
+  for (const id of wrote) {
+    const text = normText(answerOf(moves, id))
+    if (used.has(text)) continue
+    used.add(text)
+    out.push(id)
+    if (out.length === WHO_SPOTS) break
+  }
+  return shuffle(out, rng)
+}
+
+// --- Photo Bingo -------------------------------------------------------------
+
+/** What a player has found: square (its place in the deck) → the album photo's id, or null when it only lives on their phone. */
+export type BingoCard = { cells: Record<string, string | null>; lineAt: number | null }
+
+const bingoCard = (m: Move | undefined) => (m?.value ?? { cells: {}, lineAt: null }) as BingoCard
+
+/** The order one player's nine squares are laid out in. The same every time for the same player and game. */
+export function cardOrder(game: number, playerId: string): number[] {
+  let h = 2166136261 ^ game
+  for (const ch of playerId) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  const rng = () => {
+    h = (h + 0x6d2b79f5) | 0
+    let t = Math.imul(h ^ (h >>> 15), 1 | h)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  return shuffle([...Array(BINGO_CELLS).keys()], rng)
+}
+
+function bingoLines(order: number[], cells: BingoCard['cells']) {
+  return BINGO_LINES.filter((line) => line.every((i) => String(order[i]) in cells)).length
+}
+
+const bingoFull = (card: BingoCard) => Object.keys(card.cells).length >= BINGO_CELLS
 
 /** Loose match for Doodle Dash guesses: case, spaces, punctuation and a plural "s" don't matter. */
 export function sameWord(guess: string, word: string) {
@@ -335,7 +473,8 @@ export function checkMove(
   if (!me.active) return { error: 'The host took you out of this room.' }
   if (stageFor(s, me.id) !== stage) return { error: 'That round has moved on.' }
   const mine = moves[stage]?.[me.id]
-  const once = !(stage === 'strokes' || (s.kind === 'doodle' && stage === 'guess'))
+  // Who Said It has one vote per answer, checked below.
+  const once = !(stage === 'strokes' || stage === 'snap' || (s.kind === 'whosaid' && stage === 'vote') || (s.kind === 'doodle' && stage === 'guess'))
   if (once && mine) return { error: 'Already locked in.' }
 
   switch (`${s.kind}:${stage}`) {
@@ -343,6 +482,7 @@ export function checkMove(
       if (!Number.isInteger(raw) || (raw as number) < 0 || (raw as number) > 3) return { error: 'Pick an answer.' }
       return { value: raw }
     }
+    case 'whosaid:answer':
     case 'zingers:answer': {
       const text = cleanText(raw, MAX_TEXT)
       return text ? { value: text } : { error: 'Write something first.' }
@@ -352,6 +492,25 @@ export function checkMove(
       if (!Number.isInteger(i) || i < 0 || i >= s.ballot.length) return { error: 'Pick an answer.' }
       if (s.ballot[i] === me.id) return { error: 'No voting for your own answer!' }
       return { value: i }
+    }
+    case 'whosaid:vote': {
+      const picks = picksOf(mine)
+      if (picks[s.spot]) return { error: 'Already locked in.' }
+      if (typeof raw !== 'string' || raw === me.id || !activePlayers(players).some((p) => p.id === raw))
+        return { error: 'Pick a player.' }
+      return { value: s.ballot.map((_, i) => (i === s.spot ? raw : (picks[i] ?? null))) }
+    }
+    case 'bingo:snap': {
+      const { cell, item } = (raw && typeof raw === 'object' ? raw : {}) as { cell?: unknown; item?: unknown }
+      if (!Number.isInteger(cell) || (cell as number) < 0 || (cell as number) >= BINGO_CELLS) return { error: 'Pick a square.' }
+      const card = bingoCard(mine)
+      const key = String(cell)
+      const photo = typeof item === 'string' ? item : null
+      if (s.phase === 'reveal' && (!(key in card.cells) || !photo)) return { error: 'That round has moved on.' }
+      // A retake keeps the old album photo until the new one is up.
+      const cells = { ...card.cells, [key]: photo ?? card.cells[key] ?? null }
+      const lineAt = card.lineAt ?? (bingoLines(cardOrder(s.game, me.id), cells) ? now : null)
+      return { value: { cells, lineAt } }
     }
     case 'likely:vote': {
       if (typeof raw !== 'string' || !activePlayers(players).some((p) => p.id === raw)) return { error: 'Pick a player.' }
@@ -392,7 +551,12 @@ export function allIn(s: RoomState, players: Player[], moves: Moves) {
   switch (`${s.kind}:${s.phase}`) {
     case 'quiz:play':
     case 'zingers:play':
+    case 'whosaid:play':
       return here.length > 0 && here.every((p) => has('answer', p.id))
+    case 'whosaid:vote':
+      return here.length > 0 && here.every((p) => picksOf(moves.vote?.[p.id])[s.spot])
+    case 'bingo:play':
+      return here.some((p) => bingoFull(bingoCard(moves.snap?.[p.id])))
     case 'zingers:vote': {
       const voters = here.filter((p) => s.ballot.some((id) => id !== p.id))
       return voters.every((p) => has('vote', p.id))
@@ -417,7 +581,7 @@ export function allIn(s: RoomState, players: Player[], moves: Moves) {
 
 /** Points for a right answer that came in `at`, out of `max`, falling to `min` as the clock runs down. */
 function speedPoints(s: RoomState, at: number, min: number, max: number) {
-  const total = seconds(s.kind, s.phase) * 1000
+  const total = seconds(s, s.phase) * 1000
   const left = Math.max(0, Math.min(1, 1 - (at - s.startedAt) / total))
   return Math.round((min + (max - min) * left) / 10) * 10
 }
@@ -494,6 +658,29 @@ function reveal(s: RoomState, players: Player[], moves: Moves): Reveal {
       if (turn && solved.length) add(turn, Math.min(500, solved.length * 100))
       return { kind: 'doodle', word: doodleWord(s), solved: solved.map(([id]) => id), deltas }
     }
+    case 'whosaid': {
+      const authors = authorsOf(s, moves)
+      const guesses: { playerId: string; pick: string }[] = []
+      for (const [playerId, m] of Object.entries(moves.vote ?? {})) {
+        const pick = picksOf(m)[s.spot]
+        // The author picks someone too, so nobody can tell from who's still thinking. It never counts.
+        if (!pick || authors.includes(playerId)) continue
+        guesses.push({ playerId, pick })
+        if (authors.includes(pick)) add(playerId, 300)
+        else for (const a of authors) add(a, 100)
+      }
+      return { kind: 'whosaid', text: authors.length ? answerOf(moves, s.ballot[s.spot]) : '', authors, guesses, deltas }
+    }
+    case 'bingo': {
+      const results = activePlayers(players).map((p) => {
+        const card = bingoCard(moves.snap?.[p.id])
+        return { playerId: p.id, found: Object.keys(card.cells).length, lines: bingoLines(cardOrder(s.game, p.id), card.cells), lineAt: card.lineAt }
+      })
+      const first = results.filter((x) => x.lineAt !== null).sort((a, b) => a.lineAt! - b.lineAt!)[0]?.playerId ?? null
+      for (const x of results) add(x.playerId, x.found * 100 + x.lines * 200 + (x.playerId === first ? 500 : 0))
+      results.sort((a, b) => (deltas[b.playerId] ?? 0) - (deltas[a.playerId] ?? 0))
+      return { kind: 'bingo', first, results: results.map(({ playerId, found, lines }) => ({ playerId, found, lines })), deltas }
+    }
   }
 }
 
@@ -504,7 +691,7 @@ function reveal(s: RoomState, players: Player[], moves: Moves): Reveal {
 export function advance(s: RoomState, players: Player[], moves: Moves, now: number, rng: Rng): { state: RoomState; deltas: Deltas } {
   if (s.phase === 'clue') {
     if (moves.clue?.[turnOf(s) ?? ''])
-      return { state: { ...s, phase: 'play', startedAt: now, deadline: now + seconds(s.kind, 'play') * 1000 }, deltas: {} }
+      return { state: { ...s, phase: 'play', startedAt: now, deadline: now + seconds(s, 'play') * 1000 }, deltas: {} }
     const r = reveal(s, players, moves)
     return { state: { ...s, phase: 'reveal', deadline: null, reveal: r }, deltas: r.deltas }
   }
@@ -512,12 +699,33 @@ export function advance(s: RoomState, players: Player[], moves: Moves, now: numb
     const ballot = shuffle(Object.keys(moves.answer ?? {}), rng)
     if (ballot.length >= 2)
       return {
-        state: { ...s, phase: 'vote', ballot, startedAt: now, deadline: now + seconds(s.kind, 'vote') * 1000 },
+        state: { ...s, phase: 'vote', ballot, startedAt: now, deadline: now + seconds(s, 'vote') * 1000 },
         deltas: {},
       }
     const r = reveal({ ...s, ballot }, players, moves)
     return { state: { ...s, ballot, phase: 'reveal', deadline: null, reveal: r }, deltas: r.deltas }
   }
+  if (s.phase === 'play' && s.kind === 'whosaid') {
+    const ballot = whoBallot(s, players, moves, rng)
+    if (ballot.length)
+      return {
+        state: {
+          ...s,
+          phase: 'vote',
+          ballot,
+          spot: 0,
+          seen: [...new Set([...s.seen, ...ballot])],
+          startedAt: now,
+          deadline: now + seconds(s, 'vote') * 1000,
+        },
+        deltas: {},
+      }
+  }
+  if (s.phase === 'reveal' && s.kind === 'whosaid' && s.spot + 1 < s.ballot.length)
+    return {
+      state: { ...s, phase: 'vote', spot: s.spot + 1, reveal: null, startedAt: now, deadline: now + seconds(s, 'vote') * 1000 },
+      deltas: {},
+    }
   if (s.phase === 'play' || s.phase === 'vote') {
     const r = reveal(s, players, moves)
     return { state: { ...s, phase: 'reveal', deadline: null, reveal: r }, deltas: r.deltas }
@@ -560,13 +768,20 @@ export type View = {
 
 function doneIds(s: RoomState, moves: Moves): Set<string> {
   const stage: Stage | null =
-    s.phase === 'clue' ? 'clue' : s.phase === 'vote' ? 'vote' : s.phase !== 'play' ? null : s.kind === 'likely' ? 'vote' : s.kind === 'dial' ? 'guess' : s.kind === 'doodle' ? 'guess' : 'answer'
+    s.phase === 'clue' ? 'clue' : s.phase === 'vote' ? 'vote' : s.phase !== 'play' ? null : s.kind === 'likely' ? 'vote' : s.kind === 'dial' ? 'guess' : s.kind === 'doodle' ? 'guess' : s.kind === 'bingo' ? 'snap' : 'answer'
   if (!stage) return new Set()
   const ids = Object.entries(moves[stage] ?? {})
-    .filter(([, m]) => s.kind !== 'doodle' || (m.value as DoodleGuess).correct)
+    .filter(([, m]) => {
+      if (s.kind === 'doodle') return (m.value as DoodleGuess).correct
+      if (s.kind === 'whosaid' && stage === 'vote') return Boolean(picksOf(m)[s.spot])
+      if (s.kind === 'bingo') return bingoCard(m).lineAt !== null
+      return true
+    })
     .map(([id]) => id)
   return new Set(ids)
 }
+
+export type BingoPhoto = { playerId: string; cell: number; item: string }
 
 function card(s: RoomState, moves: Moves, audience: 'tv' | 'player', meId: string | null): Record<string, unknown> {
   const r = s.round
@@ -578,7 +793,7 @@ function card(s: RoomState, moves: Moves, audience: 'tv' | 'player', meId: strin
     }
     case 'zingers': {
       if (s.phase === 'lobby' || s.phase === 'final') return {}
-      const prompt = ZINGER_PROMPTS[s.deck[r]]
+      const prompt = promptAt(s, r)
       if (s.phase === 'vote')
         return {
           prompt,
@@ -587,7 +802,7 @@ function card(s: RoomState, moves: Moves, audience: 'tv' | 'player', meId: strin
       return { prompt }
     }
     case 'likely':
-      return s.phase === 'lobby' || s.phase === 'final' ? {} : { prompt: `Who's most likely to ${LIKELY_PROMPTS[s.deck[r]]}?` }
+      return s.phase === 'lobby' || s.phase === 'final' ? {} : { prompt: `Who's most likely to ${promptAt(s, r)}?` }
     case 'dial': {
       if (s.phase === 'lobby' || s.phase === 'final') return {}
       const [left, right] = DIAL_SPECTRA[s.deck[r]]
@@ -617,6 +832,33 @@ function card(s: RoomState, moves: Moves, audience: 'tv' | 'player', meId: strin
         ...(seesWord ? { word } : {}),
       }
     }
+    case 'whosaid': {
+      if (s.phase === 'lobby' || s.phase === 'final') return {}
+      const prompt = promptAt(s, r)
+      if (s.phase === 'play' || !s.ballot.length) return { prompt }
+      return {
+        prompt,
+        text: answerOf(moves, s.ballot[s.spot]),
+        spot: s.spot,
+        spots: s.ballot.length,
+        // Only the author's own phone is told.
+        ...(meId && authorsOf(s, moves).includes(meId) ? { yours: true } : {}),
+      }
+    }
+    case 'bingo': {
+      if (s.phase === 'lobby' || s.phase === 'final') return {}
+      const squares = s.deck.map((_, i) => promptAt(s, i))
+      if (audience === 'player') return { squares, order: cardOrder(s.game, meId ?? '') }
+      // Only the host's TV gets the photo ids. lib/games/album.ts drops any the host hasn't let in yet.
+      const photos: BingoPhoto[] = []
+      const cards: Record<string, { order: number[]; found: number[] }> = {}
+      for (const [playerId, m] of Object.entries(moves.snap ?? {})) {
+        const { cells } = bingoCard(m)
+        cards[playerId] = { order: cardOrder(s.game, playerId), found: Object.keys(cells).map(Number) }
+        for (const [cell, item] of Object.entries(cells)) if (item) photos.push({ playerId, cell: Number(cell), item })
+      }
+      return { squares, cards, photos }
+    }
   }
 }
 
@@ -638,7 +880,7 @@ export function viewFor(
     rounds: s.rounds,
     deadline: s.deadline,
     now,
-    pack: s.pack,
+    pack: packsFor(s.kind).find((p) => p.id === s.pack)?.id ?? packsFor(s.kind)[0]?.id ?? s.pack,
     length: s.length,
     players: here.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, done: done.has(p.id), lead: p.id === lead })),
     turn: s.kind === 'dial' || s.kind === 'doodle' ? turnOf(s) : null,
@@ -652,7 +894,7 @@ export function viewFor(
       s.phase === 'lobby' || s.phase === 'final'
         ? null
         : (stage ??
-          (s.kind === 'quiz' ? 'answer' : s.kind === 'zingers' ? (s.phase === 'play' ? 'answer' : 'vote') : s.kind === 'likely' ? 'vote' : 'guess'))
+          (s.kind === 'quiz' ? 'answer' : s.kind === 'zingers' || s.kind === 'whosaid' ? (s.phase === 'play' ? 'answer' : 'vote') : s.kind === 'likely' ? 'vote' : 'guess'))
     view.me = {
       id: me.id,
       name: me.name,

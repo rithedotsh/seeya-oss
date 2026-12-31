@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { QUIZ_PACKS } from '@/lib/games/content'
+import { BINGO_PACKS, LIKELY_PACKS, QUIZ_PACKS, WHO_PACKS, ZINGER_PACKS } from '@/lib/games/content'
 import {
   advance,
   allIn,
+  cardOrder,
   checkMove,
   due,
   leadOf,
   newState,
+  packsFor,
   sameWord,
   select,
   startGame,
@@ -222,5 +224,137 @@ describe('Doodle Dash', () => {
     const { deltas } = advance(s, players, moves, T0 + 40_000, seq())
     expect(deltas[drawer.id]).toBe(300)
     expect(deltas[guesser.id]).toBeGreaterThan(300)
+  })
+})
+
+describe('packs', () => {
+  it('have unique, short content and four different options per quiz question', () => {
+    for (const packs of [ZINGER_PACKS, LIKELY_PACKS, WHO_PACKS, BINGO_PACKS]) {
+      expect(new Set(packs.map((p) => p.id)).size).toBe(packs.length)
+      for (const p of packs) {
+        expect(new Set(p.prompts).size).toBe(p.prompts.length)
+        expect(p.prompts.every((t) => t.trim() === t && t.length > 0 && t.length <= 110)).toBe(true)
+      }
+    }
+    expect(new Set(QUIZ_PACKS.map((p) => p.id)).size).toBe(QUIZ_PACKS.length)
+    const questions = QUIZ_PACKS.flatMap((p) => p.questions)
+    expect(new Set(questions.map((q) => q.q)).size).toBe(questions.length)
+    for (const q of questions) expect(new Set(q.options).size).toBe(4)
+    for (const p of BINGO_PACKS) expect(p.prompts.length).toBeGreaterThanOrEqual(9)
+  })
+
+  it('falls back to the first pack when the new game does not have the old one', () => {
+    const food = select(newState(), { kind: 'quiz', pack: 'food' })
+    expect(select(food, { kind: 'whosaid' }).pack).toBe('mixed')
+    expect(select(food, { kind: 'whosaid', pack: 'childhood' }).pack).toBe('childhood')
+    expect(packsFor('doodle')).toEqual([])
+    // A room saved before packs existed for this game still plays.
+    const old = { ...start('zingers'), pack: 'food' }
+    expect(viewFor(old, players, {}, T0, null).card.prompt).toBeTruthy()
+  })
+})
+
+describe('Who Said It', () => {
+  const by = (id: string) => players.find((p) => p.id === id)!
+
+  it('hides the author, takes a bluff from them, and scores guesses and fooling', () => {
+    const s = start('whosaid')
+    const moves: Moves = {}
+    put(s, moves, 'ana', 'answer', 'Mangoes')
+    const vote = advance(s, players, moves, T0 + 60_000, seq()).state
+    expect([vote.phase, vote.ballot]).toEqual(['vote', ['ana']])
+
+    expect(JSON.stringify(viewFor(vote, players, moves, T0, null).card)).not.toMatch(/ana|yours/)
+    expect(viewFor(vote, players, moves, T0, by('ben')).card.yours).toBeUndefined()
+    expect(viewFor(vote, players, moves, T0, by('ana')).card.yours).toBe(true)
+
+    expect(put(vote, moves, 'ben', 'vote', 'ben')).toMatch(/Pick/)
+    put(vote, moves, 'ben', 'vote', 'ana')
+    expect(put(vote, moves, 'ben', 'vote', 'cy')).toMatch(/locked/)
+    put(vote, moves, 'cy', 'vote', 'dee')
+    put(vote, moves, 'dee', 'vote', 'ben')
+    // Waiting on the author too, so the TV never gives them away.
+    expect(allIn(vote, players, moves)).toBe(false)
+    put(vote, moves, 'ana', 'vote', 'ben')
+    expect(allIn(vote, players, moves)).toBe(true)
+    const { state, deltas } = advance(vote, players, moves, T0, seq())
+    expect(state.reveal?.kind === 'whosaid' && state.reveal.authors).toEqual(['ana'])
+    expect(deltas).toEqual({ ben: 300, ana: 200 })
+  })
+
+  it('goes through several answers a round, merges repeats, and gives everyone a turn', () => {
+    let s = start('whosaid')
+    const moves: Moves = {}
+    put(s, moves, 'ana', 'answer', 'Pizza!')
+    put(s, moves, 'ben', 'answer', 'pizza')
+    put(s, moves, 'cy', 'answer', 'Sushi')
+    s = advance(s, players, moves, T0, seq()).state
+    expect(s.ballot.length).toBe(2)
+    const pizza = s.ballot.findIndex((id) => id !== 'cy')
+    for (let spot = 0; spot < 2; spot++) {
+      expect([s.phase, s.spot, s.reveal]).toEqual(['vote', spot, null])
+      put(s, moves, 'dee', 'vote', spot === pizza ? 'ana' : 'cy')
+      const out = advance(s, players, moves, T0, seq())
+      expect(out.deltas.dee).toBe(300)
+      if (spot === pizza) expect(out.state.reveal?.kind === 'whosaid' && out.state.reveal.authors.sort()).toEqual(['ana', 'ben'])
+      s = advance(out.state, players, moves, T0, seq()).state
+    }
+    expect([s.phase, s.round]).toEqual(['play', 1])
+
+    // Someone who hasn't been up yet goes ahead of people who have.
+    const next: Moves = {}
+    for (const p of players) put(s, next, p.id, 'answer', `${p.id} says`)
+    expect(advance(s, players, next, T0, seq()).state.ballot).toContain('dee')
+  })
+
+  it('moves on when nobody answered', () => {
+    const out = advance(start('whosaid'), players, {}, T0, seq())
+    expect([out.state.phase, out.deltas]).toEqual(['reveal', {}])
+  })
+})
+
+describe('Photo Bingo', () => {
+  const ITEM = '3f0c1c1e-0000-4000-8000-000000000001'
+
+  it('gives everyone the same nine squares in a steady order of their own', () => {
+    const s = start('bingo')
+    expect([s.rounds, s.deck.length]).toEqual([1, 9])
+    expect(cardOrder(1, 'ana')).toEqual(cardOrder(1, 'ana'))
+    expect(cardOrder(1, 'ana')).not.toEqual(cardOrder(1, 'ben'))
+    expect([...cardOrder(1, 'ana')].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
+  })
+
+  it('uses the picked length as minutes', () => {
+    const out = startGame(select(newState(), { kind: 'bingo', length: 5 }), players, T0, seq())
+    expect('state' in out && [out.state.rounds, out.state.deadline]).toEqual([1, T0 + 5 * 60_000])
+  })
+
+  it('scores squares, lines and the first bingo, and ends on a full card', () => {
+    const s = start('bingo')
+    const moves: Moves = {}
+    const ana = cardOrder(s.game, 'ana')
+    const ben = cardOrder(s.game, 'ben')
+    for (const i of [0, 1, 2]) put(s, moves, 'ben', 'snap', { cell: ben[i] }, T0 + 5000)
+    expect(put(s, moves, 'ben', 'snap', { cell: 9 })).toMatch(/square/)
+    expect(viewFor(s, players, moves, T0, null).players.filter((p) => p.done).map((p) => p.id)).toEqual(['ben'])
+    for (const i of ana.slice(0, 8)) put(s, moves, 'ana', 'snap', { cell: i }, T0 + 9000)
+    expect(allIn(s, players, moves)).toBe(false)
+    put(s, moves, 'ana', 'snap', { cell: ana[8] }, T0 + 10_000)
+    expect(allIn(s, players, moves)).toBe(true)
+    const { state, deltas } = advance(s, players, moves, T0 + 10_000, seq())
+    expect(state.reveal?.kind === 'bingo' && state.reveal.first).toBe('ben')
+    expect(deltas).toEqual({ ana: 9 * 100 + 8 * 200, ben: 3 * 100 + 200 + 500 })
+  })
+
+  it('keeps photos to the TV, and lets one that was still uploading join the reveal', () => {
+    const s = start('bingo')
+    const moves: Moves = {}
+    put(s, moves, 'ana', 'snap', { cell: 4 })
+    const done = advance(s, players, moves, T0, seq()).state
+    expect(put(done, moves, 'ana', 'snap', { cell: 5, item: ITEM })).toMatch(/moved on/)
+    expect(put(done, moves, 'ana', 'snap', { cell: 4 })).toMatch(/moved on/)
+    expect(put(done, moves, 'ana', 'snap', { cell: 4, item: ITEM })).toBeNull()
+    expect(viewFor(done, players, moves, T0, null).card.photos).toEqual([{ playerId: 'ana', cell: 4, item: ITEM }])
+    expect(JSON.stringify(viewFor(done, players, moves, T0, players[1]))).not.toContain(ITEM)
   })
 })

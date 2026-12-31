@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import QRCode from 'qrcode'
 import { TvRoom } from '@/components/games/tv-room'
-import { findRoom, normalizeCode, roomView } from '@/lib/games/rooms'
+import { findRoom, normalizeCode, roomSnapshot } from '@/lib/games/rooms'
 import { getOrigin, requireUser } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
@@ -15,12 +15,6 @@ export default async function GameTvPage({ params }: { params: Promise<{ code: s
   if (!room || room.hostId !== user.id) notFound()
   const joinUrl = `${await getOrigin()}/play/${room.code}`
   const qr = await QRCode.toDataURL(joinUrl, { margin: 1, width: 420 })
-  const initial = {
-    version: room.version,
-    room: { code: room.code, title: room.title },
-    joined: false,
-    kicked: false,
-    view: await roomView(room, null),
-  }
+  const initial = await roomSnapshot(room, null, true)
   return <TvRoom code={room.code} initial={initial} qr={qr} joinUrl={joinUrl} />
 }

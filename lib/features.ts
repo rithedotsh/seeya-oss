@@ -6,7 +6,7 @@ const off = (value: string | undefined) => !!value && ['0', 'false', 'off', 'no'
 export const features = {
   /** Shared photo and video album, plus the TV slideshow. */
   album: !off(process.env.FEATURE_ALBUM),
-  /** Seeya Games (Quiz Rush, Zingers, Most Likely To, Dial It In, Doodle Dash) and Guess Who's the Baby. */
+  /** Seeya Games (Quiz Rush, Zingers, Most Likely To, Dial It In, Doodle Dash, Who Said It, Photo Bingo) and Guess Who's the Baby. */
   games: !off(process.env.FEATURE_GAMES),
   /** Anyone can create a host account. Turn off for a private install once you've signed up. */
   signups: !off(process.env.FEATURE_SIGNUPS),
