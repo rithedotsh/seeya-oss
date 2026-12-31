@@ -239,6 +239,16 @@ accounts from one network, reply floods or bulk uploads. Set `SEEYA_ALERT_WEBHOO
 summary, set `CRON_SECRET` and have a scheduler (Vercel Cron, systemd, cron + curl) call
 `GET /api/cron/digest` once a day with `Authorization: Bearer $CRON_SECRET`.
 
+### Guest emails and the demo party
+
+Guests can leave an email when they reply. With email set up (see Email above) and a daily call to
+`GET /api/cron/guests` (same `CRON_SECRET` header), each of them gets at most two emails per party:
+a reminder the day before, and a link once the shared album has photos. Every email has an
+unsubscribe link, and hosts can switch these off per party.
+
+`/demo` opens a sample party anyone can try without an account. It is created on the first visit;
+call `GET /api/cron/demo` daily to wipe visitors' replies and comments and restore the sample.
+
 ## Development
 
 ```bash

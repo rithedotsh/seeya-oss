@@ -1,18 +1,23 @@
 import type { Metadata, Viewport } from 'next'
-import { and, asc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { CalendarPlus, Camera, ChevronDown, Clock, MapPin, Megaphone, PartyPopper } from 'lucide-react'
 import { Countdown } from '@/components/invite/countdown'
 import { EnvelopeIntro } from '@/components/invite/envelope-intro'
+import { Comments } from '@/components/invite/comments'
 import { GiftSection } from '@/components/invite/gift-section'
+import { GuestList, shortName } from '@/components/invite/guest-list'
 import { PhotoReel } from '@/components/invite/photo-reel'
 import { Reveal } from '@/components/invite/reveal'
 import { NightSky } from '@/components/invite/night-sky'
 import { ThemeLayer } from '@/components/invite/theme-layer'
 import { RsvpForm } from '@/components/rsvp-form'
 import { db } from '@/lib/db'
-import { events, gifts, guests, rsvps } from '@/lib/db/schema'
+import { events, gifts, guests, inviteComments, rsvps } from '@/lib/db/schema'
+import { MAX_COMMENT_LENGTH, myCommentKey } from '@/lib/comments'
+import { isDemo } from '@/lib/demo'
+import { emailConfigured } from '@/lib/email'
 import {
   accentOf,
   formatDay,
@@ -26,7 +31,7 @@ import { rsvpCookieName } from '@/lib/form'
 import { NIGHT, coverPosition, coverSrc, isNight, photoSrc, themeOf } from '@/lib/invite'
 import { timeAgo } from '@/lib/messages'
 import { googleCalendarUrl } from '@/lib/calendar'
-import { getOrigin } from '@/lib/session'
+import { getOrigin, getSession } from '@/lib/session'
 import { textsEnabled, textsOptIn } from '@/lib/sms'
 
 type Props = {
@@ -99,7 +104,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
 
   const cookieStore = await cookies()
   const editToken = cookieStore.get(rsvpCookieName(event.id))?.value
-  const [[existing], goingRows, giftRows] = await Promise.all([
+  const [[existing], goingRows, giftRows, commentRows, myKey, session] = await Promise.all([
     editToken
       ? db
           .select()
@@ -108,9 +113,10 @@ export default async function InvitePage({ params, searchParams }: Props) {
           .limit(1)
       : Promise.resolve([]),
     db
-      .select({ adults: rsvps.adults, kids: rsvps.kids })
+      .select({ name: rsvps.name, status: rsvps.status, adults: rsvps.adults, kids: rsvps.kids, waitlisted: rsvps.waitlisted })
       .from(rsvps)
-      .where(and(eq(rsvps.eventId, event.id), eq(rsvps.status, 'going'), isNull(rsvps.hiddenAt))),
+      .where(and(eq(rsvps.eventId, event.id), isNull(rsvps.hiddenAt)))
+      .orderBy(asc(rsvps.createdAt)),
     event.giftMode === 'wishlist'
       ? db
           .select({ id: gifts.id, title: gifts.title, url: gifts.url, claimedBy: gifts.claimedByRsvpId })
@@ -118,7 +124,33 @@ export default async function InvitePage({ params, searchParams }: Props) {
           .where(eq(gifts.eventId, event.id))
           .orderBy(asc(gifts.createdAt))
       : Promise.resolve([]),
+    event.comments
+      ? db
+          .select()
+          .from(inviteComments)
+          .where(and(eq(inviteComments.eventId, event.id), isNull(inviteComments.hiddenAt)))
+          .orderBy(desc(inviteComments.createdAt))
+          .limit(100)
+      : Promise.resolve([]),
+    myCommentKey(),
+    getSession(),
   ])
+  const replies = goingRows
+  const going = replies.filter((r) => r.status === 'going')
+  const isHost = session?.user?.id === event.userId
+  const guestChips = going
+    .filter((r) => !r.waitlisted)
+    .map((r) => ({ name: shortName(r.name), party: Math.max(1, r.adults + r.kids), maybe: false }))
+  const maybeCount = replies.filter((r) => r.status === 'maybe').length
+  const comments = commentRows.map((c) => ({
+    id: c.id,
+    name: c.name,
+    body: c.body,
+    byHost: c.byHost,
+    mine: !!myKey && c.ownerKey === myKey,
+    createdAt: c.createdAt.toISOString(),
+  }))
+  const emailOn = event.emailGuests && emailConfigured() && !isDemo(event.slug)
 
   const theme = themeOf(event.theme)
   const night = isNight(theme)
@@ -133,7 +165,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
   const day = formatDay(event.startsAt, event.timezone)
   const time = formatTimeRange(event)
   const words = event.title.split(/\s+/).filter(Boolean)
-  const goingPeople = goingRows.reduce((n, r) => n + r.adults + r.kids, 0)
+  const goingPeople = going.reduce((n, r) => n + r.adults + r.kids, 0)
   const reel = event.photos.map((p) => ({ id: p.id, src: photoSrc(event.slug, p), w: p.w, h: p.h }))
   const origin = await getOrigin()
   const inviteLink = `${origin}/i/${event.slug}`
@@ -405,14 +437,18 @@ export default async function InvitePage({ params, searchParams }: Props) {
             </Reveal>
           )}
 
-          {goingRows.length > 0 && (
+          {event.showGuests && guestChips.length > 0 ? (
+            <Reveal>
+              <GuestList going={guestChips} maybe={maybeCount} />
+            </Reveal>
+          ) : going.length > 0 && (
             <Reveal>
               <p
                 key={goingPeople}
                 className="animate-pop-in flex items-center justify-center gap-2 rounded-full bg-card px-4 py-3 text-center text-sm font-semibold sticker-sm"
               >
                 <PartyPopper className="size-5 text-event" aria-hidden="true" />
-                {goingRows.length === 1 ? '1 family is' : `${goingRows.length} families are`} in ·{' '}
+                {going.length === 1 ? '1 family is' : `${going.length} families are`} in ·{' '}
                 {goingPeople} {goingPeople === 1 ? 'person' : 'people'}
               </p>
             </Reveal>
@@ -431,6 +467,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                 calendar={calendar}
                 textsOn={textsOptIn}
                 canText={textsEnabled}
+                emailOn={emailOn}
                 existing={
                   existing
                     ? {
@@ -442,6 +479,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                         allergies: existing.allergies ?? '',
                         note: existing.note ?? '',
                         phone: existing.phone ?? '',
+                        email: existing.email ?? '',
                         answers: existing.answers,
                         waitlisted: existing.waitlisted,
                         replyPath: `/r/${existing.editToken}`,
@@ -460,6 +498,18 @@ export default async function InvitePage({ params, searchParams }: Props) {
               </section>
             )}
           </Reveal>
+
+          {event.comments && (
+            <Reveal>
+              <Comments
+                slug={event.slug}
+                items={comments}
+                defaultName={existing?.name ?? guest?.name ?? ''}
+                canDeleteAll={isHost}
+                maxLength={MAX_COMMENT_LENGTH}
+              />
+            </Reveal>
+          )}
 
           <p className="pt-2 text-center text-xs text-muted-foreground">
             Sent with <span className="font-display font-semibold text-foreground">seeya</span>

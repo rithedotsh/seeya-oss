@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2>What we collect</h2>
         <ul>
-          <li>From guests: your name, mobile number, whether you can attend, how many adults and kids are coming, kids’ ages, food preferences, allergies, and any note you write.</li>
+          <li>From guests: your name, mobile number, email if you add one, whether you can attend, how many adults and kids are coming, kids’ ages, food preferences, allergies, and any note you write.</li>
           <li>From hosts: your account email and the event details you enter.</li>
           <li>A small cookie on your device so the invite remembers your reply.</li>
         </ul>
@@ -41,6 +41,8 @@ export default function PrivacyPage() {
         <h2>How we use it</h2>
         <ul>
           <li>Your reply is shared only with the host of the event you replied to.</li>
+          <li>If you add your email when you reply, the host can see it, and Seeya uses it for at most two emails per party: a reminder the day before and a link when the shared album has photos. Every email has an unsubscribe link, and the host can turn these emails off.</li>
+          <li>If the host shows who’s coming, other guests see your first name and last initial and how many people you’re bringing. Comments you leave on an invite are visible to anyone with the link, and you can delete your own.</li>
           <li>Your mobile number is used to recognise your reply and, if text messages are on, to send you a confirmation with a link to change your reply, plus reminders and updates about that event.</li>
           <li>We do not sell your information or use it for advertising.</li>
         </ul>

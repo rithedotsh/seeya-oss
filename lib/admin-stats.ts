@@ -48,13 +48,13 @@ export async function loadAdminStats() {
   ] = await Promise.all([
     q<{ hosts: number; hosts7: number; hosts1: number; parties: number; parties7: number; replies: number; replies7: number; uploads: number; active7: number }>(
       `select
-         (select count(*)::int from "user") as hosts,
+         (select count(*)::int from "user" where id <> 'seeya-demo-host') as hosts,
          (select count(*)::int from "user" where "createdAt" > now() - interval '7 days') as hosts7,
          (select count(*)::int from "user" where "createdAt" > now() - interval '1 day') as hosts1,
-         (select count(*)::int from events) as parties,
-         (select count(*)::int from events where "createdAt" > now() - interval '7 days') as parties7,
-         (select count(*)::int from rsvps where "hiddenAt" is null) as replies,
-         (select count(*)::int from rsvps where "hiddenAt" is null and "createdAt" > now() - interval '7 days') as replies7,
+         (select count(*)::int from events where "userId" <> 'seeya-demo-host') as parties,
+         (select count(*)::int from events where "userId" <> 'seeya-demo-host' and "createdAt" > now() - interval '7 days') as parties7,
+         (select count(*)::int from rsvps where "hiddenAt" is null and "userId" <> 'seeya-demo-host') as replies,
+         (select count(*)::int from rsvps where "hiddenAt" is null and "userId" <> 'seeya-demo-host' and "createdAt" > now() - interval '7 days') as replies7,
          (select coalesce((select count(*)::int from album_items where status = 'live'), 0)) as uploads,
          (select count(distinct "userId")::int from session where "updatedAt" > now() - interval '7 days') as active7`,
     ),
@@ -64,8 +64,8 @@ export async function loadAdminStats() {
        from "user" where "createdAt" > (now() at time zone 'UTC') - interval '31 days' group by 1`,
       tz,
     ),
-    q<Day>(perDay('events', 'createdAt'), tz),
-    q<Day>(perDay('rsvps', 'createdAt', `and "hiddenAt" is null`), tz),
+    q<Day>(perDay('events', 'createdAt', `and "userId" <> 'seeya-demo-host'`), tz),
+    q<Day>(perDay('rsvps', 'createdAt', `and "hiddenAt" is null and "userId" <> 'seeya-demo-host'`), tz),
     q<Day>(
       `select to_char("createdAt" at time zone $1, 'YYYY-MM-DD') as day, count(distinct "visitor")::int as n
        from app_events where "name" = 'page_view' and "createdAt" > now() - interval '31 days' group by 1`,

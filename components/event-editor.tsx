@@ -25,6 +25,9 @@ type EditorEvent = {
   locationName: string
   address: string
   hideAddress: boolean
+  showGuests: boolean
+  comments: boolean
+  emailGuests: boolean
   photoAlbumUrl: string
   description: string
   announcement: string
@@ -116,6 +119,30 @@ export function EventEditor({ event }: { event: EditorEvent }) {
             <span className="text-muted-foreground">
               Good for parties at home when the link might be forwarded.
             </span>
+          </span>
+        </label>
+      </Fieldset>
+
+      <Fieldset legend="Guests">
+        <label className="flex items-start gap-3 text-sm md:col-span-2">
+          <input type="checkbox" name="showGuests" defaultChecked={event.showGuests} className={cn(checkboxClass, 'mt-0.5')} />
+          <span className="leading-relaxed">
+            <span className="font-medium">Show who&rsquo;s coming on the invite.</span>{' '}
+            <span className="text-muted-foreground">First names and last initials of guests who said yes.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 text-sm md:col-span-2">
+          <input type="checkbox" name="comments" defaultChecked={event.comments} className={cn(checkboxClass, 'mt-0.5')} />
+          <span className="leading-relaxed">
+            <span className="font-medium">Let guests comment on the invite.</span>{' '}
+            <span className="text-muted-foreground">You can delete any comment from the invite page.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 text-sm md:col-span-2">
+          <input type="checkbox" name="emailGuests" defaultChecked={event.emailGuests} className={cn(checkboxClass, 'mt-0.5')} />
+          <span className="leading-relaxed">
+            <span className="font-medium">Email guests a reminder the day before, and a link when the album is up.</span>{' '}
+            <span className="text-muted-foreground">Only guests who add their email when they reply.</span>
           </span>
         </label>
       </Fieldset>

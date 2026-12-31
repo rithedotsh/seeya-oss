@@ -148,6 +148,9 @@ export default async function HomePage() {
                   Throw a party, it&apos;s free
                   <ArrowRight data-icon="inline-end" aria-hidden="true" />
                 </Button>
+                <Button size="lg" variant="outline" data-track="home_demo" render={<a href="/demo" />}>
+                  See a live demo
+                </Button>
                 <Button size="lg" variant="outline" data-track="home_github_hero" render={<a href={REPO_URL} />}>
                   <GitHubMark className="size-4" data-icon="inline-start" />
                   View the code

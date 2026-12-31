@@ -31,6 +31,7 @@ type Existing = {
   allergies: string
   note: string
   phone: string
+  email: string
   answers: Record<string, string>
   waitlisted: boolean
   replyPath: string
@@ -54,10 +55,13 @@ export function RsvpForm({
   calendar,
   textsOn,
   canText,
+  emailOn,
 }: {
   calendar: CalendarLinks
   textsOn: boolean
   canText: boolean
+  /** The host lets Seeya email a reminder the day before and a link when the album is up. */
+  emailOn: boolean
   slug: string
   guestToken: string
   defaultName: string
@@ -337,6 +341,28 @@ export function RsvpForm({
               )}
             </p>
           </div>
+          {emailOn && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="rsvp-email">
+                Email <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
+              <Input
+                id="rsvp-email"
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                maxLength={200}
+                placeholder="you@example.com"
+                defaultValue={existing?.email ?? ''}
+                className="h-12 text-base"
+              />
+              <p className="text-sm text-muted-foreground">
+                For a reminder the day before and a link when the party photos are up. Nothing else, and
+                every email has an unsubscribe link.
+              </p>
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <Label htmlFor="rsvp-note">
               {status === 'no' ? 'Send a wish to the host' : 'Note for the host'}{' '}

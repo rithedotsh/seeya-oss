@@ -104,6 +104,10 @@ export const events = pgTable('events', {
   photoAlbumUrl: text('photoAlbumUrl'),
   theme: text('theme').notNull().default('confetti'),
   status: text('status').notNull().default('open'),
+  // Guest engagement switches (db/migrations/0004_guest_engagement.sql).
+  showGuests: boolean('showGuests').notNull().default(false),
+  comments: boolean('comments').notNull().default(false),
+  emailGuests: boolean('emailGuests').notNull().default(true),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
 })
@@ -139,9 +143,25 @@ export const rsvps = pgTable('rsvps', {
   hiddenAt: timestamp('hiddenAt', { withTimezone: true }),
   duplicateOf: uuid('duplicateOf'),
   thankedAt: timestamp('thankedAt', { withTimezone: true }),
+  email: text('email'),
+  emailOptOut: boolean('emailOptOut').notNull().default(false),
+  remindedAt: timestamp('remindedAt', { withTimezone: true }),
+  albumMailedAt: timestamp('albumMailedAt', { withTimezone: true }),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const inviteComments = pgTable('invite_comments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('eventId').notNull(),
+  name: text('name').notNull(),
+  body: text('body').notNull(),
+  ownerKey: text('ownerKey').notNull(),
+  byHost: boolean('byHost').notNull().default(false),
+  hiddenAt: timestamp('hiddenAt', { withTimezone: true }),
+  createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+})
+export type InviteCommentRow = typeof inviteComments.$inferSelect
 
 export const guests = pgTable('guests', {
   id: uuid('id').primaryKey().defaultRandom(),

@@ -33,7 +33,13 @@ function fromAddress() {
   return process.env.EMAIL_FROM || process.env.CONTACT_EMAIL || 'seeya@localhost'
 }
 
-export async function sendEmail(message: { to: string; subject: string; text: string; html?: string }) {
+export async function sendEmail(message: {
+  to: string
+  subject: string
+  text: string
+  html?: string
+  headers?: Record<string, string>
+}) {
   if (!emailConfigured()) {
     // Without SMTP the message can't go anywhere. Say so in the server log, where whoever
     // runs this install can see it, without printing the message (it may hold a secret link).
@@ -48,8 +54,23 @@ const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 /** A short, friendly email with one button. Plain text is always included too. */
-export function simpleEmail(opts: { greeting: string; lines: string[]; button: { label: string; url: string }; footer: string }) {
-  const text = [opts.greeting, '', ...opts.lines, '', `${opts.button.label}: ${opts.button.url}`, '', opts.footer].join('\n')
+export function simpleEmail(opts: {
+  greeting: string
+  lines: string[]
+  button: { label: string; url: string }
+  footer: string
+  unsubscribeUrl?: string
+}) {
+  const text = [
+    opts.greeting,
+    '',
+    ...opts.lines,
+    '',
+    `${opts.button.label}: ${opts.button.url}`,
+    '',
+    opts.footer,
+    ...(opts.unsubscribeUrl ? [`Unsubscribe: ${opts.unsubscribeUrl}`] : []),
+  ].join('\n')
   const html = `<!doctype html><html><body style="margin:0;background:#fff8e6;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#2a1f14">
 <div style="max-width:480px;margin:0 auto;padding:32px 20px">
 <p style="font-size:22px;font-weight:800;margin:0 0 20px">seeya!</p>
@@ -57,7 +78,9 @@ export function simpleEmail(opts: { greeting: string; lines: string[]; button: {
 <p style="font-size:16px;margin:0 0 12px">${escape(opts.greeting)}</p>
 ${opts.lines.map((l) => `<p style="font-size:16px;line-height:1.5;margin:0 0 12px">${escape(l)}</p>`).join('\n')}
 <p style="margin:20px 0"><a href="${escape(opts.button.url)}" style="display:inline-block;background:#ff7a2f;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">${escape(opts.button.label)}</a></p>
-<p style="font-size:13px;line-height:1.5;color:#6b5b4b;margin:0">${escape(opts.footer)}</p>
+<p style="font-size:13px;line-height:1.5;color:#6b5b4b;margin:0">${escape(opts.footer)}${
+    opts.unsubscribeUrl ? ` <a href="${escape(opts.unsubscribeUrl)}" style="color:#6b5b4b">Unsubscribe</a>` : ''
+  }</p>
 </div></div></body></html>`
   return { text, html }
 }

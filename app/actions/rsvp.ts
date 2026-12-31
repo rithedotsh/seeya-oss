@@ -18,6 +18,7 @@ import { allow, currentIpKey, hit, SLOW_DOWN } from '@/lib/rate-limit'
 
 // Most real parties get a few dozen replies; this only stops scripted floods.
 const MAX_REPLIES_PER_EVENT = 1500
+const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/
 
 export type RsvpState = {
   ok: boolean
@@ -58,6 +59,9 @@ export async function submitRsvp(
   // The number is optional. The host sees it, and it can get a confirmation text when texting is on.
   const phoneMatch = phone ? phoneKey(phone) : null
   if (phone && !phoneMatch) return { ok: false, message: 'That mobile number looks incomplete. Fix it or leave it blank.' }
+
+  const emailRaw = str(formData, 'email', 200).toLowerCase()
+  if (emailRaw && !EMAIL.test(emailRaw)) return { ok: false, message: 'That email looks incomplete. Fix it or leave it blank.' }
 
   const attending = status !== 'no'
   const adults = attending ? int(formData, 'adults', 0, 20, 1) : 0
@@ -141,6 +145,8 @@ export async function submitRsvp(
   const values = {
     name,
     phone: phone || null,
+    // A guest who clears the field keeps their old address off the list too.
+    ...(formData.has('email') ? { email: emailRaw || null } : {}),
     status,
     adults,
     kids,

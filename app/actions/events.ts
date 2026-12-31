@@ -43,7 +43,7 @@ const RESERVED_SLUG_WORDS = [
   'account', 'verify', 'verification', 'password', 'security', 'billing', 'payment', 'refund', 'invoice',
   'official', 'staff', 'paypal', 'venmo', 'zelle', 'cashapp', 'bank', 'chase', 'wellsfargo', 'apple',
   'google', 'amazon', 'microsoft', 'facebook', 'instagram', 'whatsapp', 'netflix', 'irs', 'crypto',
-  'bitcoin', 'wallet', 'giftcard', 'gift-card',
+  'bitcoin', 'wallet', 'giftcard', 'gift-card', 'demo',
 ]
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -88,6 +88,9 @@ export async function createEvent(formData: FormData) {
       locationName: source?.locationName ?? null,
       address: source?.address ?? null,
       hideAddress: source?.hideAddress ?? true,
+      showGuests: source?.showGuests ?? true,
+      comments: source?.comments ?? true,
+      emailGuests: source?.emailGuests ?? true,
       description: source?.description ?? template.description,
       rsvpDeadline: shiftDay(day, -9),
       kidsCap: source?.kidsCap ?? null,
@@ -258,6 +261,9 @@ export async function updateEvent(
       locationName: str(formData, 'locationName', 120) || null,
       address: str(formData, 'address', 1000) || null,
       hideAddress: formData.get('hideAddress') === 'on',
+      showGuests: formData.get('showGuests') === 'on',
+      comments: formData.get('comments') === 'on',
+      emailGuests: formData.get('emailGuests') === 'on',
       photoAlbumUrl: safeUrl(str(formData, 'photoAlbumUrl', 1000)),
       description: str(formData, 'description', 2000) || null,
       announcement,

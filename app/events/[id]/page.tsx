@@ -1,7 +1,8 @@
-import { desc, and, eq } from 'drizzle-orm'
+import { desc, and, eq, isNull } from 'drizzle-orm'
 import QRCode from 'qrcode'
 import { Download } from 'lucide-react'
 import { addReplyByHost } from '@/app/actions/rsvp'
+import { hideCommentByHost } from '@/app/actions/comments'
 import { RsvpTable } from '@/components/rsvp-list'
 import { SharePanel } from '@/components/share-panel'
 import { SubmitButton } from '@/components/submit-button'
@@ -9,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { db } from '@/lib/db'
-import { guests, rsvps } from '@/lib/db/schema'
+import { guests, inviteComments, rsvps } from '@/lib/db/schema'
+import { timeAgo } from '@/lib/messages'
 import {
   summarize,
   inviteMessage,
@@ -26,7 +28,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
   const { id } = await params
   const user = await requireUser()
   const event = await getOwnedEvent(id, user.id)
-  const [replies, guestList, origin] = await Promise.all([
+  const [replies, guestList, origin, commentRows] = await Promise.all([
     db
       .select()
       .from(rsvps)
@@ -37,6 +39,12 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
       .from(guests)
       .where(and(eq(guests.eventId, id), eq(guests.userId, user.id))),
     getOrigin(),
+    db
+      .select()
+      .from(inviteComments)
+      .where(and(eq(inviteComments.eventId, id), isNull(inviteComments.hiddenAt)))
+      .orderBy(desc(inviteComments.createdAt))
+      .limit(20),
   ])
 
   const s = summarize(replies)
@@ -110,6 +118,27 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
         </div>
 
         <aside className="flex flex-col gap-6">
+          {commentRows.length > 0 && (
+            <section className="flex flex-col gap-3 rounded-xl bg-card p-4 sticker">
+              <h2 className="font-semibold">Comments on the invite</h2>
+              <ul className="flex flex-col gap-3">
+                {commentRows.map((c) => (
+                  <li key={c.id} className="flex flex-col gap-1 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">{c.name}</span>
+                      <span className="text-muted-foreground">· {timeAgo(c.createdAt)}</span>
+                      <form action={hideCommentByHost.bind(null, event.id, c.id)} className="ml-auto">
+                        <button type="submit" className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline">
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                    <p className="leading-relaxed break-words whitespace-pre-line">{c.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <form
             action={addReplyByHost.bind(null, event.id)}
             className="flex flex-col gap-4 rounded-xl bg-card p-4 sticker"

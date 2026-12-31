@@ -181,12 +181,13 @@ function ReplyCard({
         </p>
       )}
 
-      {(r.diet || r.allergies || r.note || r.phone || answered.length > 0) && (
+      {(r.diet || r.allergies || r.note || r.phone || r.email || answered.length > 0) && (
         <dl className="grid gap-1 text-sm">
           {coming && r.diet && <Detail term="Food" value={r.diet} />}
           {coming && r.allergies && <Detail term="Allergies" value={r.allergies} />}
           {r.note && <Detail term="Note" value={r.note} />}
           {r.phone && <Detail term="Phone" value={r.phone} />}
+          {r.email && <Detail term="Email" value={r.emailOptOut ? `${r.email} (unsubscribed)` : r.email} />}
           {answered.map((q) => (
             <Detail key={q.id} term={q.label} value={r.answers[q.id]} />
           ))}
