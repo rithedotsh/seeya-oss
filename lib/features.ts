@@ -10,6 +10,8 @@ export const features = {
   games: !off(process.env.FEATURE_GAMES),
   /** Anyone can create a host account. Turn off for a private install once you've signed up. */
   signups: !off(process.env.FEATURE_SIGNUPS),
+  /** The gray card that tells hosts about the print shop on seeya.events. The shop itself isn't part of this code. */
+  printLink: !off(process.env.FEATURE_PRINT_LINK),
 }
 
 export type Features = typeof features

@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm'
 import Link from 'next/link'
-import { ChevronDown, ChevronRight, ClipboardList } from 'lucide-react'
+import { ChevronDown, ChevronRight, ClipboardList, ExternalLink, Printer } from 'lucide-react'
 import { deleteEvent, rotateLink } from '@/app/actions/events'
 import { ConfirmAction } from '@/components/confirm-action'
 import { CustomLinkForm } from '@/components/custom-link-form'
@@ -12,6 +12,7 @@ import { gifts, rsvps } from '@/lib/db/schema'
 import { PhotoManager } from '@/components/photo-manager'
 import { partsInZone } from '@/lib/event-utils'
 import { themeChoices } from '@/lib/themes'
+import { features } from '@/lib/features'
 import { getOrigin, getOwnedEvent, requireUser } from '@/lib/session'
 
 export const metadata = { title: 'Edit invite' }
@@ -40,6 +41,26 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         </span>
         <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
       </Link>
+      {/* Nothing about the party or this server goes along: it's a plain link, opened without a referrer. */}
+      {features.printLink && (
+        <a
+          href="https://seeya.events/prints"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="-mt-4 flex items-center gap-3 rounded-xl border-2 border-dashed border-neutral-400 bg-neutral-200 p-4 text-neutral-600"
+        >
+          <Printer className="size-5 shrink-0" aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
+              Print shop
+              <span className="rounded-full border border-current px-2 py-0.5 text-xs">Only on seeya.events</span>
+            </span>
+            <span className="text-sm">Order printed cards, welcome boards, stickers and return gifts for a party you make there</span>
+          </span>
+          <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      )}
       <PhotoManager eventId={event.id} slug={event.slug} initial={event.photos} />
       <EventEditor
         themes={themeChoices()}

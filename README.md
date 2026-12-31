@@ -223,11 +223,15 @@ Set `SMTP_URL` (any provider: Resend, Postmark, Amazon SES, Gmail with an app pa
 Every feature is on by default. Turn one off with an environment variable, and its
 pages, links and API routes go away.
 
-| Variable              | Turns off                                             |
-| --------------------- | ----------------------------------------------------- |
-| `FEATURE_ALBUM=off`   | The shared album and the TV slideshow                 |
-| `FEATURE_GAMES=off`   | Seeya Games, the baby photo game and TV screens       |
-| `FEATURE_SIGNUPS=off` | New host sign-ups and the pages that invite new hosts |
+| Variable                 | Turns off                                             |
+| ------------------------ | ----------------------------------------------------- |
+| `FEATURE_ALBUM=off`      | The shared album and the TV slideshow                 |
+| `FEATURE_GAMES=off`      | Seeya Games, the baby photo game and TV screens       |
+| `FEATURE_SIGNUPS=off`    | New host sign-ups and the pages that invite new hosts |
+| `FEATURE_PRINT_LINK=off` | The gray print shop card on a party's Invite tab      |
+
+The print shop runs only on seeya.events, because someone has to print and ship the orders. Hosts see one gray card with a plain link to it. Guests never see it, and the link sends
+nothing about your party or server.
 
 ### Backups and upgrades
 
@@ -346,7 +350,8 @@ store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Bette
 
 All of Seeya is open source under the AGPL: invites, replies, the album, the slideshow, the
 games, the party planner and text messages. Host it yourself for free, with your own email and
-text message accounts. Every feature on seeya.events is free today too.
+text message accounts. Every feature on seeya.events is free today too. Printed cards and gifts from
+its print shop cost money, and the shop isn't part of this code.
 
 **Our promise:** a feature that is open source today stays open source.
 

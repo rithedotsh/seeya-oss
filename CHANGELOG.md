@@ -21,6 +21,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Links to a new party can carry its name, date, time and words.
 - A help page at `/support`, and what's needed to list your own copy in the ChatGPT and Claude directories: `OPENAI_APPS_CHALLENGE` answers OpenAI's domain check, and the privacy page covers AI assistants and how long data is kept.
 - With usage insights on, `/admin` shows how many visitors and hosts each search engine and AI assistant sent.
+- A gray print shop card on a party's Invite tab, for hosts only. The shop runs only on seeya.events, and the card is a plain link to it. Hide it with `FEATURE_PRINT_LINK=off`.
 
 ### Changed
 
