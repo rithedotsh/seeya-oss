@@ -108,7 +108,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
   if (done)
     return (
       <div role="status" className="flex flex-col gap-4">
-        <p className="leading-relaxed">Your password is changed. For safety, you've been signed out everywhere else.</p>
+        <p className="leading-relaxed">Your password is changed. For safety, you’ve been signed out everywhere else.</p>
         <Button size="lg" render={<Link href="/sign-in" />}>
           Sign in
         </Button>
