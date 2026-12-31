@@ -175,6 +175,12 @@ with seeking for videos. S3 needs one CORS rule on the bucket. See
 [docs/storage.md](docs/storage.md) for that, provider examples, and how to move between
 options.
 
+### Email
+
+Set `SMTP_URL` (any provider: Resend, Postmark, Amazon SES, Gmail with an app password) and
+`EMAIL_FROM` so hosts can reset a forgotten password. Without it, Seeya still works, and the
+"Forgot your password?" page explains that this server can't send email yet.
+
 ### Feature flags
 
 Every feature is on by default. Turn one off with an environment variable, and its
@@ -242,7 +248,7 @@ the free edition will never need anything in `/ee` to work.
 ## Roadmap
 
 - [x] Local disk and S3-compatible storage for every upload
-- [ ] Password reset by email
+- [x] Password reset by email
 - [x] A published Docker image and a health check endpoint
 - [ ] More TV games (trivia, "who said it", photo bingo)
 - [ ] More invite themes, including ones from the community
