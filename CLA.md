@@ -28,5 +28,5 @@ this repository.
    without warranties, except as stated in point 4.
 
 The open source version of Seeya stays under the AGPL-3.0. This agreement exists so
-the project owner can also offer Seeya Cloud and commercial licenses, which pay for
-the free version.
+the project owner can also offer the code under other licenses, including commercial
+ones.

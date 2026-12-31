@@ -93,7 +93,7 @@ gift list or gift fund.
 <img src="docs/media/rsvp.jpg" alt="The reply form with Going, Maybe and Can't go buttons">
 <h4>One-tap replies</h4>
 Going, maybe or can't go, how many adults and kids, food and allergies. Guests can change
-their reply any time from their own link.
+their reply any time from their own link, and text, WhatsApp or email it to themselves.
 </td>
 <td width="33%" valign="top">
 <img src="docs/media/invite-envelope.jpg" alt="A sealed envelope that says the hosts sent you something">
@@ -266,21 +266,42 @@ IP addresses are only stored as a keyed hash that is wiped after 30 days, and ev
 deleted after 180 days. The Privacy page explains this to visitors only while it's on.
 
 Accounts listed in `SEEYA_ADMIN_EMAILS` get a dashboard at `/admin`, a push notification for
-each new host, and a warning when something looks like abuse: lots of wrong passwords, many
-accounts from one network, reply floods or bulk uploads. Set `SEEYA_ALERT_WEBHOOK` to an
-[ntfy](https://ntfy.sh) topic or a Slack or Discord webhook to get them there too. For a daily
-summary, set `CRON_SECRET` and have a scheduler (Vercel Cron, systemd, cron + curl) call
-`GET /api/cron/digest` once a day with `Authorization: Bearer $CRON_SECRET`.
+each new host and party, and a warning when something looks like abuse: lots of wrong passwords,
+many accounts from one network, reply floods or bulk uploads. Set `SEEYA_ALERT_WEBHOOK` to an
+[ntfy](https://ntfy.sh) topic or a Slack or Discord webhook to get them there too.
+
+With email set up (see Email above), the same people also get an email for each new host and
+party. Set `SEEYA_ALERT_EMAILS` to send these somewhere else. **Tools → Send test emails** on
+`/admin` checks that they arrive.
+
+### Scheduled jobs (optional)
+
+Seeya has no scheduler of its own. Set `CRON_SECRET` and have one (Vercel Cron, systemd, cron +
+curl) call these with the header `Authorization: Bearer $CRON_SECRET`:
+
+| Call | How often | What it does |
+| --- | --- | --- |
+| `GET /api/cron/guests` | Daily | Emails guests a reminder the day before, and a link once the album has photos |
+| `GET /api/cron/digest` | Daily | Sends admins a security and usage check for the last 24 hours |
+| `GET /api/cron/weekly` | Weekly | Emails admins a usage report (needs `SEEYA_INSIGHTS=1`) |
+| `GET /api/cron/demo` | Daily | Restores the sample party at `/demo` |
+
+For example, in a crontab:
+
+```
+0 9 * * * curl -fsS -H "Authorization: Bearer YOUR_SECRET" https://party.example.com/api/cron/guests
+```
 
 ### Guest emails and the demo party
 
-Guests can leave an email when they reply. With email set up (see Email above) and a daily call to
-`GET /api/cron/guests` (same `CRON_SECRET` header), each of them gets at most two emails per party:
-a reminder the day before, and a link once the shared album has photos. Every email has an
-unsubscribe link, and hosts can switch these off per party.
+Guests can leave an email when they reply. With email set up, they get a copy of their reply with
+a private link to change it, and they can ask for that link again with "Find my reply". The daily
+guest job above adds a reminder the day before and a link once the shared album has photos. Every
+email has an unsubscribe link, and hosts can switch these off per party. Without email, guests can
+still text, WhatsApp or copy their link, and `/replies` lists every reply made on that device.
 
-`/demo` opens a sample party anyone can try without an account. It is created on the first visit;
-call `GET /api/cron/demo` daily to wipe visitors' replies and comments and restore the sample.
+`/demo` opens a sample party anyone can try without an account. It is created on the first visit.
+The daily demo job wipes visitors' replies and comments and restores the sample.
 
 ## Development
 
@@ -298,18 +319,16 @@ same checks, applies the database migrations to a real Postgres, and builds.
 In development, album uploads are saved to `.album-local/`, so you don't need a Blob
 store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Better Auth.
 
-## Free and paid
+## Free and open source
 
-Seeya is **open core**. Everything guests touch, including invites, replies, the album,
-the slideshow and the games, is open source under the AGPL and free on seeya.events.
+Seeya is free. Every feature hosts and guests use, from invites and replies to the album, the
+slideshow, the games and the party planner, is open source under the AGPL, and free on
+seeya.events too. There is no paid plan.
 
-A few extras that cost real money to run or matter mostly to businesses live in
-[`/ee`](ee/README.md) under a separate commercial license. They pay for the hosted
-version. Today that's text-message confirmations. Planned: custom domains, more
-storage, removing the Seeya branding, co-hosts and planner accounts.
+One optional add-on has a different license: text-message confirmations through Twilio, in
+[`/ee`](ee/README.md). It is off by default and Seeya never needs it to work.
 
-**Our promise:** we will never move a feature that is open source today into `/ee`, and
-the free edition will never need anything in `/ee` to work.
+**Our promise:** a feature that is open source today stays open source.
 
 ## Roadmap
 
@@ -331,8 +350,8 @@ all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues l
 [`good first issue`](https://github.com/rithedotsh/seeya-oss/labels/good%20first%20issue).
 
 Pull requests need the [Contributor License Agreement](CLA.md) box ticked. You keep the
-copyright to your work. The CLA only lets the project also offer the code under the
-commercial license that pays for the hosted version.
+copyright to your work. The CLA also lets the project offer the code under other
+licenses.
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem,
 see [SECURITY.md](SECURITY.md).

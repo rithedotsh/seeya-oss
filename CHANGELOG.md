@@ -4,6 +4,8 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
 ### Added
 
 - Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
@@ -13,7 +15,15 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - A downloadable invitation card with a QR code, in story and square shapes.
 - A GIF maker on the host's album page.
 - Party theme ideas with mood boards, and an optional AI party planner that runs on the host's own key.
+- Guests can text, WhatsApp, email or copy their own reply link, see every reply made on their device at `/replies`, and get a lost link back with "Find my reply". Hosts can text a guest their link too.
+- Emails to admins for each new host and party, a daily check and a weekly report, with a test button on `/admin`.
 - Guests can report an invite or an album photo. Accounts in `SEEYA_ADMIN_EMAILS` review reports at `/admin/reports` and can take a party down or remove a photo.
+
+### Changed
+
+- Signed-in hosts can open the home page instead of being sent to their events.
+- Simpler host and admin screens.
+- The README no longer lists planned paid features. Seeya is free, with no paid plan.
 
 ### Security
 
@@ -46,4 +56,6 @@ The first open source release.
 - A demo party seed (`pnpm db:seed`) with made-up guests and generated photos.
 - Open core split: text-message confirmations live in `/ee` under a commercial license.
 
+[Unreleased]: https://github.com/rithedotsh/seeya-oss/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/rithedotsh/seeya-oss/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/rithedotsh/seeya-oss/releases/tag/v1.0.0
