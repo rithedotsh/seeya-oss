@@ -152,8 +152,9 @@ party.example.com {
 }
 ```
 
-With nginx, add `client_max_body_size 600m;` and pass `X-Forwarded-For`, so the album's
-password lockout counts tries per guest, not per proxy.
+With nginx, add `client_max_body_size 600m;` and pass `X-Forwarded-For`
+(`proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`), so rate limits and the
+album's password lockout count tries per guest, not per proxy.
 
 `SITE_URL` is read when the app starts, so after changing it run `docker compose up -d` to
 restart. No rebuild needed. For uptime checks, `/api/health` returns 200 while the app can

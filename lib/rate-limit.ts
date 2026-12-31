@@ -3,7 +3,7 @@ import { pool } from '@/lib/db'
 import { ipKey } from '@/lib/client-ip'
 
 // Fixed-window counters kept in Postgres, so every serverless instance shares them.
-// The table is created by db/schema.sql (and lazily here, for installs that skipped setup).
+// The table is created by db/migrations (and lazily here, for installs that skipped setup).
 
 let ready: Promise<unknown> | null = null
 function ensureTable() {

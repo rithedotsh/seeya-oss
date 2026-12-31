@@ -4,6 +4,7 @@ import { after } from 'next/server'
 import { onSignIn, onSignInFailed, onSignup } from '@/lib/watch'
 import { captcha } from 'better-auth/plugins'
 import { checkBotId } from 'botid/server'
+import { PRIVATE_RANGES } from '@/lib/client-ip'
 import { pool } from '@/lib/db'
 import { features } from '@/lib/features'
 import { sendEmail, simpleEmail } from '@/lib/email'
@@ -122,15 +123,11 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   // Which header holds the visitor's IP for the limits above, matching lib/client-ip.ts.
-  // Vercel sets its header itself, so visitors can't fake their IP to dodge limits. Elsewhere
-  // x-forwarded-for is only trusted behind a proxy that overwrites it (TRUST_PROXY=1).
+  // Vercel sets its header itself, so visitors can't fake their IP to dodge limits. Self-hosted,
+  // the right-most x-forwarded-for address that isn't a private proxy hop is used.
   advanced: {
-    ipAddress: {
-      ipAddressHeaders: process.env.VERCEL
-        ? ['x-vercel-forwarded-for', 'x-forwarded-for']
-        : process.env.TRUST_PROXY === '1'
-          ? ['x-forwarded-for', 'x-real-ip']
-          : ['x-real-ip'],
-    },
+    ipAddress: process.env.VERCEL
+      ? { ipAddressHeaders: ['x-vercel-forwarded-for', 'x-forwarded-for'] }
+      : { ipAddressHeaders: ['x-forwarded-for', 'x-real-ip'], trustedProxies: PRIVATE_RANGES },
   },
 })

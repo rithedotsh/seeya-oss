@@ -8,6 +8,15 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 - Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
 - The Seeya logo in the README.
+- Guests can report an invite or an album photo. Accounts in `SEEYA_ADMIN_EMAILS` review reports at `/admin/reports` and can take a party down or remove a photo.
+
+### Security
+
+- A reply can only be changed from the browser or personal link that made it. Before, anyone who knew a guest's phone number could overwrite their reply.
+- Rate limits on sign-up, sign-in, password reset, replies, album uploads and password tries, album and baby game uploads, and party creation, shared across app instances.
+- Album uploads must really be photos or videos: web pages, SVGs, programs and archives are refused, and each album has a storage cap.
+- Stricter security headers, a minimum password length of 8, and updated dependencies.
+- Behind a reverse proxy, limits use the right-most public address in `X-Forwarded-For`, so a guest can't dodge them by sending their own header.
 
 ## [1.0.0] - 2026-12-31
 
