@@ -2,6 +2,7 @@ import { and, asc, eq, ne } from 'drizzle-orm'
 import QRCode from 'qrcode'
 import { Check, Download, ExternalLink, MessageCircle, Trash2 } from 'lucide-react'
 import { approveItems, deleteAlbumItem, resetAlbumLink, setAlbumFlag } from '@/app/actions/album'
+import { GifMaker } from '@/components/album/gif-maker'
 import { PinForm } from '@/components/album/pin-form'
 import { SlideshowPicker } from '@/components/album/slideshow-picker'
 import { ConfirmAction } from '@/components/confirm-action'
@@ -220,6 +221,22 @@ export default async function AlbumHostPage({ params }: { params: Promise<{ id: 
           hostName={user.name ?? ''}
           photos={items.filter((i) => i.kind === 'photo').map((i) => ({ id: i.id, thumb: thumb(i), name: i.fileName, bytes: i.bytes }))}
           picked={picked}
+        />
+      </Section>
+
+      <Section
+        title="Make a GIF"
+        hint="Turn a few album photos into a looping GIF for the group chat or a status. It's made on this device, so nothing extra gets uploaded."
+      >
+        <GifMaker
+          defaultCaption={event.title}
+          photos={items
+            .filter((i) => i.kind === 'photo')
+            .map((i) => ({
+              id: i.id,
+              thumb: thumb(i),
+              view: `/api/album/${album.token}/m/${i.id}/${i.viewPath ? 'view' : 'orig'}`,
+            }))}
         />
       </Section>
 
