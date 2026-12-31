@@ -1,8 +1,7 @@
 # Every change needs a review from a maintainer.
 * @rithedotsh
 
-# The /ee add-on, licensing and CI need extra care.
-/ee/ @rithedotsh
+# Licensing and CI need extra care.
 /LICENSE @rithedotsh
 /CLA.md @rithedotsh
 /.github/ @rithedotsh

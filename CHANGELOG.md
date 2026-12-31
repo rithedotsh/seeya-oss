@@ -23,7 +23,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 - Signed-in hosts can open the home page instead of being sent to their events.
 - Simpler host and admin screens.
-- The README no longer lists planned paid features. Seeya is free, with no paid plan.
+- All of Seeya is now open source under the AGPL. Text-message confirmations moved out of `/ee`, and the commercial license and the `SEEYA_EE` setting are gone. Texts turn on when the three `TWILIO_` settings are filled in, so clear them if you had them set but don't want texts.
 
 ### Security
 

@@ -13,8 +13,7 @@ this repository.
 2. **License to us.** You give the project owner a perpetual, worldwide,
    non-exclusive, royalty-free, irrevocable license to use, copy, modify, publish,
    distribute, sublicense and relicense your contribution, including under licenses
-   other than the AGPL (for example, the Seeya Enterprise Edition license or a
-   commercial license).
+   other than the AGPL (for example, a commercial license).
 
 3. **Patent license.** You give the project owner and everyone who receives Seeya a
    perpetual, worldwide, royalty-free, irrevocable patent license for any patents

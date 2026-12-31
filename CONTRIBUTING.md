@@ -29,7 +29,7 @@ the same checks.
   Use made-up names and generated images in screenshots and tests.
 - Never commit secrets. Put them in `.env` (it's gitignored) and add the name, with
   no value, to `.env.example`.
-- Code in `/ee` is under a commercial license. Everything else is AGPL-3.0.
+- All of Seeya is licensed under the AGPL-3.0.
 - Every pull request needs the [CLA](CLA.md) box ticked.
 
 ## Reporting a security problem

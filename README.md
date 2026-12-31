@@ -292,6 +292,12 @@ For example, in a crontab:
 0 9 * * * curl -fsS -H "Authorization: Bearer YOUR_SECRET" https://party.example.com/api/cron/guests
 ```
 
+### Text messages (optional)
+
+Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` to text guests a
+confirmation with their reply link, if they tick the box for it. Twilio bills you for each
+message. Texts only go to US and Canadian numbers for now.
+
 ### Guest emails and the demo party
 
 Guests can leave an email when they reply. With email set up, they get a copy of their reply with
@@ -321,12 +327,9 @@ store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Bette
 
 ## Free and open source
 
-Seeya is free. Every feature hosts and guests use, from invites and replies to the album, the
-slideshow, the games and the party planner, is open source under the AGPL, and free on
-seeya.events too. There is no paid plan.
-
-One optional add-on has a different license: text-message confirmations through Twilio, in
-[`/ee`](ee/README.md). It is off by default and Seeya never needs it to work.
+Seeya is free, and all of it is open source under the AGPL: invites, replies, the album, the
+slideshow, the games, the party planner and text messages. It's free on seeya.events too, and
+there is no paid plan.
 
 **Our promise:** a feature that is open source today stays open source.
 
@@ -362,9 +365,6 @@ see [SECURITY.md](SECURITY.md).
 
 ## License
 
-- Everything outside `/ee`: [GNU AGPL v3.0](LICENSE). You can use, change and host
-  Seeya for free. If you run a modified version for other people, you must share your
-  changes under the same license.
-- Everything inside `/ee`: [Seeya Enterprise Edition License](ee/LICENSE).
-- "Seeya" and the Seeya logo are the project owner's trademarks. If you run a modified
-  version publicly, please give it a different name.
+[GNU AGPL v3.0](LICENSE), for everything in this repository. You can use, change and host Seeya
+for free. If you run a modified version for other people, you must share your changes under the
+same license.
