@@ -10,7 +10,10 @@
     "backup": "node --no-warnings --env-file=.env.local scripts/backup-db.mjs",
     "db:setup": "node --no-warnings scripts/migrate.mjs",
     "vercel-build": "node --no-warnings scripts/migrate.mjs --on-build && next build",
-    "db:seed": "node --no-warnings scripts/seed-demo.mjs"
+    "db:seed": "node --no-warnings scripts/seed-demo.mjs",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -50,9 +53,12 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.4.6",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
-    "typescript": "5.7.3"
+    "typescript": "5.7.3",
+    "vitest": "^5.1.2"
   },
   "license": "AGPL-3.0-only"
 }

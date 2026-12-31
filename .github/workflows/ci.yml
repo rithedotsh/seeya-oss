@@ -6,8 +6,20 @@ on:
   pull_request:
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: seeya
+          POSTGRES_PASSWORD: seeya
+          POSTGRES_DB: seeya
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U seeya" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://seeya:seeya@localhost:5432/seeya
+      BETTER_AUTH_SECRET: ci-only-not-a-real-secret-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +27,13 @@ jobs:
           node-version: 22
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tsc --noEmit
-      - run: pnpm build
-        env:
-          BETTER_AUTH_SECRET: ci-only-not-a-real-secret-0123456789
+      - name: Type check
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Database migrations apply, and apply again cleanly
+        run: pnpm db:setup && pnpm db:setup
+      - name: Build
+        run: pnpm build
