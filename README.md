@@ -1,6 +1,6 @@
 <div align="center">
 
-# seeya!
+<img src="docs/media/logo.png" alt="seeya!" width="260">
 
 ### The open source Evite alternative
 
