@@ -4,7 +4,7 @@ import { unsubscribeSig, validUnsubscribe } from '@/lib/guest-email'
 
 describe('shortName', () => {
   it('keeps first name and last initial', () => {
-    expect(shortName('Nina Patel')).toBe('Nina R.')
+    expect(shortName('Nina Patel')).toBe('Nina P.')
     expect(shortName('  ana   maria lopez ')).toBe('ana L.')
   })
   it('leaves single names and family names alone', () => {
