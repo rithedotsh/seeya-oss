@@ -3,7 +3,7 @@
 # Nothing about your install is baked in: SITE_URL and every other setting are read when
 # the container starts, so the same image works for any domain.
 
-FROM node:22-slim AS base
+FROM node:26-slim AS base
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /app
@@ -18,7 +18,7 @@ COPY . .
 ENV NEXT_OUTPUT=standalone
 RUN pnpm build
 
-FROM node:22-slim AS run
+FROM node:26-slim AS run
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
