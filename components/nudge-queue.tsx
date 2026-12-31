@@ -10,6 +10,7 @@ export type NudgeItem = { id: string; name: string; phone: string | null; messag
 
 export function NudgeQueue({
   eventId,
+  country,
   title,
   description,
   groupLabel,
@@ -18,6 +19,7 @@ export function NudgeQueue({
   empty,
 }: {
   eventId: string
+  country: string | null
   title: string
   description: string
   groupLabel: string
@@ -45,7 +47,7 @@ export function NudgeQueue({
       </div>
 
       <a
-        href={whatsappHref(null, groupMessage)}
+        href={whatsappHref(null, groupMessage, null)}
         target="_blank"
         rel="noreferrer"
         className="press flex h-11 items-center justify-center gap-2 rounded-full bg-secondary px-4 text-sm font-bold text-foreground sticker-sm"
@@ -91,7 +93,7 @@ export function NudgeQueue({
           ) : (
             <div className="flex items-center gap-2" aria-live="polite">
               <a
-                href={whatsappHref(current.phone, current.message)}
+                href={whatsappHref(current.phone, current.message, country)}
                 target="_blank"
                 rel="noreferrer"
                 onClick={send}

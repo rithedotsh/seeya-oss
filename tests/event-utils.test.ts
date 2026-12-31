@@ -51,7 +51,7 @@ describe('time zones', () => {
     expect(daysBetween('2026-12-25', '2027-01-01')).toBe(7)
     expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01')
     expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28')
-    expect(formatShortDate('2026-12-31')).toBe('Dec 31')
+    expect(formatShortDate('2026-12-31', null)).toBe('Dec 31')
   })
 })
 
@@ -95,8 +95,8 @@ describe('headcounts', () => {
 
 describe('links and money', () => {
   it('formats cents as dollars', () => {
-    expect(money(25000)).toBe('$250')
-    expect(money(1999)).toBe('$19.99')
+    expect(money(25000, 'USD', null)).toBe('$250')
+    expect(money(1999, 'USD', null)).toBe('$19.99')
   })
 
   it('uses a maps link as is, and searches for a plain address', () => {
@@ -107,7 +107,7 @@ describe('links and money', () => {
 
   it('builds WhatsApp and text links with the message encoded', () => {
     const body = 'Hi! Party at 7 & bring snacks?'
-    expect(decodeURIComponent(whatsappHref('+1 (555) 123-4567', body))).toContain(body)
-    expect(decodeURIComponent(smsHref('5551234567', body))).toContain(body)
+    expect(decodeURIComponent(whatsappHref('+1 (555) 123-4567', body, null))).toContain(body)
+    expect(decodeURIComponent(smsHref('5551234567', body, null))).toContain(body)
   })
 })

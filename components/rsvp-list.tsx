@@ -39,6 +39,7 @@ function plural(n: number, one: string, many: string) {
 
 export function RsvpTable({
   eventId,
+  country,
   rsvps,
   questions,
   origin,
@@ -47,6 +48,7 @@ export function RsvpTable({
   unread,
 }: {
   eventId: string
+  country: string | null
   rsvps: RsvpRow[]
   questions: Question[]
   origin: string
@@ -108,6 +110,7 @@ export function RsvpTable({
               key={r.id}
               r={r}
               eventId={eventId}
+              country={country}
               questions={questions}
               origin={origin}
               title={title}
@@ -126,6 +129,7 @@ export function RsvpTable({
 function ReplyCard({
   r,
   eventId,
+  country,
   questions,
   origin,
   title,
@@ -136,6 +140,7 @@ function ReplyCard({
 }: {
   r: RsvpRow
   eventId: string
+  country: string | null
   questions: Question[]
   origin: string
   title: string
@@ -154,7 +159,7 @@ function ReplyCard({
 
   return (
     <li className={cn('relative flex flex-col gap-3 p-4 pr-14', r.hiddenAt && 'bg-muted/40')}>
-      <ReplyMenu eventId={eventId} r={r} others={others} replyLink={replyLink} title={title} chat={chat} />
+      <ReplyMenu eventId={eventId} country={country} r={r} others={others} replyLink={replyLink} title={title} chat={chat} />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-bold">{r.name}</span>
@@ -228,6 +233,7 @@ function ReplyCard({
 // Everything a host rarely needs for one reply sits behind a single ⋯ button.
 function ReplyMenu({
   eventId,
+  country,
   r,
   others,
   replyLink,
@@ -235,6 +241,7 @@ function ReplyMenu({
   chat,
 }: {
   eventId: string
+  country: string | null
   r: RsvpRow
   others: RsvpRow[]
   replyLink: string
@@ -275,14 +282,14 @@ function ReplyMenu({
         {r.phone && (
           <MenuLink
             newTab
-            href={whatsappHref(r.phone, linkMessage)}
+            href={whatsappHref(r.phone, linkMessage, country)}
           >
             <MessageCircle aria-hidden="true" />
             Send it on WhatsApp
           </MenuLink>
         )}
         {r.phone && (
-          <MenuLink href={smsHref(r.phone, linkMessage)}>
+          <MenuLink href={smsHref(r.phone, linkMessage, country)}>
             <MessageSquareText aria-hidden="true" />
             Send it by text
           </MenuLink>

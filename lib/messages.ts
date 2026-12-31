@@ -11,7 +11,7 @@ export const MESSAGE_KINDS: { value: MessageKind; label: string; hint: string }[
 ]
 
 export function messageTemplates(event: EventRow, link: string): Record<MessageKind, string> {
-  const time = `${formatTime(event.startsAt, event.timezone)} ${zoneLabel(event.startsAt, event.timezone)}`
+  const time = `${formatTime(event.startsAt, event.timezone, event.country)} ${zoneLabel(event.startsAt, event.timezone, event.country)}`
   const place = event.address || event.locationName
   const where = place ? ` We're at ${place}.` : ''
   return {

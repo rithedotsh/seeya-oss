@@ -87,6 +87,10 @@ export const events = pgTable('events', {
   startsAt: timestamp('startsAt', { withTimezone: true }).notNull(),
   endsAt: timestamp('endsAt', { withTimezone: true }),
   timezone: text('timezone').notNull().default('America/New_York'),
+  // Two-letter country: how phone numbers are read and dates are written. Null for parties made
+  // before hosts could pick one; they count as US parties (db/migrations/0007_country_currency.sql).
+  country: text('country'),
+  currency: text('currency').notNull().default('USD'),
   locationName: text('locationName'),
   address: text('address'),
   hideAddress: boolean('hideAddress').notNull().default(false),

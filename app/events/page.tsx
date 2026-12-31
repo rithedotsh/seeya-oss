@@ -96,7 +96,7 @@ function EventList({
                   <span className="flex min-w-0 flex-col justify-center gap-1 p-4">
                     <span className="truncate font-display text-lg font-extrabold">{e.title}</span>
                     <span className="text-sm text-muted-foreground">
-                      {formatDay(e.startsAt, e.timezone)} · {formatTime(e.startsAt, e.timezone)}
+                      {formatDay(e.startsAt, e.timezone, e.country)} · {formatTime(e.startsAt, e.timezone, e.country)}
                     </span>
                     {unread.has(e.id) && (
                       <span className="self-start rounded-full bg-pop px-2.5 py-0.5 text-xs font-bold">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cents, int, phoneKey, str } from '@/lib/form'
+import { MAX_AMOUNT, amount, int, str } from '@/lib/form'
 import { describeKids, formatKids, parseKids, splitAllergies } from '@/lib/guest-details'
 import { fillMessage, firstNameOf, safeUrl, timeAgo } from '@/lib/messages'
 
@@ -23,14 +23,17 @@ describe('form parsing', () => {
   })
 
   it('reads money typed the way people type it', () => {
-    expect(cents(form({ m: '$1,250.50' }), 'm')).toBe(125050)
-    expect(cents(form({ m: '-5' }), 'm')).toBe(0)
-    expect(cents(form({ m: 'lots' }), 'm')).toBe(0)
+    expect(amount(form({ m: '$1,250.50' }), 'm', 'USD')).toBe(125050)
+    expect(amount(form({ m: '₹1,50,000' }), 'm', 'INR')).toBe(15_000_000)
+    expect(amount(form({ m: '1.234,50 €' }), 'm', 'EUR')).toBe(123450)
+    expect(amount(form({ m: '-5' }), 'm', 'USD')).toBe(0)
+    expect(amount(form({ m: 'lots' }), 'm', 'USD')).toBe(0)
   })
 
-  it('matches US phone numbers however they are written', () => {
-    expect(phoneKey('+1 (555) 123-4567')).toBe(phoneKey('555.123.4567'))
-    expect(phoneKey('12345')).toBe('')
+  it('saves yen and rupiah in whole units, inside what the column can hold', () => {
+    expect(amount(form({ m: '¥25,000' }), 'm', 'JPY')).toBe(25000)
+    expect(amount(form({ m: '50.000.000' }), 'm', 'IDR')).toBe(50_000_000)
+    expect(amount(form({ m: '999999999999' }), 'm', 'USD')).toBe(MAX_AMOUNT)
   })
 })
 

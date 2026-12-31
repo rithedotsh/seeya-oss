@@ -7,6 +7,7 @@ import { SubmitButton } from '@/components/submit-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { countryOf } from '@/lib/countries'
 import { db } from '@/lib/db'
 import { guests, rsvps } from '@/lib/db/schema'
 import { NudgeQueue, type NudgeItem } from '@/components/nudge-queue'
@@ -121,6 +122,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
                       eventId={event.id}
                       guestId={guest.id}
                       phone={guest.phone}
+                      country={event.country}
                       link={link}
                       message={
                         state === 'waiting'
@@ -155,6 +157,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
       <aside className="flex flex-col gap-6">
         <NudgeQueue
           eventId={event.id}
+          country={event.country}
           title="Chase replies"
           description="Opens WhatsApp with a friendly reminder already written. You just hit send, from your own number."
           groupLabel="Remind a group chat"
@@ -164,6 +167,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
         />
         <NudgeQueue
           eventId={event.id}
+          country={event.country}
           title="Day-before reminder"
           description="Send this the day before to everyone who said yes or maybe, with the time and place."
           groupLabel="Send to a group chat"
@@ -182,7 +186,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="g-phone">Phone (for texts)</Label>
-            <Input id="g-phone" name="phone" type="tel" placeholder="+1 555 123 4567" />
+            <Input id="g-phone" name="phone" type="tel" placeholder={event.country && event.country !== 'US' ? `+${countryOf(event.country).dial} …` : '+1 555 123 4567'} />
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="g-group">Group</Label>

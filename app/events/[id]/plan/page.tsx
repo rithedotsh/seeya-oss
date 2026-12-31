@@ -15,9 +15,11 @@ import { PartyIdeas } from '@/components/party-ideas'
 import { SubmitButton } from '@/components/submit-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { countryOf } from '@/lib/countries'
+import { unitsPer } from '@/lib/currencies'
 import { db } from '@/lib/db'
 import { budgetItems, menuItems, rsvps, tasks } from '@/lib/db/schema'
-import { EVENT_KINDS, formatDay, formatShortDate, money, partsInZone, summarize, todayInZone } from '@/lib/event-utils'
+import { EVENT_KINDS, currencySign, formatDay, formatShortDate, money, partsInZone, summarize, todayInZone } from '@/lib/event-utils'
 import { decorDueDate, themesFor } from '@/lib/party-ideas'
 import { getOwnedEvent, requireUser } from '@/lib/session'
 import { checkboxClass } from '@/lib/ui'
@@ -55,13 +57,17 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
   const maybeKids = maybes.reduce((a, r) => a + r.kids, 0)
   const planned = budget.reduce((a, b) => a + b.plannedCents, 0)
   const actual = budget.reduce((a, b) => a + b.actualCents, 0)
+  const cash = (amount: number) => money(amount, event.currency, event.country)
+  const sign = currencySign(event.currency, event.country)
   const doneCount = taskList.filter((t) => t.done).length
   const kindLabel = EVENT_KINDS[event.kind as keyof typeof EVENT_KINDS] ?? 'Party'
   const headcount =
     s.goingAdults + s.goingKids > 0
       ? `${s.goingAdults} adults and ${s.goingKids} kids have said yes so far`
       : 'About 15 guests (change this)'
-  const brief = `${kindLabel}: "${event.title}" on ${formatDay(event.startsAt, event.timezone)}${event.locationName ? ` at ${event.locationName}` : ''}. ${headcount}. Budget: about $200 (change this). Things we love: `
+  const budgetHint =
+    event.currency === 'USD' ? 'Budget: about $200 (change this).' : `Country: ${countryOf(event.country).name}. Budget in ${event.currency}: (add yours).`
+  const brief = `${kindLabel}: "${event.title}" on ${formatDay(event.startsAt, event.timezone, event.country)}${event.locationName ? ` at ${event.locationName}` : ''}. ${headcount}. ${budgetHint} Things we love: `
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -114,7 +120,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
                   </span>
                   {(t.dueDate || t.owner) && (
                     <span className={cn('text-xs', overdue ? 'font-medium text-destructive' : 'text-muted-foreground')}>
-                      {[t.dueDate && `${overdue ? 'Overdue · ' : ''}${formatShortDate(t.dueDate)}`, t.owner]
+                      {[t.dueDate && `${overdue ? 'Overdue · ' : ''}${formatShortDate(t.dueDate, event.country)}`, t.owner]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
@@ -222,10 +228,10 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
             Budget
           </h2>
           <p className="text-sm">
-            <span className="font-display font-semibold">{money(actual)}</span>{' '}
-            <span className="text-muted-foreground">spent of {money(planned)} planned</span>
+            <span className="font-display font-semibold">{cash(actual)}</span>{' '}
+            <span className="text-muted-foreground">spent of {cash(planned)} planned</span>
             {actual > planned && planned > 0 && (
-              <span className="ml-2 font-medium text-destructive">{money(actual - planned)} over</span>
+              <span className="ml-2 font-medium text-destructive">{cash(actual - planned)} over</span>
             )}
           </p>
         </div>
@@ -259,12 +265,12 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
                     className="flex flex-wrap items-end gap-2"
                   >
                     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                      Planned $
-                      <Input name="planned" inputMode="decimal" defaultValue={(b.plannedCents / 100).toString()} className="w-24 text-foreground" />
+                      Planned {sign}
+                      <Input name="planned" inputMode="decimal" defaultValue={(b.plannedCents / unitsPer(event.currency)).toString()} className="w-24 text-foreground" />
                     </label>
                     <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                      Spent $
-                      <Input name="actual" inputMode="decimal" defaultValue={(b.actualCents / 100).toString()} className="w-24 text-foreground" />
+                      Spent {sign}
+                      <Input name="actual" inputMode="decimal" defaultValue={(b.actualCents / unitsPer(event.currency)).toString()} className="w-24 text-foreground" />
                     </label>
                     <label className="flex h-9 items-center gap-2 text-sm">
                       <input type="checkbox" name="paid" defaultChecked={b.paid} className={checkboxClass} />
@@ -281,7 +287,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
           <form action={addBudgetItem.bind(null, event.id)} className="flex flex-wrap gap-2 border-t border-border p-3">
             <Input name="label" placeholder="Add a cost, e.g. Balloons" aria-label="Item" required className="basis-full sm:basis-auto sm:min-w-32 sm:flex-1" />
             <Input name="category" placeholder="Decor" aria-label="Category" className="w-28 flex-1 sm:flex-none" />
-            <Input name="planned" inputMode="decimal" placeholder="Planned $" aria-label="Planned amount" className="w-28 flex-1 sm:flex-none" />
+            <Input name="planned" inputMode="decimal" placeholder={`Planned ${sign}`} aria-label="Planned amount" className="w-28 flex-1 sm:flex-none" />
             <SubmitButton size="default" pendingLabel="…">
               Add
             </SubmitButton>

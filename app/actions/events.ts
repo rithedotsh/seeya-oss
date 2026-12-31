@@ -6,6 +6,8 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
 import { onEventCreated } from '@/lib/watch'
+import { countryOf, isCountry } from '@/lib/countries'
+import { isCurrency, unitsPer } from '@/lib/currencies'
 import { db } from '@/lib/db'
 import {
   budgetItems,
@@ -22,19 +24,19 @@ import { getOwnedEvent, getUserId } from '@/lib/session'
 import {
   ACCENTS,
   EVENT_KINDS,
-  TIMEZONES,
   partsInZone,
   shiftDay,
   zonedToUtc,
   type EventKind,
 } from '@/lib/event-utils'
 import { TEMPLATES } from '@/lib/templates'
-import { makeToken, str } from '@/lib/form'
+import { MAX_AMOUNT, makeToken, str } from '@/lib/form'
 import { themeOf } from '@/lib/invite'
 import { readNewParty } from '@/lib/new-party'
 import { safeUrl } from '@/lib/messages'
 import { hit } from '@/lib/rate-limit'
 import { deleteEventMedia } from '@/lib/event-cleanup'
+import { isTimeZone } from '@/lib/timezones'
 
 // Generous for real hosts; stops a script from filling the database with parties.
 const MAX_NEW_EVENTS_PER_DAY = 25
@@ -70,13 +72,18 @@ export async function createEvent(formData: FormData) {
   const copyFrom = str(formData, 'copyFrom')
   const start = readNewParty(Object.fromEntries(formData))
   if (!DAY.test(day) || !TIME.test(time)) throw new Error('Please pick a date and time')
-  if (!TIMEZONES.includes(timezone)) throw new Error('Please pick a time zone')
+  if (!isTimeZone(timezone)) throw new Error('Please pick a time zone')
 
   const source = copyFrom ? await getOwnedEvent(copyFrom, userId) : null
   const startsAt = zonedToUtc(day, time, timezone)
   const durationMs =
     source?.endsAt ? source.endsAt.getTime() - source.startsAt.getTime() : 3 * 3_600_000
   const template = TEMPLATES[kind]
+  const countryRaw = str(formData, 'country', 2)
+  const country = isCountry(countryRaw) ? countryRaw : (source?.country ?? 'US')
+  // A copy keeps its currency unless the party moves to another country.
+  const currency =
+    source && countryOf(source.country).code === country ? source.currency : countryOf(country).currency
 
   const [event] = await db
     .insert(events)
@@ -88,6 +95,8 @@ export async function createEvent(formData: FormData) {
       startsAt,
       endsAt: new Date(startsAt.getTime() + durationMs),
       timezone,
+      country,
+      currency,
       hostName: source?.hostName ?? null,
       locationName: source?.locationName ?? null,
       address: source?.address ?? null,
@@ -141,7 +150,8 @@ export async function createEvent(formData: FormData) {
           eventId: event.id,
           category: b.category,
           label: b.label,
-          plannedCents: b.plannedCents,
+          // Amounts in another currency would mean nothing, so the host fills those in.
+          plannedCents: source.currency === currency ? b.plannedCents : 0,
         })),
       )
     if (srcMenu.length)
@@ -173,7 +183,8 @@ export async function createEvent(formData: FormData) {
           eventId: event.id,
           category: b.category,
           label: b.label,
-          plannedCents: b.planned,
+          // The template's amounts are US dollars.
+          plannedCents: currency === 'USD' ? b.planned : 0,
         })),
       )
     if (template.menu.length)
@@ -237,7 +248,7 @@ export async function updateEvent(
     announcement === current.announcement ? current.announcementAt : announcement ? new Date() : null
 
   const timezoneRaw = str(formData, 'timezone')
-  const timezone = TIMEZONES.includes(timezoneRaw) ? timezoneRaw : 'America/New_York'
+  const timezone = isTimeZone(timezoneRaw) ? timezoneRaw : current.timezone
   const day = str(formData, 'date')
   const start = str(formData, 'startTime')
   const end = str(formData, 'endTime')
@@ -245,6 +256,13 @@ export async function updateEvent(
   const startsAt = zonedToUtc(day, start, timezone)
   let endsAt = TIME.test(end) ? zonedToUtc(day, end, timezone) : null
   if (endsAt && endsAt <= startsAt) endsAt = null
+
+  const countryRaw = str(formData, 'country', 2)
+  // A party from before countries existed stays exactly as it was until its host picks another one.
+  const country =
+    !isCountry(countryRaw) || countryRaw === countryOf(current.country).code ? current.country : countryRaw
+  const currencyRaw = str(formData, 'currency', 3)
+  const currency = isCurrency(currencyRaw) ? currencyRaw : current.currency
 
   const deadline = str(formData, 'rsvpDeadline')
   const capRaw = Number(str(formData, 'kidsCap'))
@@ -254,35 +272,49 @@ export async function updateEvent(
   const title = str(formData, 'title', 120)
   if (!title) return { ok: false, message: 'Give the event a name.' }
 
-  await db
-    .update(events)
-    .set({
-      title,
-      kind: kindRaw in EVENT_KINDS ? kindRaw : 'other',
-      hostName: str(formData, 'hostName', 120) || null,
-      startsAt,
-      endsAt,
-      timezone,
-      locationName: str(formData, 'locationName', 120) || null,
-      address: str(formData, 'address', 1000) || null,
-      hideAddress: formData.get('hideAddress') === 'on',
-      showGuests: formData.get('showGuests') === 'on',
-      comments: formData.get('comments') === 'on',
-      emailGuests: formData.get('emailGuests') === 'on',
-      guestChat: formData.get('guestChat') === 'on',
-      photoAlbumUrl: safeUrl(str(formData, 'photoAlbumUrl', 1000)),
-      description: str(formData, 'description', 2000) || null,
-      announcement,
-      announcementAt,
-      rsvpDeadline: DAY.test(deadline) ? deadline : null,
-      kidsCap: Number.isInteger(capRaw) && capRaw > 0 ? Math.min(capRaw, 500) : null,
-      accent: accentRaw in ACCENTS ? accentRaw : 'tangerine',
-      theme: themeOf(str(formData, 'theme')),
-      status: ['open', 'closed', 'archived'].includes(statusRaw) ? statusRaw : 'open',
-      questions: parseQuestions(str(formData, 'questions', 20000)),
-      updatedAt: new Date(),
-    })
-    .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  await db.transaction(async (tx) => {
+    // Keep the numbers the host typed: 250 dollars becomes 250 yen, not 25,000.
+    const scale = unitsPer(currency) / unitsPer(current.currency)
+    if (scale !== 1)
+      await tx
+        .update(budgetItems)
+        .set({
+          plannedCents: sql`least(round(${budgetItems.plannedCents}::numeric * ${scale}::numeric), ${MAX_AMOUNT})::int`,
+          actualCents: sql`least(round(${budgetItems.actualCents}::numeric * ${scale}::numeric), ${MAX_AMOUNT})::int`,
+        })
+        .where(and(eq(budgetItems.eventId, eventId), eq(budgetItems.userId, userId)))
+    await tx
+      .update(events)
+      .set({
+        title,
+        kind: kindRaw in EVENT_KINDS ? kindRaw : 'other',
+        hostName: str(formData, 'hostName', 120) || null,
+        startsAt,
+        endsAt,
+        timezone,
+        country,
+        currency,
+        locationName: str(formData, 'locationName', 120) || null,
+        address: str(formData, 'address', 1000) || null,
+        hideAddress: formData.get('hideAddress') === 'on',
+        showGuests: formData.get('showGuests') === 'on',
+        comments: formData.get('comments') === 'on',
+        emailGuests: formData.get('emailGuests') === 'on',
+        guestChat: formData.get('guestChat') === 'on',
+        photoAlbumUrl: safeUrl(str(formData, 'photoAlbumUrl', 1000)),
+        description: str(formData, 'description', 2000) || null,
+        announcement,
+        announcementAt,
+        rsvpDeadline: DAY.test(deadline) ? deadline : null,
+        kidsCap: Number.isInteger(capRaw) && capRaw > 0 ? Math.min(capRaw, 500) : null,
+        accent: accentRaw in ACCENTS ? accentRaw : 'tangerine',
+        theme: themeOf(str(formData, 'theme')),
+        status: ['open', 'closed', 'archived'].includes(statusRaw) ? statusRaw : 'open',
+        questions: parseQuestions(str(formData, 'questions', 20000)),
+        updatedAt: new Date(),
+      })
+      .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  })
 
   revalidatePath(`/events/${eventId}`, 'layout')
   revalidatePath('/events')

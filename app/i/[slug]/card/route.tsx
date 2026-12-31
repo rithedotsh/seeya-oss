@@ -56,7 +56,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const time = formatTimeRange(event)
   const host = event.hostName ? clip(event.hostName, 30) : null
   const place = event.locationName ? clip(event.locationName, 36) : null
-  const replyBy = deadlineLabel(event.rsvpDeadline)
+  const replyBy = deadlineLabel(event.rsvpDeadline, event.country)
   const fg = night ? PAPER : INK
   const photoW = story ? 760 : 360
   const photoH = story ? 640 : 300

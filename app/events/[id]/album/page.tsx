@@ -104,7 +104,7 @@ export default async function AlbumHostPage({ params }: { params: Promise<{ id: 
               <ExternalLink aria-hidden="true" /> Open album
             </Button>
             <Menu label="More ways to share the album">
-              <MenuLink newTab href={whatsappHref(null, message)}>
+              <MenuLink newTab href={whatsappHref(null, message, null)}>
                 <MessageCircle aria-hidden="true" /> Send on WhatsApp
               </MenuLink>
               <CopyMenuItem text={link}>Copy just the link</CopyMenuItem>

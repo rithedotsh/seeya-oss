@@ -80,7 +80,7 @@ function Replies({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-bold">{event.title}</span>
                 <span className="text-sm text-muted-foreground">
-                  {formatDay(event.startsAt, event.timezone)} · {formatTimeRange(event)}
+                  {formatDay(event.startsAt, event.timezone, event.country)} · {formatTimeRange(event)}
                 </span>
                 <span className="text-sm font-semibold">{replySummary(reply)}</span>
                 {unread.has(reply.id) && <span className="text-sm font-bold text-primary">New message from the host</span>}

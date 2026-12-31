@@ -66,11 +66,11 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
           </p>
           {reply.phone && (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" render={<a href={whatsappHref(reply.phone, nudge)} target="_blank" rel="noreferrer" />}>
+              <Button variant="outline" size="sm" render={<a href={whatsappHref(reply.phone, nudge, event.country)} target="_blank" rel="noreferrer" />}>
                 <MessageCircle aria-hidden="true" />
                 Nudge on WhatsApp
               </Button>
-              <Button variant="outline" size="sm" render={<a href={smsHref(reply.phone, nudge)} />}>
+              <Button variant="outline" size="sm" render={<a href={smsHref(reply.phone, nudge, event.country)} />}>
                 <MessageSquareText aria-hidden="true" />
                 Nudge by text
               </Button>

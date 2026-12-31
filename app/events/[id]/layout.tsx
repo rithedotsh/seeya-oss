@@ -41,7 +41,7 @@ export default async function EventLayout({
           </h1>
           <p className="flex flex-wrap gap-2 text-sm font-bold">
             <span className="rounded-full bg-card px-3 py-1 text-foreground">
-              {formatDay(event.startsAt, event.timezone)}
+              {formatDay(event.startsAt, event.timezone, event.country)}
             </span>
             <span className="rounded-full bg-card px-3 py-1 text-foreground">
               {formatTimeRange(event)}

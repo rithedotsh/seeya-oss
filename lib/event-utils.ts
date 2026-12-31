@@ -1,4 +1,6 @@
 import type { EventRow, GuestRow, Question, RsvpRow } from '@/lib/db/schema'
+import { countryOf, localeOf, phoneDigits } from '@/lib/countries'
+import { unitsPer } from '@/lib/currencies'
 import { describeKids } from '@/lib/guest-details'
 
 export const ACCENTS = {
@@ -25,19 +27,6 @@ export function mapsUrl(address: string) {
     ? address.trim()
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
 }
-
-export const TIMEZONES = [
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'America/Phoenix',
-  'Pacific/Honolulu',
-  'Europe/London',
-  'Europe/Paris',
-  'Asia/Kolkata',
-  'Australia/Sydney',
-]
 
 function tzOffsetMs(timeZone: string, at: number) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -89,8 +78,11 @@ export function todayInZone(timeZone: string) {
   return partsInZone(new Date(), timeZone).day
 }
 
-export function formatDay(date: Date, timeZone: string) {
-  return new Intl.DateTimeFormat('en-US', {
+// A party's country decides how its dates read: "Friday, January 1" or "Friday 1 January".
+type PartyCountry = string | null
+
+export function formatDay(date: Date, timeZone: string, country: PartyCountry) {
+  return new Intl.DateTimeFormat(localeOf(country), {
     timeZone,
     weekday: 'long',
     month: 'long',
@@ -98,8 +90,8 @@ export function formatDay(date: Date, timeZone: string) {
   }).format(date)
 }
 
-export function formatTime(date: Date, timeZone: string) {
-  return new Intl.DateTimeFormat('en-US', {
+export function formatTime(date: Date, timeZone: string, country: PartyCountry) {
+  return new Intl.DateTimeFormat(localeOf(country), {
     timeZone,
     hour: 'numeric',
     minute: '2-digit',
@@ -107,24 +99,24 @@ export function formatTime(date: Date, timeZone: string) {
 }
 
 /** Short zone name for that date, e.g. "PST" or "EDT", so guests in other states read the right time. */
-export function zoneLabel(date: Date, timeZone: string) {
+export function zoneLabel(date: Date, timeZone: string, country: PartyCountry) {
   return (
-    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
+    new Intl.DateTimeFormat(localeOf(country), { timeZone, timeZoneName: 'short' })
       .formatToParts(date)
       .find((p) => p.type === 'timeZoneName')?.value ?? ''
   )
 }
 
-export function formatTimeRange(event: Pick<EventRow, 'startsAt' | 'endsAt' | 'timezone'>) {
-  const start = formatTime(event.startsAt, event.timezone)
-  const zone = zoneLabel(event.startsAt, event.timezone)
+export function formatTimeRange(event: Pick<EventRow, 'startsAt' | 'endsAt' | 'timezone' | 'country'>) {
+  const start = formatTime(event.startsAt, event.timezone, event.country)
+  const zone = zoneLabel(event.startsAt, event.timezone, event.country)
   if (!event.endsAt) return `${start} ${zone}`.trim() + ' onwards'
-  return `${start} – ${formatTime(event.endsAt, event.timezone)} ${zone}`.trim()
+  return `${start} – ${formatTime(event.endsAt, event.timezone, event.country)} ${zone}`.trim()
 }
 
-export function formatShortDate(day: string) {
+export function formatShortDate(day: string, country: PartyCountry) {
   const [y, m, d] = day.split('-').map(Number)
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(localeOf(country), { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(y, m - 1, d)),
   )
 }
@@ -146,12 +138,30 @@ export function isRsvpOpen(event: EventRow) {
   return true
 }
 
-export function money(cents: number) {
-  return new Intl.NumberFormat('en-US', {
+// A country's own money gets its plain sign ("$", "¥"). Anyone else's says whose it is ("A$", "JP¥").
+function signStyle(currency: string, country: PartyCountry) {
+  return countryOf(country).currency === currency ? 'narrowSymbol' : 'symbol'
+}
+
+/** `amount` is in the units the budget is saved in: cents for dollars, whole yen for yen. */
+export function money(amount: number, currency: string, country: PartyCountry) {
+  const per = unitsPer(currency)
+  return new Intl.NumberFormat(localeOf(country), {
     style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100)
+    currency,
+    currencyDisplay: signStyle(currency, country),
+    minimumFractionDigits: amount % per === 0 ? 0 : 2,
+    maximumFractionDigits: amount % per === 0 ? 0 : 2,
+  }).format(amount / per)
+}
+
+/** The sign for a currency on its own: "$", "£", "₹", or its code when it has no sign. */
+export function currencySign(currency: string, country: PartyCountry) {
+  return (
+    new Intl.NumberFormat(localeOf(country), { style: 'currency', currency, currencyDisplay: signStyle(currency, country) })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency')?.value ?? currency
+  )
 }
 
 export function summarize(all: RsvpRow[]) {
@@ -195,21 +205,21 @@ export function guestState(guest: GuestRow, rsvp: RsvpRow | undefined): GuestSta
 }
 
 export function inviteMessage(event: EventRow, link: string, firstName?: string) {
-  const when = `${formatDay(event.startsAt, event.timezone)} at ${formatTime(event.startsAt, event.timezone)} ${zoneLabel(event.startsAt, event.timezone)}`
+  const when = `${formatDay(event.startsAt, event.timezone, event.country)} at ${formatTime(event.startsAt, event.timezone, event.country)} ${zoneLabel(event.startsAt, event.timezone, event.country)}`
   const hi = firstName ? `Hi ${firstName}! ` : 'Hi! '
-  const deadline = event.rsvpDeadline ? ` Please reply by ${formatShortDate(event.rsvpDeadline)}.` : ''
+  const deadline = event.rsvpDeadline ? ` Please reply by ${formatShortDate(event.rsvpDeadline, event.country)}.` : ''
   return `${hi}You're invited to ${event.title} on ${when}.${deadline} Details and RSVP: ${link}`
 }
 
 export function reminderMessage(event: EventRow, link: string, firstName?: string) {
   const hi = firstName ? `Hi ${firstName}, ` : 'Hi, '
-  const deadline = event.rsvpDeadline ? ` by ${formatShortDate(event.rsvpDeadline)}` : ''
+  const deadline = event.rsvpDeadline ? ` by ${formatShortDate(event.rsvpDeadline, event.country)}` : ''
   return `${hi}just a friendly nudge about ${event.title}. Could you let us know if you can make it${deadline}? It takes a minute: ${link}`
 }
 
 export function groupReminderMessage(event: EventRow, link: string) {
-  const deadline = event.rsvpDeadline ? ` by ${formatShortDate(event.rsvpDeadline)}` : ''
-  return `Quick reminder about ${event.title} on ${formatDay(event.startsAt, event.timezone)}. If you haven't replied yet, please let us know${deadline}. It takes a minute: ${link}`
+  const deadline = event.rsvpDeadline ? ` by ${formatShortDate(event.rsvpDeadline, event.country)}` : ''
+  return `Quick reminder about ${event.title} on ${formatDay(event.startsAt, event.timezone, event.country)}. If you haven't replied yet, please let us know${deadline}. It takes a minute: ${link}`
 }
 
 export function dayBeforeMessage(event: EventRow, link: string, firstName?: string) {
@@ -219,15 +229,16 @@ export function dayBeforeMessage(event: EventRow, link: string, firstName?: stri
   return `${hi}See you tomorrow for ${event.title}, ${formatTimeRange(event)}${place}. Details and any updates: ${link}`
 }
 
-export function smsHref(phone: string | null, body: string) {
-  const digits = (phone ?? '').replace(/[^\d+]/g, '')
+/** `country` is where a number typed without a calling code belongs: the party's country. */
+export function smsHref(phone: string | null, body: string, country: PartyCountry) {
+  const full = country ? phoneDigits(phone, country) : ''
+  const digits = full ? `+${full}` : (phone ?? '').replace(/[^\d+]/g, '')
   return `sms:${digits}?&body=${encodeURIComponent(body)}`
 }
 
-export function whatsappHref(phone: string | null, body: string) {
-  const raw = (phone ?? '').replace(/\D/g, '')
-  // WhatsApp needs the country code; guests type US numbers without it.
-  const digits = raw.length === 10 ? `1${raw}` : raw
+export function whatsappHref(phone: string | null, body: string, country: PartyCountry) {
+  // WhatsApp needs the calling code; guests type numbers from their own country without it.
+  const digits = phoneDigits(phone, country) || (phone ?? '').replace(/\D/g, '')
   return `https://wa.me/${digits}?text=${encodeURIComponent(body)}`
 }
 

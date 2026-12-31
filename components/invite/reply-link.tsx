@@ -5,6 +5,7 @@ import { Check, Copy, Link2, Mail, MessageCircle, MessageSquareText } from 'luci
 import Link from 'next/link'
 import { emailMyReply, type SendState } from '@/app/actions/replies'
 import { Input } from '@/components/ui/input'
+import { phoneDigits } from '@/lib/countries'
 import { smsHref, whatsappHref } from '@/lib/event-utils'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ export function ReplyLink({
   slug,
   path,
   phone,
+  country,
   email,
   summary,
   texted,
@@ -25,6 +27,8 @@ export function ReplyLink({
   slug: string
   path: string
   phone: string
+  /** Where `phone` belongs if it has no calling code. */
+  country: string | null
   email: string
   /** The message for a given link: "My reply to … See or change it here: …". */
   summary: (link: string) => string
@@ -61,7 +65,7 @@ export function ReplyLink({
 
   const message = summary(url)
   // A guest's own number is filled in when it is a full one; otherwise their app asks who to send to.
-  const to = phone.replace(/\D/g, '').length >= 10 ? phone : null
+  const to = phoneDigits(phone, country) ? phone : null
 
   return (
     <div className="flex w-full flex-col gap-3 rounded-2xl bg-card p-4 text-left sticker-sm">
@@ -75,11 +79,11 @@ export function ReplyLink({
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <a href={smsHref(to, message)} data-track="reply_text" className={BUTTON}>
+        <a href={smsHref(to, message, country)} data-track="reply_text" className={BUTTON}>
           <MessageSquareText className="size-4" aria-hidden="true" />
           Text it to me
         </a>
-        <a href={whatsappHref(to, message)} target="_blank" rel="noreferrer" data-track="reply_whatsapp" className={BUTTON}>
+        <a href={whatsappHref(to, message, country)} target="_blank" rel="noreferrer" data-track="reply_whatsapp" className={BUTTON}>
           <MessageCircle className="size-4" aria-hidden="true" />
           WhatsApp me
         </a>
@@ -104,7 +108,7 @@ export function ReplyLink({
       {texted && lastFour && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <MessageSquareText className="size-4 shrink-0 text-event" aria-hidden="true" />
-          We also texted this link to (•••) •••-{lastFour}.
+          We also texted this link to the number ending in {lastFour}.
         </p>
       )}
       <Link href="/replies" className="self-start text-sm font-semibold underline underline-offset-4">

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { unitsPer } from '@/lib/currencies'
 
 export function makeToken(bytes = 12) {
   return randomBytes(bytes).toString('base64url')
@@ -15,10 +16,18 @@ export function int(form: FormData, key: string, min: number, max: number, fallb
   return Math.max(min, Math.min(max, Math.round(n)))
 }
 
-export function cents(form: FormData, key: string) {
-  const n = Number(str(form, key, 20).replace(/[$,\s]/g, ''))
+// The budget columns are 32-bit whole numbers.
+export const MAX_AMOUNT = 2_000_000_000
+
+/** An amount typed by the host, in the units it's saved in (cents, or whole yen). */
+export function amount(form: FormData, key: string, currency: string) {
+  let raw = str(form, key, 30).replace(/[^\d.,-]/g, '')
+  // "1.234,50" and "12,50" are how much of the world writes 1234.50 and 12.50.
+  if (/,\d{1,2}$/.test(raw)) raw = raw.replace(/\./g, '').replace(',', '.')
+  else if (/^\d{1,3}(\.\d{3}){2,}$/.test(raw)) raw = raw.replace(/\./g, '')
+  const n = Number(raw.replace(/,/g, ''))
   if (!Number.isFinite(n) || n < 0) return 0
-  return Math.min(Math.round(n * 100), 100_000_000)
+  return Math.min(Math.round(n * unitsPer(currency)), MAX_AMOUNT)
 }
 
 export const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/
@@ -40,10 +49,4 @@ export function rsvpCookieOptions(origin: string) {
     path: '/',
     maxAge: 60 * 60 * 24 * 365,
   }
-}
-
-// US numbers: compare on the last 10 digits so "+1 (555) 123-4567" and "5551234567" match.
-export function phoneKey(phone: string) {
-  const digits = phone.replace(/\D/g, '')
-  return digits.length >= 10 ? digits.slice(-10) : ''
 }

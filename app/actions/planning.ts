@@ -2,9 +2,10 @@
 
 import { and, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
+import { internationalPhone } from '@/lib/countries'
 import { db } from '@/lib/db'
 import { budgetItems, guests, menuItems, tasks } from '@/lib/db/schema'
-import { cents, int, makeToken, str } from '@/lib/form'
+import { amount, int, makeToken, str } from '@/lib/form'
 import { getOwnedEvent, getUserId } from '@/lib/session'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -15,6 +16,10 @@ async function owner(eventId: string) {
   return userId
 }
 
+async function ownedEvent(eventId: string) {
+  return getOwnedEvent(eventId, await getUserId())
+}
+
 function done(eventId: string) {
   revalidatePath(`/events/${eventId}`, 'layout')
 }
@@ -22,7 +27,8 @@ function done(eventId: string) {
 // Guests
 
 export async function addGuest(eventId: string, formData: FormData) {
-  const userId = await owner(eventId)
+  const { userId, country } = await ownedEvent(eventId)
+  const phone = str(formData, 'phone', 30)
   const name = str(formData, 'name', 80)
   if (!name) return
   await db.insert(guests).values({
@@ -30,7 +36,7 @@ export async function addGuest(eventId: string, formData: FormData) {
     eventId,
     token: makeToken(8),
     name,
-    phone: str(formData, 'phone', 30) || null,
+    phone: (country ? internationalPhone(phone, country) : phone) || null,
     groupName: str(formData, 'groupName', 60) || null,
     expectedAdults: int(formData, 'expectedAdults', 0, 20, 2),
     expectedKids: int(formData, 'expectedKids', 0, 20, 0),
@@ -92,7 +98,7 @@ export async function deleteTask(eventId: string, taskId: string) {
 // Budget
 
 export async function addBudgetItem(eventId: string, formData: FormData) {
-  const userId = await owner(eventId)
+  const { userId, currency } = await ownedEvent(eventId)
   const label = str(formData, 'label', 120)
   if (!label) return
   await db.insert(budgetItems).values({
@@ -100,19 +106,19 @@ export async function addBudgetItem(eventId: string, formData: FormData) {
     eventId,
     label,
     category: str(formData, 'category', 40) || 'Other',
-    plannedCents: cents(formData, 'planned'),
-    actualCents: cents(formData, 'actual'),
+    plannedCents: amount(formData, 'planned', currency),
+    actualCents: amount(formData, 'actual', currency),
   })
   done(eventId)
 }
 
 export async function updateBudgetItem(eventId: string, itemId: string, formData: FormData) {
-  const userId = await getUserId()
+  const { userId, currency } = await ownedEvent(eventId)
   await db
     .update(budgetItems)
     .set({
-      plannedCents: cents(formData, 'planned'),
-      actualCents: cents(formData, 'actual'),
+      plannedCents: amount(formData, 'planned', currency),
+      actualCents: amount(formData, 'actual', currency),
       paid: formData.get('paid') === 'on',
     })
     .where(

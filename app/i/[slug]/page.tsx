@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const event = await findEvent(slug)
   if (!event) return { title: 'Invite not found' }
-  const when = `${formatDay(event.startsAt, event.timezone)} · ${formatTimeRange(event)}`
+  const when = `${formatDay(event.startsAt, event.timezone, event.country)} · ${formatTimeRange(event)}`
   const description = `You're invited! ${when}. Tap to RSVP.`
   // The version param busts WhatsApp's preview cache whenever the host edits the invite.
   const image = {
@@ -169,7 +169,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
   const attending = existing && existing.status !== 'no'
   const showAddress = event.address && (!event.hideAddress || attending)
   const mapsHref = event.address ? mapsUrl(event.address) : null
-  const day = formatDay(event.startsAt, event.timezone)
+  const day = formatDay(event.startsAt, event.timezone, event.country)
   const time = formatTimeRange(event)
   const words = event.title.split(/\s+/).filter(Boolean)
   const goingPeople = going.reduce((n, r) => n + r.adults + r.kids, 0)
@@ -476,7 +476,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                 slug={event.slug}
                 guestToken={guest ? guestToken : ''}
                 defaultName={existing?.name ?? guest?.name ?? ''}
-                deadline={event.rsvpDeadline ? formatShortDate(event.rsvpDeadline) : null}
+                deadline={event.rsvpDeadline ? formatShortDate(event.rsvpDeadline, event.country) : null}
                 questions={event.questions}
                 title={event.title}
                 when={`${day} · ${time}`}
@@ -485,6 +485,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                 canText={textsEnabled}
                 emailOn={emailOn}
                 offer={isHost || !features.signups ? null : offerHref(event, 'reply')}
+                country={event.country}
                 existing={
                   existing
                     ? {

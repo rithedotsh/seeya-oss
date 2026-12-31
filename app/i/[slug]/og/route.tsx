@@ -46,7 +46,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const time = formatTimeRange(event)
   const host = event.hostName ? clip(event.hostName, 28) : null
   const place = event.locationName ? clip(event.locationName, 34) : null
-  const replyBy = deadlineLabel(event.rsvpDeadline)
+  const replyBy = deadlineLabel(event.rsvpDeadline, event.country)
 
   const confetti = [
     { x: 36, y: 34, w: 34, c: accent.color, r: 24 },

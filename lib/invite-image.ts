@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { encode as jpegEncode } from 'jpeg-js'
 import { PNG } from 'pngjs'
+import { formatShortDate } from '@/lib/event-utils'
 import { openStoredFile } from '@/lib/storage'
 
 // Shared by the link preview (og) and the downloadable invitation card (card).
@@ -74,11 +75,9 @@ export function dateParts(date: Date, timeZone: string) {
   }
 }
 
-export function deadlineLabel(deadline: string | null) {
+export function deadlineLabel(deadline: string | null, country: string | null) {
   if (!deadline) return null
-  const date = new Date(`${deadline}T12:00:00Z`)
-  if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date)
+  return formatShortDate(deadline, country)
 }
 
 export function clip(text: string, max: number) {

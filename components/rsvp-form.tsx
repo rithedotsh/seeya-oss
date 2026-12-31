@@ -1,8 +1,9 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { Check, CircleHelp, Minus, Plus, X } from 'lucide-react'
+import { Check, ChevronDown, CircleHelp, Minus, Plus, X } from 'lucide-react'
 import { submitRsvp, type RsvpState } from '@/app/actions/rsvp'
+import { SteadySelect } from '@/components/steady-select'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -10,6 +11,7 @@ import { ReplyTicket } from '@/components/invite/reply-ticket'
 import { AddToCalendar, type CalendarLinks } from '@/components/invite/add-to-calendar'
 import { ReplyLink } from '@/components/invite/reply-link'
 import { HostOffer } from '@/components/host-offer'
+import { COUNTRIES, countryOf, splitPhone } from '@/lib/countries'
 import { celebrate } from '@/lib/confetti'
 import type { Question } from '@/lib/db/schema'
 import {
@@ -59,6 +61,7 @@ export function RsvpForm({
   canText,
   emailOn,
   offer,
+  country,
 }: {
   calendar: CalendarLinks
   textsOn: boolean
@@ -67,6 +70,8 @@ export function RsvpForm({
   emailOn: boolean
   /** "Throw your own" link, shown only once the guest has said they're coming. */
   offer: string | null
+  /** The party's country, or null for a party made before hosts could pick one. */
+  country: string | null
   slug: string
   guestToken: string
   defaultName: string
@@ -85,7 +90,13 @@ export function RsvpForm({
     return result
   }, null)
   const [name, setName] = useState(defaultName)
-  const [phone, setPhone] = useState(existing?.phone ?? '')
+  // Parties made before hosts could pick a country keep the plain US phone box.
+  const [savedPhone] = useState(() =>
+    country ? splitPhone(existing?.phone ?? '', country) : { country: null, number: existing?.phone ?? '' },
+  )
+  const [phone, setPhone] = useState(savedPhone.number)
+  const [phoneCountry, setPhoneCountry] = useState<string | null>(savedPhone.country)
+  const abroad = Boolean(phoneCountry && countryOf(phoneCountry).dial !== '1')
   const [status, setStatus] = useState<Status | null>(existing?.status ?? null)
   const [adults, setAdults] = useState(existing?.adults || 1)
   const [kids, setKids] = useState(existing?.kids ?? 0)
@@ -159,6 +170,7 @@ export function RsvpForm({
               slug={slug}
               path={(saved?.replyPath ?? existing?.replyPath)!}
               phone={phone}
+              country={phoneCountry}
               email={saved?.emailedTo ?? existing?.email ?? ''}
               summary={(link) =>
                 replyToSelf(
@@ -338,20 +350,23 @@ export function RsvpForm({
             <Label htmlFor="rsvp-phone">
               Mobile number <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
-            <Input
-              id="rsvp-phone"
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              maxLength={30}
-              pattern="[^0-9]*(?:[0-9][^0-9]*){10,}"
-              title="Enter a 10-digit mobile number"
-              placeholder="(555) 123-4567"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="h-12 text-base"
-            />
+            <div className="flex gap-2">
+              {phoneCountry && <CallingCode value={phoneCountry} onChange={setPhoneCountry} />}
+              <Input
+                id="rsvp-phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={30}
+                pattern={abroad ? '[^0-9]*(?:[0-9][^0-9]*){5,}' : '[^0-9]*(?:[0-9][^0-9]*){10,}'}
+                title={abroad ? 'Enter your full mobile number' : 'Enter a 10-digit mobile number'}
+                placeholder={abroad ? 'Mobile number' : '(555) 123-4567'}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="h-12 min-w-0 flex-1 text-base"
+              />
+            </div>
             <p className="text-sm text-muted-foreground">
               {textsOn ? (
                 <>
@@ -531,5 +546,28 @@ function QuestionField({ q, defaultValue }: { q: Question; defaultValue: string 
         ))}
       </div>
     </fieldset>
+  )
+}
+
+/** The guest's calling code. It shows only "+91", with the full country list behind it. */
+function CallingCode({ value, onChange }: { value: string; onChange: (country: string) => void }) {
+  return (
+    <span className="relative flex h-12 shrink-0 items-center gap-1 rounded-xl border-2 border-input bg-card px-3 text-base font-medium has-focus-visible:border-pop has-focus-visible:ring-3 has-focus-visible:ring-pop/30">
+      <span aria-hidden="true">+{countryOf(value).dial}</span>
+      <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
+      <SteadySelect
+        name="phoneCountry"
+        aria-label="Country of your mobile number"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 size-full cursor-pointer text-base opacity-0"
+      >
+        {COUNTRIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name} (+{c.dial})
+          </option>
+        ))}
+      </SteadySelect>
+    </span>
   )
 }

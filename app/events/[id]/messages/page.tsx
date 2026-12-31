@@ -68,6 +68,7 @@ export default async function MessagesPage({ params }: { params: Promise<{ id: s
         eventId={event.id}
         templates={messageTemplates(event, `${origin}/i/${event.slug}`)}
         recipients={recipients}
+        country={event.country}
         defaultKind={defaultKind}
         hasUpdate={Boolean(event.announcement)}
       />

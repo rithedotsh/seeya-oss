@@ -71,12 +71,12 @@ export function ShareDialog({
               variant="outline"
               size="sm"
               data-track="share_whatsapp"
-              render={<a href={whatsappHref(null, message)} target="_blank" rel="noreferrer" />}
+              render={<a href={whatsappHref(null, message, null)} target="_blank" rel="noreferrer" />}
             >
               <MessageCircle aria-hidden="true" />
               WhatsApp
             </Button>
-            <Button variant="outline" size="sm" data-track="share_text" render={<a href={smsHref(null, message)} />}>
+            <Button variant="outline" size="sm" data-track="share_text" render={<a href={smsHref(null, message, null)} />}>
               <Smartphone aria-hidden="true" />
               Text
             </Button>

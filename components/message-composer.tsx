@@ -22,12 +22,14 @@ export function MessageComposer({
   eventId,
   templates,
   recipients,
+  country,
   defaultKind,
   hasUpdate,
 }: {
   eventId: string
   templates: Record<MessageKind, string>
   recipients: Recipient[]
+  country: string | null
   defaultKind: MessageKind
   hasUpdate: boolean
 }) {
@@ -113,7 +115,7 @@ export function MessageComposer({
 
           <div className="flex flex-wrap gap-2">
             <a
-              href={whatsappHref(null, groupText)}
+              href={whatsappHref(null, groupText, null)}
               target="_blank"
               rel="noreferrer"
               className="press flex h-11 items-center gap-2 rounded-full border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground"
@@ -160,7 +162,7 @@ export function MessageComposer({
                         </span>
                       ) : (
                         <a
-                          href={whatsappHref(r.phone, fillMessage(draft, firstNameOf(r.name), r.gift))}
+                          href={whatsappHref(r.phone, fillMessage(draft, firstNameOf(r.name), r.gift), country)}
                           target="_blank"
                           rel="noreferrer"
                           onClick={() => sent(r)}

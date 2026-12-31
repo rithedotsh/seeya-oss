@@ -10,6 +10,7 @@ export function GuestNudge({
   eventId,
   guestId,
   phone,
+  country,
   link,
   message,
   replied,
@@ -17,6 +18,7 @@ export function GuestNudge({
   eventId: string
   guestId: string
   phone: string | null
+  country: string | null
   link: string
   message: string
   replied: boolean
@@ -33,12 +35,12 @@ export function GuestNudge({
             variant="outline"
             size="sm"
             onClick={nudge}
-            render={<a href={whatsappHref(phone, message)} target="_blank" rel="noreferrer" />}
+            render={<a href={whatsappHref(phone, message, country)} target="_blank" rel="noreferrer" />}
           >
             <MessageCircle aria-hidden="true" />
             WhatsApp
           </Button>
-          <Button variant="outline" size="sm" onClick={nudge} render={<a href={smsHref(phone, message)} />}>
+          <Button variant="outline" size="sm" onClick={nudge} render={<a href={smsHref(phone, message, country)} />}>
             <Smartphone aria-hidden="true" />
             Text
           </Button>

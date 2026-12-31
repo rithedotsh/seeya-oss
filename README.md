@@ -127,7 +127,8 @@ guests upload childhood photos and the TV does the big reveal.
 There's also party planning (tasks, a menu sized to your headcount, a budget, theme ideas
 and an optional AI planner on the host's own Claude key), private messages between
 a guest and the host, push notifications when someone replies, one-tap WhatsApp reminders, and animated themes
-in your choice of colors.
+in your choice of colors. Parties work in any
+country, with local phone numbers, dates, time zones and budget currency.
 
 ## Quick start
 
@@ -296,8 +297,9 @@ For example, in a crontab:
 
 Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` to text guests who leave
 their mobile number a confirmation with their reply link. The form tells them so. Twilio bills you
-for each message, and Seeya has daily limits per number, party and network. Texts only go to US
-and Canadian numbers for now.
+for each message, and Seeya has daily limits per number, party and network. Texts can go
+to any country your Twilio account allows, so in Twilio's Messaging geo permissions switch on only
+the countries you expect guests from.
 
 ### Guest emails and the demo party
 

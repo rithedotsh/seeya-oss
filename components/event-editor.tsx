@@ -3,12 +3,13 @@
 import { useActionState, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
 import { updateEvent, type SaveState } from '@/app/actions/events'
+import { PlaceFields } from '@/components/place-fields'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { Question } from '@/lib/db/schema'
-import { ACCENTS, EVENT_KINDS, TIMEZONES, newQuestion } from '@/lib/event-utils'
+import { ACCENTS, EVENT_KINDS, newQuestion } from '@/lib/event-utils'
 import { THEMES } from '@/lib/invite'
 import { checkboxClass, selectClass } from '@/lib/ui'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,8 @@ type EditorEvent = {
   startTime: string
   endTime: string
   timezone: string
+  country: string
+  currency: string
   locationName: string
   address: string
   hideAddress: boolean
@@ -90,15 +93,7 @@ export function EventEditor({ event }: { event: EditorEvent }) {
             <Input id="endTime" name="endTime" type="time" defaultValue={event.endTime} />
           </Field>
         </div>
-        <Field label="Time zone" id="timezone">
-          <select id="timezone" name="timezone" defaultValue={event.timezone} className={selectClass}>
-            {TIMEZONES.map((tz) => (
-              <option key={tz} value={tz}>
-                {tz.replace('_', ' ')}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <PlaceFields country={event.country} timezone={event.timezone} currency={event.currency} />
       </Fieldset>
 
       <Fieldset legend="Where">

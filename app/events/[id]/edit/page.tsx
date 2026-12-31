@@ -5,6 +5,7 @@ import { ConfirmAction } from '@/components/confirm-action'
 import { CustomLinkForm } from '@/components/custom-link-form'
 import { EventEditor } from '@/components/event-editor'
 import { GiftManager } from '@/components/gift-manager'
+import { countryOf } from '@/lib/countries'
 import { db } from '@/lib/db'
 import { gifts, rsvps } from '@/lib/db/schema'
 import { PhotoManager } from '@/components/photo-manager'
@@ -40,6 +41,8 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           startTime: start.time,
           endTime: end,
           timezone: event.timezone,
+          country: countryOf(event.country).code,
+          currency: event.currency,
           locationName: event.locationName ?? '',
           address: event.address ?? '',
           hideAddress: event.hideAddress,

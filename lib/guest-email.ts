@@ -80,7 +80,7 @@ export async function sendReplyCopy(event: EventRow, r: Recipient & Pick<RsvpRow
       greeting: `Hi ${firstNameOf(r.name)},`,
       lines: [
         `Here's your reply to ${event.title}: ${replySummary(r)}.`,
-        `When: ${formatDay(event.startsAt, event.timezone)}, ${formatTimeRange(event)}`,
+        `When: ${formatDay(event.startsAt, event.timezone, event.country)}, ${formatTimeRange(event)}`,
         'Keep this email. The button opens your reply on any phone or computer, so you can check the details or change it.',
       ],
       button: { label: 'See or change my reply', url: `${origin()}/r/${r.editToken}` },
@@ -131,7 +131,7 @@ export async function sendReplyLinks(email: string, now = new Date()) {
     .limit(20)
   if (rows.length === 0) return 0
   const [first, ...rest] = rows.map(({ event, reply }) => ({
-    label: `${event.title}, ${formatDay(event.startsAt, event.timezone)} (${replySummary(reply)})`,
+    label: `${event.title}, ${formatDay(event.startsAt, event.timezone, event.country)} (${replySummary(reply)})`,
     url: `${origin()}/r/${reply.editToken}`,
   }))
   const { event, reply } = rows[0]
@@ -190,7 +190,7 @@ export async function sendReminders(now = new Date()) {
         ),
       )
       .returning({ id: rsvps.id, name: rsvps.name, email: rsvps.email, editToken: rsvps.editToken })
-    const when = `${formatDay(event.startsAt, event.timezone)}, ${formatTimeRange(event)}`
+    const when = `${formatDay(event.startsAt, event.timezone, event.country)}, ${formatTimeRange(event)}`
     const place = event.address && !isMapsLink(event.address) ? event.address : event.locationName
     sent += await deliver(event, list as Recipient[], (r, unsubscribeUrl) => ({
       subject: `Tomorrow: ${event.title}`,

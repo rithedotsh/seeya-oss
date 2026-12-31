@@ -60,7 +60,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
       {!open && (
         <p className="rounded-xl bg-muted px-4 py-3 text-sm">
           {event.status === 'open' && event.rsvpDeadline
-            ? `The RSVP deadline (${formatShortDate(event.rsvpDeadline)}) has passed, so the form is closed. Move the deadline in Edit invite to reopen it.`
+            ? `The RSVP deadline (${formatShortDate(event.rsvpDeadline, event.country)}) has passed, so the form is closed. Move the deadline in Edit invite to reopen it.`
             : 'RSVPs are closed. Guests can still see the invite.'}
         </p>
       )}
@@ -118,7 +118,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
               <AddGuestDialog action={addReplyByHost.bind(null, event.id)} />
             </div>
           </div>
-          <RsvpTable eventId={event.id} rsvps={replies} questions={event.questions} origin={origin} title={event.title} chat={chatOn(event)} unread={unread} />
+          <RsvpTable eventId={event.id} country={event.country} rsvps={replies} questions={event.questions} origin={origin} title={event.title} chat={chatOn(event)} unread={unread} />
         </section>
 
         <aside className="flex flex-col gap-6">

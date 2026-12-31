@@ -6,10 +6,11 @@ import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { sendPushToUser } from '@/lib/push'
 import { sendText, textsEnabled } from '@/lib/sms'
+import { internationalPhone, isCountry, phoneDigits } from '@/lib/countries'
 import { db } from '@/lib/db'
 import { events, guests, rsvps } from '@/lib/db/schema'
 import { isRsvpOpen } from '@/lib/event-utils'
-import { EMAIL, int, makeToken, phoneKey, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
+import { EMAIL, int, makeToken, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
 import { ALLERGENS, DIETS, formatKids, parseKids } from '@/lib/guest-details'
 import { guestEmailOn, mayEmailGuest, sendReplyCopy } from '@/lib/guest-email'
 import { getOrigin, getUserId } from '@/lib/session'
@@ -57,10 +58,14 @@ export async function submitRsvp(
   if (!['going', 'maybe', 'no'].includes(statusRaw))
     return { ok: false, message: 'Let us know if you can make it.' }
   const status = statusRaw as 'going' | 'maybe' | 'no'
-  const phone = str(formData, 'phone', 30)
+  const phoneTyped = str(formData, 'phone', 30)
+  // Guests pick their own country next to the number, so a cousin abroad can type theirs as usual.
+  const phoneCountryRaw = str(formData, 'phoneCountry', 2)
+  const phoneCountry = event.country && isCountry(phoneCountryRaw) ? phoneCountryRaw : event.country
   // The number is optional. The host sees it, and it can get a confirmation text when texting is on.
-  const phoneMatch = phone ? phoneKey(phone) : null
-  if (phone && !phoneMatch) return { ok: false, message: 'That mobile number looks incomplete. Fix it or leave it blank.' }
+  const phoneMatch = phoneTyped ? phoneDigits(phoneTyped, phoneCountry) : null
+  const phone = phoneTyped && phoneCountry ? internationalPhone(phoneTyped, phoneCountry) : phoneTyped
+  if (phoneTyped && !phoneMatch) return { ok: false, message: 'That mobile number looks incomplete. Fix it or leave it blank.' }
 
   const emailRaw = str(formData, 'email', 200).toLowerCase()
   if (emailRaw && !EMAIL.test(emailRaw)) return { ok: false, message: 'That email looks incomplete. Fix it or leave it blank.' }
@@ -214,7 +219,7 @@ export async function submitRsvp(
         [`sms:ip:${ip}`, 5, 86400],
         ['sms:all', 1000, 86400],
       )
-      if (ok) await sendText(phone, confirmation)
+      if (ok) await sendText(phone, confirmation, event.country)
     })
 
   // A copy goes out once per address: on a new reply, or when the guest adds or corrects their email.
