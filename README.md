@@ -128,7 +128,7 @@ guests upload childhood photos and the TV does the big reveal.
 **16 animated themes to pick from**, 12 of them drawn from a single file each, so
 [adding your own](themes/README.md) takes no code:
 
-<img src="docs/screenshots/invite-themes.jpg" alt="Twelve invites, each with a different drawn theme: rainbow, jungle, space, sea, moon and clouds, garden tea, tacos, candlelit supper, winter cabin, harvest, game night and arcade" width="800">
+<img src="docs/screenshots/invite-themes.jpg" alt="Twelve invites, each with a different drawn theme: jungle, space, sea, moon and clouds, garden tea, tacos, candlelit supper, winter cabin, harvest, game night, arcade and rainbow" width="800">
 
 There's also party planning (tasks, a menu sized to your headcount, a budget, theme ideas
 and an optional AI planner on the host's own Claude key), private messages between
