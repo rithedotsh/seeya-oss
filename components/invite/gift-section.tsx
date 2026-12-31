@@ -1,6 +1,6 @@
-import { Check, ExternalLink, Gift, HandHeart } from 'lucide-react'
+import { Check, ExternalLink, Gift, HandHeart, UtensilsCrossed } from 'lucide-react'
 import { claimGift, unclaimGift } from '@/app/actions/gifts'
-import { cn } from '@/lib/utils'
+import { cn, isClaimList } from '@/lib/utils'
 
 type Item = { id: string; title: string; url: string | null; claimedBy: string | null }
 
@@ -56,18 +56,21 @@ export function GiftSection({
     )
   }
 
-  if (mode !== 'wishlist' || items.length === 0) return null
+  if (!isClaimList(mode) || items.length === 0) return null
+
+  const bring = mode === 'bring'
+  const Icon = bring ? UtensilsCrossed : Gift
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl bg-card p-4 sticker">
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
-          <Gift className="size-5 text-event" aria-hidden="true" />
-          Wishlist
+          <Icon className="size-5 text-event" aria-hidden="true" />
+          {bring ? 'What to bring' : 'Wishlist'}
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          {note || 'Totally optional. Claim one so nothing doubles up.'}
-          {!myRsvpId && ' RSVP first to claim an item.'}
+          {note || (bring ? 'Pick one so nothing doubles up.' : 'Totally optional. Claim one so nothing doubles up.')}
+          {!myRsvpId && (bring ? ' RSVP first to pick one.' : ' RSVP first to claim an item.')}
         </p>
       </div>
       <ul className="flex flex-col divide-y divide-border">

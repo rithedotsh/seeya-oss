@@ -8,6 +8,7 @@
 // - "visitor" is a hash that changes every day, good for counting unique visitors and nothing else.
 import { createHash, createHmac } from 'node:crypto'
 import { pool } from '@/lib/db'
+import { publicPaths } from '@/lib/public-pages'
 
 export const insightsEnabled = () => process.env.SEEYA_INSIGHTS === '1'
 
@@ -93,10 +94,12 @@ export function routeOf(raw: string | null | undefined) {
     [/^\/r\/[^/]+(\/.*)?$/, '/r/:reply'],
     [/^\/tv\/[^/]+\/(guess|slideshow|print)(\/.*)?$/, '/tv/:id/$1'],
     [/^\/tv\/[^/]+$/, '/tv/:id'],
+    [/^\/games\/tv\/[^/]+$/, '/games/tv/:code'],
+    [/^\/play\/[^/]+$/, '/play/:code'],
     [/^\/events\/[^/]+(\/.*)?$/, '/events/:id'],
   ]
   for (const [re, to] of rules) if (re.test(p)) return p.replace(re, to)
-  return ['/', '/sign-in', '/sign-up', '/events', '/privacy', '/terms', '/admin'].includes(p) ? p : '/other'
+  return ['/sign-in', '/events', '/admin'].includes(p) || publicPaths().includes(p) ? p : '/other'
 }
 
 /** Just the site that sent the visitor, e.g. "l.instagram.com". Our own site is dropped. */

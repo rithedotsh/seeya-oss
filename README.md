@@ -227,8 +227,8 @@ pages, links and API routes go away.
 | Variable              | Turns off                                             |
 | --------------------- | ----------------------------------------------------- |
 | `FEATURE_ALBUM=off`   | The shared album and the TV slideshow                 |
-| `FEATURE_GAMES=off`   | The baby photo game and its TV screens                |
-| `FEATURE_SIGNUPS=off` | New host sign-ups (for a private, family-only server) |
+| `FEATURE_GAMES=off`   | Seeya Games, the baby photo game and TV screens       |
+| `FEATURE_SIGNUPS=off` | New host sign-ups and the pages that invite new hosts |
 
 ### Backups and upgrades
 

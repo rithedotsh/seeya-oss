@@ -4,7 +4,7 @@ import { AuthShell } from '@/components/auth-shell'
 import { getSession } from '@/lib/session'
 import { safeNext } from '@/lib/utils'
 
-export const metadata = { title: 'Sign in' }
+export const metadata = { title: 'Sign in', alternates: { canonical: '/sign-in' } }
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = safeNext((await searchParams).next)

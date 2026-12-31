@@ -9,3 +9,8 @@ export function cn(...inputs: ClassValue[]) {
 export function safeNext(raw: unknown) {
   return typeof raw === 'string' && /^\/(?![/\\])[\w\-/?=&.]*$/.test(raw) && raw.length < 200 ? raw : undefined
 }
+
+/** Gift modes where guests claim items from a list: gifts, or dishes and supplies to bring. */
+export function isClaimList(mode: string) {
+  return mode === 'wishlist' || mode === 'bring'
+}

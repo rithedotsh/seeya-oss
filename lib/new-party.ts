@@ -1,5 +1,6 @@
 import { ACCENTS, EVENT_KINDS, type AccentKey, type EventKind } from '@/lib/event-utils'
 import { DEMO_SLUG } from '@/lib/demo'
+import { isStarter, type StarterKey } from '@/lib/party-starters'
 
 // Links that open a new party already filled in, and where the person who tapped one came from.
 // The same link works for everyone: /sign-up sends hosts who are signed in straight on to /events.
@@ -20,7 +21,8 @@ const has = <T extends object>(o: T, k: unknown): k is keyof T => typeof k === '
 
 export const partySource = (raw: unknown): PartySource | null => (has(PARTY_SOURCES, raw) ? raw : null)
 
-export type NewParty = { kind?: EventKind; theme?: string; accent?: AccentKey; from?: PartySource }
+/** `start` picks a ready-made party from lib/party-starters.ts. */
+export type NewParty = { start?: StarterKey; kind?: EventKind; theme?: string; accent?: AccentKey; from?: PartySource }
 
 // The sign-up form loads this file in the browser, so it only checks that the name looks right.
 // The real list comes with every drawing. Check a theme with isTheme (lib/themes) before using it.
@@ -28,8 +30,9 @@ const themeKey = (raw: unknown) =>
   typeof raw === 'string' && raw.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(raw) ? raw : undefined
 
 /** Reads a new party's starting values from a link or a form. Anything unknown is dropped. */
-export function readNewParty(raw: { kind?: unknown; theme?: unknown; accent?: unknown; from?: unknown }): NewParty {
+export function readNewParty(raw: { start?: unknown; kind?: unknown; theme?: unknown; accent?: unknown; from?: unknown }): NewParty {
   return {
+    start: isStarter(raw.start) ? raw.start : undefined,
     kind: has(EVENT_KINDS, raw.kind) ? raw.kind : undefined,
     theme: themeKey(raw.theme),
     accent: has(ACCENTS, raw.accent) ? raw.accent : undefined,
@@ -39,7 +42,7 @@ export function readNewParty(raw: { kind?: unknown; theme?: unknown; accent?: un
 
 export function newPartyHref(party: NewParty) {
   const query = new URLSearchParams()
-  for (const key of ['kind', 'theme', 'accent', 'from'] as const) if (party[key]) query.set(key, party[key])
+  for (const key of ['start', 'kind', 'theme', 'accent', 'from'] as const) if (party[key]) query.set(key, party[key])
   const next = query.size ? `/events?${query}` : '/events'
   return `/sign-up?next=${encodeURIComponent(next)}`
 }

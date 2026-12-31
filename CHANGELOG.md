@@ -13,15 +13,21 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Parties in any country: local phone numbers and WhatsApp links, date style, every time zone and a budget currency. Existing parties read as before until the host picks a country.
 - 12 animated invite themes: rainbow, jungle, space, under the sea, little cloud, garden tea, taco night, candlelit supper, winter cabin, harvest, board games and retro arcade. Pick one under Invite, or from a matching party idea in Plan. See them all at `/themes`.
 - Draw your own invite theme: one file of shapes and colors, no code. `pnpm check:themes` checks that it's safe, readable and light enough for older phones, and CI runs the same check. The guide is in `themes/README.md`.
+- Pages for kids' birthdays, baby showers, game nights, potlucks and New Year's Eve, each with a button that starts a party with the to-dos, food and questions filled in. There is also a page for every party game.
+- "What to bring": a list on the invite where guests claim a dish, so nothing comes twice.
+- A sitemap and `robots.txt` with your server's own address (`SITE_URL`). Turned-off features are left out.
 
 ### Changed
 
+- Invites, albums, game rooms and host pages now tell search engines to stay out, and `robots.txt` asks AI crawlers not to open them.
 - Text messages can go to any country your Twilio account allows, not only the US and Canada. Limit the countries in Twilio's Messaging geo permissions.
 
 ### Fixed
 
 - Deleting a party now also deletes the comments on its invite.
 - Saving an invite no longer drops the end time of a party that ends at midnight or later.
+- A new party less than 9 days away no longer starts with replies already closed.
+- `FEATURE_GAMES=off` now also turns off the Seeya Games pages.
 
 ## [1.1.0] - 2026-12-31
 

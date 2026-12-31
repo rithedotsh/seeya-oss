@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import { JoinCode } from '@/components/games/join-code'
 
 export const metadata: Metadata = {
-  title: 'Join a game · Seeya',
+  title: 'Join a game',
+  alternates: { canonical: '/play' },
   description: 'Type the four-letter code on the TV to play Seeya party games on your phone.',
 }
 

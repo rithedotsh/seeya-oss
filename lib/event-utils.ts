@@ -138,6 +138,17 @@ export function partyEnd(day: string, start: string, end: string, timeZone: stri
   return zonedToUtc(end < start ? shiftDay(day, 1) : day, end, timeZone)
 }
 
+/**
+ * The first "reply by" day for a new party: nine days before, so there is time to shop. A party
+ * sooner than that takes replies until the day before (or the day itself), never a day already gone.
+ */
+export function replyByDay(day: string, today: string) {
+  const early = shiftDay(day, -9)
+  if (early >= today) return early
+  const eve = shiftDay(day, -1)
+  return eve >= today ? eve : day
+}
+
 export function isRsvpOpen(event: EventRow) {
   if (event.status !== 'open') return false
   if (event.rsvpDeadline && todayInZone(event.timezone) > event.rsvpDeadline) return false

@@ -8,8 +8,9 @@ import { events, gifts, rsvps } from '@/lib/db/schema'
 import { rsvpCookieName, str, UUID } from '@/lib/form'
 import { safeUrl } from '@/lib/messages'
 import { getOwnedEvent, getUserId } from '@/lib/session'
+import { isClaimList } from '@/lib/utils'
 
-const MODES = ['none', 'nogifts', 'fund', 'wishlist']
+const MODES = ['none', 'nogifts', 'fund', 'wishlist', 'bring']
 
 export type GiftState = { ok: boolean; message: string } | null
 
@@ -72,7 +73,7 @@ async function myRsvp(slug: string) {
     .from(events)
     .where(eq(events.slug, slug))
     .limit(1)
-  if (!event || event.giftMode !== 'wishlist') return null
+  if (!event || !isClaimList(event.giftMode)) return null
   const token = (await cookies()).get(rsvpCookieName(event.id))?.value
   if (!token) return null
   const [rsvp] = await db

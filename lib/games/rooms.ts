@@ -15,6 +15,7 @@ import {
   startGame,
   viewFor,
   type Deltas,
+  type GameKind,
   type Moves,
   type Player,
   type RoomState,
@@ -68,14 +69,14 @@ type Q = Pick<PoolClient, 'query'>
 
 const ROOM_COLS = `"id", "code", "hostId", "eventId", "title", "state", "version"`
 
-export async function createRoom(hostId: string, eventId: string | null, title: string | null) {
+export async function createRoom(hostId: string, eventId: string | null, title: string | null, kind?: GameKind) {
   // Clear out old rooms first, which also frees their codes.
   await pool.query(`delete from game_rooms where "updatedAt" < now() - ${ROOM_TTL}`)
   for (let i = 0; i < 10; i++) {
     const { rows } = await pool.query<RoomRow>(
       `insert into game_rooms ("code", "hostId", "eventId", "title", "state")
        values ($1, $2, $3, $4, $5) on conflict ("code") do nothing returning ${ROOM_COLS}`,
-      [makeCode(), hostId, eventId, title, JSON.stringify(readState(null))],
+      [makeCode(), hostId, eventId, title, JSON.stringify(select(readState(null), { kind }))],
     )
     if (rows[0]) return rows[0]
   }

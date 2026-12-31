@@ -13,6 +13,7 @@ import {
   budgetItems,
   chatMessages,
   events,
+  gifts,
   guests,
   inviteComments,
   menuItems,
@@ -26,10 +27,13 @@ import {
   EVENT_KINDS,
   partsInZone,
   partyEnd,
+  replyByDay,
   shiftDay,
+  todayInZone,
   zonedToUtc,
   type EventKind,
 } from '@/lib/event-utils'
+import { starterOf } from '@/lib/party-starters'
 import { TEMPLATES } from '@/lib/templates'
 import { MAX_AMOUNT, makeToken, str } from '@/lib/form'
 import { isTheme, themeOf } from '@/lib/themes'
@@ -77,9 +81,12 @@ export async function createEvent(formData: FormData) {
 
   const source = copyFrom ? await getOwnedEvent(copyFrom, userId) : null
   const startsAt = zonedToUtc(day, time, timezone)
+  // A ready-made party from an occasion page, unless the host switched to another kind.
+  const picked = start.start && !source ? starterOf(start.start) : null
+  const starter = picked?.kind === kind ? picked : null
+  const template = starter ?? TEMPLATES[kind]
   const durationMs =
-    source?.endsAt ? source.endsAt.getTime() - source.startsAt.getTime() : 3 * 3_600_000
-  const template = TEMPLATES[kind]
+    source?.endsAt ? source.endsAt.getTime() - source.startsAt.getTime() : (starter?.hours ?? 3) * 3_600_000
   const countryRaw = str(formData, 'country', 2)
   const country = isCountry(countryRaw) ? countryRaw : (source?.country ?? 'US')
   // A copy keeps its currency unless the party moves to another country.
@@ -107,11 +114,13 @@ export async function createEvent(formData: FormData) {
       emailGuests: source?.emailGuests ?? true,
       guestChat: source?.guestChat ?? true,
       description: source?.description ?? template.description,
-      rsvpDeadline: shiftDay(day, -9),
+      rsvpDeadline: replyByDay(day, todayInZone(timezone)),
       kidsCap: source?.kidsCap ?? null,
       accent: source?.accent ?? start.accent ?? template.accent,
-      theme: source?.theme ?? (start.theme && isTheme(start.theme) ? start.theme : null) ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
+      theme: source?.theme ?? (start.theme && isTheme(start.theme) ? start.theme : null) ?? starter?.theme ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
       questions: source?.questions ?? template.questions,
+      giftMode: starter?.bring ? 'bring' : 'none',
+      giftNote: starter?.bring?.note ?? null,
       status: 'open',
     })
     .returning()
@@ -192,6 +201,13 @@ export async function createEvent(formData: FormData) {
       await db
         .insert(menuItems)
         .values(template.menu.map((m) => ({ userId, eventId: event.id, ...m })))
+    if (starter?.bring) {
+      // Lists show in the order they were added, so each dish gets its own moment.
+      const now = Date.now()
+      await db.insert(gifts).values(
+        starter.bring.items.map((title, i) => ({ userId, eventId: event.id, title, createdAt: new Date(now + i) })),
+      )
+    }
   }
 
   revalidatePath('/events')

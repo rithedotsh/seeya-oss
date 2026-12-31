@@ -37,7 +37,7 @@ import { timeAgo } from '@/lib/messages'
 import { offerHref, offersOn, sourceFor } from '@/lib/new-party'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { getOrigin, getSession } from '@/lib/session'
-import { cn } from '@/lib/utils'
+import { cn, isClaimList } from '@/lib/utils'
 import { textsEnabled, textsOptIn } from '@/lib/sms'
 
 type Props = {
@@ -125,7 +125,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
       .from(rsvps)
       .where(and(eq(rsvps.eventId, event.id), isNull(rsvps.hiddenAt)))
       .orderBy(asc(rsvps.createdAt)),
-    event.giftMode === 'wishlist'
+    isClaimList(event.giftMode)
       ? db
           .select({ id: gifts.id, title: gifts.title, url: gifts.url, claimedBy: gifts.claimedByRsvpId })
           .from(gifts)

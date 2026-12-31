@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Logo } from '@/components/logo'
+import { SiteFooter, SiteHeader } from '@/components/pages/site-shell'
 import { Button } from '@/components/ui/button'
 import { EVENT_KINDS } from '@/lib/event-utils'
 import { ART_THEMES, themePicture } from '@/lib/themes'
@@ -18,9 +18,7 @@ export default function ThemesPage() {
   return (
     <main className="min-h-dvh">
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 pt-safe-6 pb-16">
-      <Link href="/" aria-label="Seeya home" className="self-start">
-        <Logo />
-      </Link>
+      <SiteHeader />
       <div className="flex max-w-2xl flex-col gap-2">
         <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight">Invite themes</h1>
         <p className="text-lg">Every one moves. Tap a theme to see it full size.</p>
@@ -50,6 +48,7 @@ export default function ThemesPage() {
         </Button>
       </section>
     </div>
+    <SiteFooter />
     </main>
   )
 }

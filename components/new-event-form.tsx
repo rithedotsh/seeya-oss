@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EVENT_KINDS } from '@/lib/event-utils'
 import type { NewParty } from '@/lib/new-party'
+import { starterOf } from '@/lib/party-starters'
 import { selectClass } from '@/lib/ui'
 
 export function NewEventForm({
@@ -15,21 +16,22 @@ export function NewEventForm({
   /** Starting values from a link like "Throw your own" (lib/new-party.ts). */
   start?: NewParty
 }) {
+  const ready = start.start ? starterOf(start.start) : null
   return (
     <form
       action={createEvent}
       className="grid gap-4 rounded-2xl bg-card p-5 sticker md:grid-cols-6 md:items-end"
     >
-      {(['theme', 'accent', 'from'] as const).map(
+      {(['start', 'theme', 'accent', 'from'] as const).map(
         (key) => start[key] && <input key={key} type="hidden" name={key} value={start[key]} />,
       )}
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="title">Name</Label>
-        <Input id="title" name="title" placeholder="Maya turns 5" required maxLength={120} />
+        <Input id="title" name="title" placeholder="Maya turns 5" defaultValue={ready?.title} required maxLength={120} />
       </div>
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="kind">Kind of party</Label>
-        <select id="kind" name="kind" className={selectClass} defaultValue={start.kind ?? 'birthday'}>
+        <select id="kind" name="kind" className={selectClass} defaultValue={start.kind ?? ready?.kind ?? 'birthday'}>
           {Object.entries(EVENT_KINDS).map(([k, label]) => (
             <option key={k} value={k}>
               {label}
@@ -43,7 +45,7 @@ export function NewEventForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="time">Start</Label>
-        <Input id="time" name="time" type="time" defaultValue="14:00" required />
+        <Input id="time" name="time" type="time" defaultValue={ready?.time ?? '14:00'} required />
       </div>
       <PlaceFields className="md:col-span-2" />
       {pastEvents.length > 0 && (
@@ -59,8 +61,10 @@ export function NewEventForm({
           </select>
         </div>
       )}
-      {start.theme && (
-        <p className="text-sm text-muted-foreground md:col-span-6">The look is already picked. You can change it on the next page.</p>
+      {(ready || start.theme) && (
+        <p className="text-sm text-muted-foreground md:col-span-6">{ready
+            ? 'The look, to-dos and food are already filled in. You can change everything on the next page.'
+            : 'The look is already picked. You can change it on the next page.'}</p>
       )}
       <div className={pastEvents.length > 0 ? 'md:col-span-6' : 'md:col-span-2'}>
         <SubmitButton className="w-full md:w-auto" data-track="create_event">Create event</SubmitButton>

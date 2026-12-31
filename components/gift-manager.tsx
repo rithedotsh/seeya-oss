@@ -8,13 +8,14 @@ import { SubmitButton } from '@/components/submit-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { cn } from '@/lib/utils'
+import { cn, isClaimList } from '@/lib/utils'
 
 const MODES = [
   { value: 'none', label: 'Say nothing', hint: 'No gift section on the invite.' },
   { value: 'nogifts', label: 'No gifts, please', hint: 'A kind note so nobody feels awkward.' },
   { value: 'fund', label: 'Gift fund', hint: 'One link for a group gift or contribution.' },
   { value: 'wishlist', label: 'Wishlist', hint: 'Guests claim items so nothing doubles up.' },
+  { value: 'bring', label: 'Bring a dish', hint: 'A potluck list. Guests claim what they’ll bring.' },
 ] as const
 
 type GiftItem = { id: string; title: string; url: string | null; claimedBy: string | null }
@@ -33,6 +34,7 @@ export function GiftManager({
   items: GiftItem[]
 }) {
   const [mode, setMode] = useState(initialMode)
+  const bring = mode === 'bring'
   const [state, action] = useActionState<GiftState, FormData>(
     saveGiftSettings.bind(null, eventId),
     null,
@@ -43,7 +45,7 @@ export function GiftManager({
       <div className="flex flex-col gap-1">
         <h2 className="flex items-center gap-2 font-display text-2xl font-extrabold">
           <Gift className="size-5 text-event" aria-hidden="true" />
-          Gifts
+          Gifts and dishes
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           The question every guest wants to ask and nobody does.
@@ -87,7 +89,9 @@ export function GiftManager({
               placeholder={
                 mode === 'nogifts'
                   ? 'Your company is the present. Truly, please come empty-handed.'
-                  : 'If you’d like to bring something, here are a few ideas.'
+                  : bring
+                    ? 'Pick one so we don’t end up with six pasta salads.'
+                    : 'If you’d like to bring something, here are a few ideas.'
               }
               className="text-base"
             />
@@ -110,7 +114,7 @@ export function GiftManager({
         )}
 
         <div className="flex items-center gap-3">
-          <SubmitButton className="rounded-full">Save gifts</SubmitButton>
+          <SubmitButton className="rounded-full">Save</SubmitButton>
           {state && (
             <p
               role={state.ok ? 'status' : 'alert'}
@@ -122,9 +126,9 @@ export function GiftManager({
         </div>
       </form>
 
-      {mode === 'wishlist' && initialMode === 'wishlist' && (
+      {isClaimList(mode) && isClaimList(initialMode) && (
         <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <h3 className="font-semibold">Wishlist</h3>
+          <h3 className="font-semibold">{bring ? 'What to bring' : 'Wishlist'}</h3>
           {items.length > 0 && (
             <ul className="flex flex-col divide-y divide-border rounded-xl border-2 border-foreground">
               {items.map((g) => (
@@ -137,9 +141,9 @@ export function GiftManager({
                   </div>
                   <ConfirmAction
                     action={deleteGift.bind(null, eventId, g.id)}
-                    title={`Remove “${g.title}” from the wishlist?`}
-                    body={g.claimedBy ? `${g.claimedBy} already claimed this gift. Removing it drops their claim too.` : "This can't be undone."}
-                    confirmLabel="Remove gift"
+                    title={`Remove “${g.title}” from the ${bring ? 'list' : 'wishlist'}?`}
+                    body={g.claimedBy ? `${g.claimedBy} already claimed this. Removing it drops their claim too.` : "This can't be undone."}
+                    confirmLabel={bring ? 'Remove' : 'Remove gift'}
                     variant="ghost"
                     size="icon-lg"
                     className="size-10 text-muted-foreground"
@@ -153,9 +157,9 @@ export function GiftManager({
           )}
           <form action={addGift.bind(null, eventId)} className="flex flex-col gap-2 sm:flex-row">
             <Label htmlFor="gift-title" className="sr-only">
-              Gift
+              {bring ? 'Dish' : 'Gift'}
             </Label>
-            <Input id="gift-title" name="title" required maxLength={120} placeholder="LEGO Botanicals set" className="h-11 text-base" />
+            <Input id="gift-title" name="title" required maxLength={120} placeholder={bring ? 'Green salad' : 'LEGO Botanicals set'} className="h-11 text-base" />
             <Label htmlFor="gift-url" className="sr-only">
               Link (optional)
             </Label>
@@ -166,8 +170,8 @@ export function GiftManager({
           </form>
         </div>
       )}
-      {mode === 'wishlist' && initialMode !== 'wishlist' && (
-        <p className="text-sm text-muted-foreground">Save to start adding wishlist items.</p>
+      {isClaimList(mode) && !isClaimList(initialMode) && (
+        <p className="text-sm text-muted-foreground">Save to start adding items.</p>
       )}
     </section>
   )

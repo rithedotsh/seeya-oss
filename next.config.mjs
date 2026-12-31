@@ -1,4 +1,5 @@
 import { withBotId } from 'botid/next/config'
+import { PRIVATE_PATHS } from './lib/private-paths.mjs'
 
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development'
@@ -48,6 +49,8 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     '/i/[slug]/og': ['./assets/fonts/**', './public/covers/**'],
+    '/invitations/[slug]/opengraph-image': ['./assets/fonts/**', './public/covers/small/**'],
+    '/games/[slug]/opengraph-image': ['./assets/fonts/**'],
   },
   async headers() {
     return [
@@ -65,17 +68,14 @@ const nextConfig = {
         ],
       },
       {
-        // The shared album is private: keep its pages and files out of search engines.
+        // The shared album is private: don't tell other sites its address either.
         source: '/a/:path*',
-        headers: [
-          { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
-          { key: 'Referrer-Policy', value: 'no-referrer' },
-        ],
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
       },
-      {
-        source: '/api/album/:path*',
+      ...PRIVATE_PATHS.map((path) => ({
+        source: `${path}/:path*`,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
-      },
+      })),
     ]
   },
 }

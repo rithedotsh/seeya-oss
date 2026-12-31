@@ -18,5 +18,5 @@ export type Features = typeof features
 export const featurePaths: { feature: keyof Features; pattern: RegExp }[] = [
   { feature: 'album', pattern: /^\/(a\/|api\/album\/|events\/[^/]+\/album(\/|$)|tv\/[^/]+\/slideshow(\/|$))/ },
   { feature: 'games', pattern: /^\/(games(\/|$)|play(\/|$)|api\/play\/|b\/|g\/|api\/baby\/|api\/events\/[^/]+\/baby\/|events\/[^/]+\/game(\/|$)|tv\/[^/]+(\/(guess|print))?\/?$)/ },
-  { feature: 'signups', pattern: /^\/sign-up(\/|$)/ },
+  { feature: 'signups', pattern: /^\/(sign-up|invitations)(\/|$)/ },
 ]

@@ -6,13 +6,15 @@ import { GitHubMark } from '@/components/home/mockups'
 import { Logo } from '@/components/logo'
 import { SubmitButton } from '@/components/submit-button'
 import { Button } from '@/components/ui/button'
+import { gamePath } from '@/lib/game-pages'
 import { BINGO_PACKS, DIAL_SPECTRA, DOODLE_WORDS, LIKELY_PACKS, QUIZ_PACKS, WHO_PACKS, ZINGER_PACKS, type PromptPack } from '@/lib/games/content'
 import { GAME_KINDS, GAMES, MAX_PLAYERS, type GameKind } from '@/lib/games/engine'
 import { latestRooms } from '@/lib/games/rooms'
 import { getSession } from '@/lib/session'
 
 export const metadata: Metadata = {
-  title: 'Party games on your TV, played on your phones · Seeya',
+  alternates: { canonical: '/games' },
+  title: 'Free party games for your TV, played on phones',
   description:
     'Seven free party games for your living room: trivia, a funny write-and-vote game, Most Likely To, live drawing, Who Said It, Photo Bingo and more. Guests join with a code. No app.',
 }
@@ -156,7 +158,11 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
                 >
                   {g.emoji}
                 </span>
-                <h3 className="font-display text-2xl font-extrabold">{g.title}</h3>
+                <h3 className="font-display text-2xl font-extrabold">
+                  <Link href={gamePath(k)} className="underline-offset-4 hover:underline">
+                    {g.title}
+                  </Link>
+                </h3>
                 <p className="font-medium">{g.tagline}</p>
                 <ol className="flex flex-col gap-1 text-sm text-muted-foreground">
                   {g.howTo.map((h, i) => (
@@ -176,7 +182,11 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
             <span className="flex size-16 items-center justify-center rounded-2xl border-2 border-foreground bg-card" aria-hidden="true">
               <Baby className="size-8" />
             </span>
-            <h3 className="font-display text-2xl font-extrabold">Guess Who&apos;s the Baby</h3>
+            <h3 className="font-display text-2xl font-extrabold">
+              <Link href="/games/guess-the-baby" className="underline-offset-4 hover:underline">
+                Guess Who&apos;s the Baby
+              </Link>
+            </h3>
             <p className="font-medium">
               Guests upload a childhood photo before the party, everyone guesses on their phone, and the TV does the big
               reveal. It lives on each party&apos;s Games tab.

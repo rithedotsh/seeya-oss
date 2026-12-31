@@ -20,6 +20,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Logo } from '@/components/logo'
+import { JsonLd } from '@/components/pages/json-ld'
 import { Button } from '@/components/ui/button'
 import {
   AlbumGrid,
@@ -32,7 +33,9 @@ import {
 import { features } from '@/lib/features'
 import { GAME_KINDS, GAMES } from '@/lib/games/engine'
 import { newPartyHref, partySource } from '@/lib/new-party'
+import { requestSiteUrl } from '@/lib/request-site-url'
 import { getSession } from '@/lib/session'
+import { OCCASIONS } from '@/lib/occasions'
 import { cn } from '@/lib/utils'
 
 const REPO_URL = 'https://github.com/rithedotsh/seeya-oss'
@@ -72,13 +75,14 @@ const compare: { label: string; seeya: boolean; others: boolean | 'some' }[] = [
   { label: 'Free to send invites', seeya: true, others: 'some' },
   { label: 'No ads in front of your guests', seeya: true, others: 'some' },
   { label: 'Guests reply without an account or app', seeya: true, others: 'some' },
-  { label: 'Kids, ages and allergies in every reply', seeya: true, others: false },
-  { label: 'Shared photo album with full-quality uploads', seeya: true, others: false },
+  { label: 'Kids, ages and allergies in every reply', seeya: true, others: 'some' },
+  { label: 'Shared photo album', seeya: true, others: 'some' },
   { label: 'TV slideshow and party games', seeya: true, others: false },
   { label: 'Open source, run it on your own server', seeya: true, others: false },
 ]
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   title: { absolute: 'seeya! · open source party invites people actually reply to' },
   description:
     'The open source Evite, only better: invites and RSVPs, a shared photo album, a TV slideshow and party games. Free, private, no ads. Use it at seeya.events or self-host it.',
@@ -94,6 +98,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="min-h-dvh overflow-x-clip">
+      <JsonLd
+        data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Seeya', alternateName: 'seeya!', url: await requestSiteUrl() }}
+      />
       {/* ---------- Hero ---------- */}
       <div className="sprinkles">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-5 pt-safe-6 pb-16 md:pt-safe-8 md:pb-24">
@@ -227,6 +234,30 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </ol>
         </div>
       </section>
+
+      {/* ---------- Occasions ---------- */}
+      {features.signups && (
+        <section aria-labelledby="occasions" className="border-b-2 border-foreground bg-aqua">
+          <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 py-12 md:py-16">
+            <h2 id="occasions" className="text-center font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+              What are you celebrating?
+            </h2>
+            <ul className="flex flex-wrap justify-center gap-3">
+              {OCCASIONS.map((o) => (
+                <li key={o.slug}>
+                  <Link
+                    href={`/invitations/${o.slug}`}
+                    data-track={`home_occasion_${o.slug}`}
+                    className="press inline-flex items-center gap-2 rounded-full bg-card px-5 py-3 font-bold sticker-sm"
+                  >
+                    <span aria-hidden="true">{o.emoji}</span> {o.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {features.games && (
         <>
@@ -544,6 +575,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <span className="text-muted-foreground">Open source party invites</span>
           </div>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {features.signups && (
+              <Link href="/invitations" className="underline-offset-4 hover:underline">
+                Invitations
+              </Link>
+            )}
             <Link href="/themes" className="underline-offset-4 hover:underline">
               Themes
             </Link>
