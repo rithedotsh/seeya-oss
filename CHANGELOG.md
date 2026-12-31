@@ -21,6 +21,7 @@ The first open source release.
 - Password reset by email over SMTP.
 - `SITE_URL` read at runtime, and a `/api/health` endpoint for uptime checks.
 - Unit tests, ESLint and CI.
+- Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
 - Feature flags: `FEATURE_ALBUM`, `FEATURE_GAMES` and `FEATURE_SIGNUPS`.
 - A demo party seed (`pnpm db:seed`) with made-up guests and generated photos.
 - Open core split: text-message confirmations live in `/ee` under a commercial license.
