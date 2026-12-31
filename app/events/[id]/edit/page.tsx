@@ -55,7 +55,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
               Print shop
               <span className="rounded-full border border-current px-2 py-0.5 text-xs">Only on seeya.events</span>
             </span>
-            <span className="text-sm">Order printed cards, welcome boards, stickers and return gifts for a party you make there</span>
+            <span className="text-sm">Order printed cards, welcome boards, stickers and return gifts for any party. No account needed.</span>
           </span>
           <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
           <span className="sr-only">(opens in a new tab)</span>
