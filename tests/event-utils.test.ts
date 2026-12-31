@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RsvpRow } from '@/lib/db/schema'
 import {
+  partyEnd,
   daysBetween,
   formatShortDate,
   isMapsLink,
@@ -109,5 +110,19 @@ describe('links and money', () => {
     const body = 'Hi! Party at 7 & bring snacks?'
     expect(decodeURIComponent(whatsappHref('+1 (555) 123-4567', body, null))).toContain(body)
     expect(decodeURIComponent(smsHref('5551234567', body, null))).toContain(body)
+  })
+})
+
+describe('party end time', () => {
+  const end = (start: string, finish: string) => partyEnd('2026-12-31', start, finish, 'America/New_York')?.toISOString()
+
+  it('keeps an end at midnight or later on the next day', () => {
+    expect(end('20:00', '00:00')).toBe('2027-01-01T05:00:00.000Z')
+    expect(end('20:00', '01:30')).toBe('2027-01-01T06:30:00.000Z')
+  })
+
+  it('keeps an end before midnight on the same day', () => {
+    expect(end('14:00', '17:00')).toBe('2026-12-31T22:00:00.000Z')
+    expect(end('14:00', '14:00')).toBeUndefined()
   })
 })

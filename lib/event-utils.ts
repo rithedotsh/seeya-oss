@@ -132,6 +132,12 @@ export function shiftDay(day: string, delta: number) {
   return new Date(t).toISOString().slice(0, 10)
 }
 
+/** When a party ends. An end time earlier than the start is after midnight, so it's the next day. */
+export function partyEnd(day: string, start: string, end: string, timeZone: string) {
+  if (end === start) return null
+  return zonedToUtc(end < start ? shiftDay(day, 1) : day, end, timeZone)
+}
+
 export function isRsvpOpen(event: EventRow) {
   if (event.status !== 'open') return false
   if (event.rsvpDeadline && todayInZone(event.timezone) > event.rsvpDeadline) return false

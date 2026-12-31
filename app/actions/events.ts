@@ -25,6 +25,7 @@ import {
   ACCENTS,
   EVENT_KINDS,
   partsInZone,
+  partyEnd,
   shiftDay,
   zonedToUtc,
   type EventKind,
@@ -254,8 +255,7 @@ export async function updateEvent(
   const end = str(formData, 'endTime')
   if (!DAY.test(day) || !TIME.test(start)) return { ok: false, message: 'Pick a date and start time.' }
   const startsAt = zonedToUtc(day, start, timezone)
-  let endsAt = TIME.test(end) ? zonedToUtc(day, end, timezone) : null
-  if (endsAt && endsAt <= startsAt) endsAt = null
+  const endsAt = TIME.test(end) ? partyEnd(day, start, end, timezone) : null
 
   const countryRaw = str(formData, 'country', 2)
   // A party from before countries existed stays exactly as it was until its host picks another one.
