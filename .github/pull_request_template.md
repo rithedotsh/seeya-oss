@@ -8,5 +8,10 @@
 
 ## Checklist
 
+- [ ] `pnpm typecheck`, `pnpm lint` and `pnpm test` pass.
+- [ ] Anything that needs a database change has a new migration in `db/migrations/`.
 - [ ] I have read and agree to the [Contributor License Agreement](../CLA.md).
 - [ ] No real guest names, photos, phone numbers or secrets are in this change.
+- [ ] Docs, `.env.example` and the changelog are updated if needed.
+
+Closes #
