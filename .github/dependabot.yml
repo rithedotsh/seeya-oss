@@ -8,11 +8,29 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Node 22 is the supported runtime, so its types stay on 22-compatible versions.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # These majors change APIs Seeya relies on. They are upgraded by hand with testing.
+      - dependency-name: "@vercel/analytics"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vercel/blob"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "web-push"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Stay on the Node LTS line the app is tested on.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
