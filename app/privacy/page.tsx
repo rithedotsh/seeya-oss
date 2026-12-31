@@ -85,14 +85,16 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2>How long we keep it</h2>
         <p>
-          Parties, replies, messages and photos stay until the host deletes them or the party. Host accounts stay until you ask
-          us to delete them.
+          Parties, replies, messages and comments stay until the host deletes the party. A comment you delete is hidden
+          right away and erased with the party. The host can delete a photo or video sooner, and so can the guest who added
+          it to the album. Game rooms are deleted two days after they were last used. Host accounts stay until you ask us
+          to delete them.
         </p>
       </section>
       <section className="flex flex-col gap-2">
         <h2>Deleting your information</h2>
         <p>
-          Ask the host to remove your reply, or email us at <ContactLink /> and we’ll delete it.
+          To have your reply or account deleted, contact <ContactLink />.
         </p>
       </section>
     </LegalPage>
