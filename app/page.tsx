@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
 import {
   ArrowRight,
   Ban,
@@ -86,7 +85,8 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const session = await getSession()
-  if (session?.user) redirect('/events')
+  // Signed-in hosts can still read the home page; their buttons lead back to their events.
+  const signedIn = !!session?.user
   // A self-hosted server can switch features off (see lib/features.ts), so don't advertise them.
   const startHref = features.signups ? '/sign-up' : '/sign-in'
 
@@ -123,9 +123,15 @@ export default async function HomePage() {
                 <GitHubMark className="size-4" />
                 <span className="hidden sm:inline">GitHub</span>
               </a>
-              <Button variant="outline" size="sm" data-track="home_header_signin" render={<Link href="/sign-in" />}>
-                Sign in
-              </Button>
+              {signedIn ? (
+                <Button variant="outline" size="sm" data-track="home_header_events" render={<Link href="/events" />}>
+                  My events
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" data-track="home_header_signin" render={<Link href="/sign-in" />}>
+                  Sign in
+                </Button>
+              )}
             </nav>
           </header>
 
@@ -150,10 +156,17 @@ export default async function HomePage() {
                 <strong>Free, private, and no ads.</strong>
               </p>
               <div className="flex flex-wrap gap-3">
-                <Button size="lg" data-track="home_signup" render={<Link href={startHref} />}>
-                  Throw a party, it&apos;s free
-                  <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                </Button>
+                {signedIn ? (
+                  <Button size="lg" data-track="home_events" render={<Link href="/events" />}>
+                    Go to my events
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <Button size="lg" data-track="home_signup" render={<Link href={startHref} />}>
+                    Throw a party, it&apos;s free
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Button>
+                )}
                 <Button size="lg" variant="outline" data-track="home_demo" render={<a href="/demo" />}>
                   See a live demo
                 </Button>
@@ -397,13 +410,12 @@ export default async function HomePage() {
               Your party. Your server, if you want.
             </h2>
             <p className="max-w-lg text-lg leading-relaxed text-background/80">
-              Every line of Seeya is on GitHub under the AGPL-3.0 license. Use it free on
+              Seeya is on GitHub under the AGPL-3.0 license. Use it free on
               seeya.events, or run your own copy with Docker in about five minutes.
             </p>
             <p className="max-w-lg leading-relaxed text-background/70">
               No bait and switch. Invites, RSVPs, the album, the slideshow and games are free,
-              hosted or self-hosted. The only paid extra on seeya.events is SMS reminders, because
-              texts cost money to send.
+              hosted or self-hosted. There is no paid plan.
             </p>
             <div className="flex flex-wrap gap-3">
               <a
@@ -504,10 +516,17 @@ export default async function HomePage() {
           </h2>
           <p className="max-w-md text-lg font-semibold">Free for hosts. Free for guests. Takes two minutes.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button size="lg" data-track="home_signup_bottom" render={<Link href={startHref} />}>
-              Throw a party
-              <ArrowRight data-icon="inline-end" aria-hidden="true" />
-            </Button>
+            {signedIn ? (
+              <Button size="lg" data-track="home_events_bottom" render={<Link href="/events" />}>
+                Go to my events
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button size="lg" data-track="home_signup_bottom" render={<Link href={startHref} />}>
+                Throw a party
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Button>
+            )}
             <Button size="lg" variant="outline" data-track="home_selfhost" render={<a href={REPO_URL} />}>
               <GitHubMark className="size-4" data-icon="inline-start" />
               Self-host it
@@ -540,9 +559,15 @@ export default async function HomePage() {
             <Link href="/terms" className="underline-offset-4 hover:underline">
               Terms
             </Link>
-            <Link href="/sign-in" data-track="home_signin" className="underline-offset-4 hover:underline">
-              Sign in
-            </Link>
+            {signedIn ? (
+              <Link href="/events" className="underline-offset-4 hover:underline">
+                My events
+              </Link>
+            ) : (
+              <Link href="/sign-in" data-track="home_signin" className="underline-offset-4 hover:underline">
+                Sign in
+              </Link>
+            )}
           </nav>
         </div>
       </footer>
