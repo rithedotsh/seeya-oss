@@ -77,7 +77,13 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
           autoComplete={isSignUp ? 'new-password' : 'current-password'}
           required
         />
-        {isSignUp && <p className="text-xs text-muted-foreground">At least 8 characters.</p>}
+        {isSignUp ? (
+          <p className="text-xs text-muted-foreground">At least 8 characters.</p>
+        ) : (
+          <Link href="/forgot-password" className="self-end text-xs text-muted-foreground underline underline-offset-4">
+            Forgot your password?
+          </Link>
+        )}
       </div>
       {error && (
         <p role="alert" className="text-sm text-destructive">
