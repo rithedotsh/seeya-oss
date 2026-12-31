@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <h2>How we use it</h2>
         <ul>
           <li>Your reply is shared only with the host of the event you replied to.</li>
-          <li>If you add your email when you reply, the host can see it, and Seeya uses it for at most two emails per party: a reminder the day before and a link when the shared album has photos. Every email has an unsubscribe link, and the host can turn these emails off.</li>
+          <li>If you add your email when you reply, the host can see it, and Seeya uses it to send you a copy of your reply with your private link, a reminder the day before, and a link when the shared album has photos. We also email you your reply links when you ask for them with “Find my reply”. Every email has an unsubscribe link, and the host can turn these emails off.</li>
           <li>If the host shows who’s coming, other guests see your first name and last initial and how many people you’re bringing. Comments you leave on an invite are visible to anyone with the link, and you can delete your own.</li>
           <li>Your mobile number is used to recognise your reply and, if text messages are on, to send you a confirmation with a link to change your reply, plus reminders and updates about that event.</li>
           <li>We do not sell your information or use it for advertising.</li>

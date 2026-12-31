@@ -18,6 +18,7 @@ import {
   splitAllergies,
   type KidDetail,
 } from '@/lib/guest-details'
+import { replyToSelf } from '@/lib/replies'
 import { cn } from '@/lib/utils'
 
 type Status = 'going' | 'maybe' | 'no'
@@ -150,7 +151,28 @@ export function RsvpForm({
         </p>
         {(saved?.replyPath ?? existing?.replyPath) && (
           <div {...enter(1050)}>
-            <ReplyLink path={(saved?.replyPath ?? existing?.replyPath)!} phone={phone} texted={canText} />
+            <ReplyLink
+              slug={slug}
+              path={(saved?.replyPath ?? existing?.replyPath)!}
+              phone={phone}
+              email={saved?.emailedTo ?? existing?.email ?? ''}
+              summary={(link) =>
+                replyToSelf(
+                  title,
+                  when,
+                  {
+                    status: shownStatus,
+                    waitlisted,
+                    adults: shownStatus === 'no' ? 0 : saved ? adults : existing!.adults,
+                    kids: shownStatus === 'no' ? 0 : saved ? kids : existing!.kids,
+                  },
+                  link,
+                )
+              }
+              texted={canText}
+              emailedTo={saved?.emailedTo}
+              emailOn={emailOn}
+            />
           </div>
         )}
         {shownStatus !== 'no' && !waitlisted && (
@@ -337,7 +359,7 @@ export function RsvpForm({
                   .
                 </>
               ) : (
-                'So you can get back to your reply and change it later.'
+                'After you reply, you can text or WhatsApp your reply link to this number. The host can see it too.'
               )}
             </p>
           </div>
@@ -358,8 +380,8 @@ export function RsvpForm({
                 className="h-12 text-base"
               />
               <p className="text-sm text-muted-foreground">
-                For a reminder the day before and a link when the party photos are up. Nothing else, and
-                every email has an unsubscribe link.
+                We’ll send a copy of your reply so you can find or change it later, a reminder the day before, and a
+                link when the party photos are up. Nothing else, and every email has an unsubscribe link.
               </p>
             </div>
           )}

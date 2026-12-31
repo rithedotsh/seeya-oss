@@ -9,8 +9,9 @@ import { sendText, textsEnabled } from '@/lib/sms'
 import { db } from '@/lib/db'
 import { events, guests, rsvps } from '@/lib/db/schema'
 import { isRsvpOpen } from '@/lib/event-utils'
-import { int, makeToken, phoneKey, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
+import { EMAIL, int, makeToken, phoneKey, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
 import { ALLERGENS, DIETS, formatKids, parseKids } from '@/lib/guest-details'
+import { guestEmailOn, mayEmailGuest, sendReplyCopy } from '@/lib/guest-email'
 import { getOrigin, getUserId } from '@/lib/session'
 import { track } from '@/lib/insights'
 import { onRsvp } from '@/lib/watch'
@@ -18,7 +19,6 @@ import { allow, currentIpKey, hit, SLOW_DOWN } from '@/lib/rate-limit'
 
 // Most real parties get a few dozen replies; this only stops scripted floods.
 const MAX_REPLIES_PER_EVENT = 1500
-const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/
 
 export type RsvpState = {
   ok: boolean
@@ -26,6 +26,8 @@ export type RsvpState = {
   status?: 'going' | 'maybe' | 'no'
   waitlisted?: boolean
   replyPath?: string
+  /** The address a copy of this reply was just sent to. */
+  emailedTo?: string
 } | null
 
 export async function submitRsvp(
@@ -162,11 +164,9 @@ export async function submitRsvp(
   }
 
   const editToken = existing?.editToken ?? makeToken(18)
-  if (existing) {
-    await db.update(rsvps).set(values).where(eq(rsvps.id, existing.id))
-  } else {
-    await db.insert(rsvps).values({ ...values, userId: event.userId, eventId: event.id, editToken })
-  }
+  const [saved] = existing
+    ? await db.update(rsvps).set(values).where(eq(rsvps.id, existing.id)).returning()
+    : await db.insert(rsvps).values({ ...values, userId: event.userId, eventId: event.id, editToken }).returning()
   if (existingToken !== editToken)
     cookieStore.set(cookieName, editToken, rsvpCookieOptions(await getOrigin()))
 
@@ -217,6 +217,16 @@ export async function submitRsvp(
       if (ok) await sendText(phone, confirmation)
     })
 
+  // A copy goes out once per address: on a new reply, or when the guest adds or corrects their email.
+  let emailedTo: string | undefined
+  if (saved?.email && saved.email === emailRaw && existing?.email !== saved.email && !saved.emailOptOut && guestEmailOn(event)) {
+    const copy = { ...saved, email: saved.email }
+    if (await mayEmailGuest(copy.email, ip)) {
+      emailedTo = copy.email
+      after(() => sendReplyCopy(event, copy))
+    }
+  }
+
   const message =
     status === 'no'
       ? 'Thanks for letting us know. You will be missed!'
@@ -225,7 +235,7 @@ export async function submitRsvp(
         : status === 'maybe'
           ? 'Got it. Update your reply anytime from this page.'
           : 'You are on the list. See you there!'
-  return { ok: true, message, status, waitlisted, replyPath: `/r/${editToken}` }
+  return { ok: true, message, status, waitlisted, replyPath: `/r/${editToken}`, emailedTo }
 }
 
 // Replies are never deleted: hiding keeps the row (and the guest's reply link) but drops it

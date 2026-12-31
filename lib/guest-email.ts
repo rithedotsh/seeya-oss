@@ -1,16 +1,19 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { and, eq, gt, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { albumItems, albums, events, rsvps, type EventRow } from '@/lib/db/schema'
+import { albumItems, albums, events, rsvps, type EventRow, type RsvpRow } from '@/lib/db/schema'
 import { DEMO_SLUG } from '@/lib/demo'
 import { emailConfigured, sendEmail, simpleEmail } from '@/lib/email'
 import { formatDay, formatTimeRange, isMapsLink } from '@/lib/event-utils'
 import { firstNameOf } from '@/lib/messages'
+import { allow } from '@/lib/rate-limit'
+import { replySummary } from '@/lib/replies'
 import { siteUrl } from '@/lib/site-url'
 
 // Emails to guests who chose to leave their address when they replied. Each guest gets at most
-// one reminder and one "album is up" email per party, and every email can unsubscribe them.
-// Both run from the daily guest cron (app/api/cron/guests).
+// one reminder and one "album is up" email per party, from the daily guest cron
+// (app/api/cron/guests). They also get a copy of their reply when they add their address, and
+// their reply links when they ask for them. Every email can unsubscribe them.
 
 const HOUR = 3_600_000
 // Caps per run, so a party with thousands of scripted replies can't turn Seeya into a mailer.
@@ -57,6 +60,74 @@ async function deliver(
     }
   }
   return sent
+}
+
+/** Caps on emails anyone can trigger from a form, so Seeya can't be used to flood an inbox. */
+export function mayEmailGuest(email: string, ip: string) {
+  return allow([`mail:to:${email}`, 4, 86400], [`mail:ip:${ip}`, 30, 86400], ['mail:all', 500, 86400])
+}
+
+/** Can this party send its guests email at all? The host can switch it off. */
+export function guestEmailOn(event: Pick<EventRow, 'slug' | 'emailGuests'>) {
+  return event.emailGuests && emailConfigured() && event.slug !== DEMO_SLUG
+}
+
+/** A copy of the guest's reply, with their private link to see or change it. */
+export async function sendReplyCopy(event: EventRow, r: Recipient & Pick<RsvpRow, 'status' | 'adults' | 'kids' | 'waitlisted'>) {
+  return deliver(event, [r], (_, unsubscribeUrl) => ({
+    subject: `Your reply to ${event.title}`,
+    ...simpleEmail({
+      greeting: `Hi ${firstNameOf(r.name)},`,
+      lines: [
+        `Here's your reply to ${event.title}: ${replySummary(r)}.`,
+        `When: ${formatDay(event.startsAt, event.timezone)}, ${formatTimeRange(event)}`,
+        'Keep this email. The button opens your reply on any phone or computer, so you can check the details or change it.',
+      ],
+      button: { label: 'See or change my reply', url: `${origin()}/r/${r.editToken}` },
+      footer: `This link is only for you. You're getting this because this email was added to a reply to ${event.title}.`,
+      unsubscribeUrl,
+    }),
+  }))
+}
+
+/**
+ * "Find my reply": sends every reply link saved under this address to that address. The page
+ * never says whether anything was found, and the links only ever go to the inbox itself.
+ */
+export async function sendReplyLinks(email: string, now = new Date()) {
+  const rows = await db
+    .select({ event: events, reply: rsvps })
+    .from(rsvps)
+    .innerJoin(events, eq(events.id, rsvps.eventId))
+    .where(
+      and(
+        sql`lower(${rsvps.email}) = ${email}`,
+        eq(rsvps.emailOptOut, false),
+        eq(events.emailGuests, true),
+        ne(events.status, 'archived'),
+        ne(events.slug, DEMO_SLUG),
+        gt(events.startsAt, new Date(now.getTime() - 60 * 24 * HOUR)),
+      ),
+    )
+    .orderBy(desc(events.startsAt))
+    .limit(20)
+  if (rows.length === 0) return 0
+  const [first, ...rest] = rows.map(({ event, reply }) => ({
+    label: `${event.title}, ${formatDay(event.startsAt, event.timezone)} (${replySummary(reply)})`,
+    url: `${origin()}/r/${reply.editToken}`,
+  }))
+  const { event, reply } = rows[0]
+  return deliver(event, [{ ...reply, email }], (_, unsubscribeUrl) => ({
+    subject: rest.length ? 'Your party replies' : `Your reply to ${event.title}`,
+    ...simpleEmail({
+      greeting: `Hi ${firstNameOf(reply.name)},`,
+      lines: ['You asked for a way back to your reply. Each link opens it on this device, so you can check or change it.'],
+      button: first,
+      links: rest,
+      footer: "These links are only for you. If you didn't ask for this email, you can ignore it.",
+      unsubscribeUrl,
+    }),
+  }))
 }
 
 /** The day-before reminder, for parties that start 12 to 36 hours from now. */

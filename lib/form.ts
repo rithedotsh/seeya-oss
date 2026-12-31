@@ -21,6 +21,8 @@ export function cents(form: FormData, key: string) {
   return Math.min(Math.round(n * 100), 100_000_000)
 }
 
+export const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/
+
 export const UUID = /^[0-9a-f-]{36}$/i
 
 export function rsvpCookieName(eventId: string) {

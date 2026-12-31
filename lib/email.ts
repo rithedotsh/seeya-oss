@@ -58,6 +58,8 @@ export function simpleEmail(opts: {
   greeting: string
   lines: string[]
   button: { label: string; url: string }
+  /** More links under the button, when one email covers several parties. */
+  links?: { label: string; url: string }[]
   footer: string
   unsubscribeUrl?: string
 }) {
@@ -67,6 +69,7 @@ export function simpleEmail(opts: {
     ...opts.lines,
     '',
     `${opts.button.label}: ${opts.button.url}`,
+    ...(opts.links ?? []).map((l) => `${l.label}: ${l.url}`),
     '',
     opts.footer,
     ...(opts.unsubscribeUrl ? [`Unsubscribe: ${opts.unsubscribeUrl}`] : []),
@@ -78,6 +81,9 @@ export function simpleEmail(opts: {
 <p style="font-size:16px;margin:0 0 12px">${escape(opts.greeting)}</p>
 ${opts.lines.map((l) => `<p style="font-size:16px;line-height:1.5;margin:0 0 12px">${escape(l)}</p>`).join('\n')}
 <p style="margin:20px 0"><a href="${escape(opts.button.url)}" style="display:inline-block;background:#ff7a2f;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">${escape(opts.button.label)}</a></p>
+${(opts.links ?? [])
+  .map((l) => `<p style="font-size:16px;line-height:1.5;margin:0 0 12px"><a href="${escape(l.url)}" style="color:#2a1f14;font-weight:700">${escape(l.label)}</a></p>`)
+  .join('\n')}
 <p style="font-size:13px;line-height:1.5;color:#6b5b4b;margin:0">${escape(opts.footer)}${
     opts.unsubscribeUrl ? ` <a href="${escape(opts.unsubscribeUrl)}" style="color:#6b5b4b">Unsubscribe</a>` : ''
   }</p>

@@ -6,6 +6,7 @@ import { CalendarPlus, Camera, ChevronDown, Clock, MapPin, Megaphone, PartyPoppe
 import { Countdown } from '@/components/invite/countdown'
 import { EnvelopeIntro } from '@/components/invite/envelope-intro'
 import { Comments } from '@/components/invite/comments'
+import { FindReply } from '@/components/invite/find-reply'
 import { GiftSection } from '@/components/invite/gift-section'
 import { GuestList, shortName } from '@/components/invite/guest-list'
 import { PhotoReel } from '@/components/invite/photo-reel'
@@ -17,7 +18,6 @@ import { db } from '@/lib/db'
 import { events, gifts, guests, inviteComments, rsvps } from '@/lib/db/schema'
 import { MAX_COMMENT_LENGTH, myCommentKey } from '@/lib/comments'
 import { isDemo } from '@/lib/demo'
-import { emailConfigured } from '@/lib/email'
 import {
   accentOf,
   formatDay,
@@ -28,6 +28,7 @@ import {
   mapsUrl,
 } from '@/lib/event-utils'
 import { rsvpCookieName } from '@/lib/form'
+import { guestEmailOn } from '@/lib/guest-email'
 import { NIGHT, coverPosition, coverSrc, isNight, photoSrc, themeOf } from '@/lib/invite'
 import { timeAgo } from '@/lib/messages'
 import { googleCalendarUrl } from '@/lib/calendar'
@@ -150,7 +151,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
     mine: !!myKey && c.ownerKey === myKey,
     createdAt: c.createdAt.toISOString(),
   }))
-  const emailOn = event.emailGuests && emailConfigured() && !isDemo(event.slug)
+  const emailOn = guestEmailOn(event)
 
   const theme = themeOf(event.theme)
   const night = isNight(theme)
@@ -499,6 +500,21 @@ export default async function InvitePage({ params, searchParams }: Props) {
             )}
           </Reveal>
 
+          {!existing && !isDemo(event.slug) && (
+            <details className="rounded-2xl bg-card px-5 py-3 sticker-sm">
+              <summary className="cursor-pointer py-1 text-sm font-bold">Already replied? Find my reply</summary>
+              <div className="flex flex-col gap-3 pt-2 pb-2">
+                {emailOn ? (
+                  <FindReply />
+                ) : (
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Open it on the phone you replied from, or ask the host to send you your reply link.
+                  </p>
+                )}
+              </div>
+            </details>
+          )}
+
           {event.comments && (
             <Reveal>
               <Comments
@@ -513,6 +529,10 @@ export default async function InvitePage({ params, searchParams }: Props) {
 
           <p className="pt-2 text-center text-xs text-muted-foreground">
             Sent with <span className="font-display font-semibold text-foreground">seeya</span>
+            {' · '}
+            <a href="/replies" className="underline-offset-2 hover:underline">
+              My replies
+            </a>
             {' · '}
             <a href={`/i/${slug}/report`} className="underline-offset-2 hover:underline">
               Report

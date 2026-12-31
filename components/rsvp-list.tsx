@@ -2,12 +2,12 @@
 
 import { useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Check, Copy, CopyX as DuplicateIcon, EyeOff, MessageCircle, RotateCcw } from 'lucide-react'
+import { Check, Copy, CopyX as DuplicateIcon, EyeOff, MessageCircle, MessageSquareText, RotateCcw } from 'lucide-react'
 import { hideRsvp, restoreRsvp } from '@/app/actions/rsvp'
 import { ConfirmAction } from '@/components/confirm-action'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuItem, MenuLink, MenuSeparator } from '@/components/ui/menu'
-import { whatsappHref } from '@/lib/event-utils'
+import { smsHref, whatsappHref } from '@/lib/event-utils'
 import type { Question, RsvpRow } from '@/lib/db/schema'
 import { cn } from '@/lib/utils'
 
@@ -222,6 +222,7 @@ function ReplyMenu({
   const dupDialog = useRef<HTMLDialogElement>(null)
   const [copied, setCopied] = useState(false)
   const firstName = r.name.split(/\s/)[0]
+  const linkMessage = `Hi ${firstName}! Here's your link to see or change your reply for ${title}: ${replyLink}`
 
   return (
     <div className="absolute top-3 right-3 flex items-center gap-1">
@@ -245,13 +246,16 @@ function ReplyMenu({
         {r.phone && (
           <MenuLink
             newTab
-            href={whatsappHref(
-              r.phone,
-              `Hi ${firstName}! Here's your link to see or change your reply for ${title}: ${replyLink}`,
-            )}
+            href={whatsappHref(r.phone, linkMessage)}
           >
             <MessageCircle aria-hidden="true" />
             Send it on WhatsApp
+          </MenuLink>
+        )}
+        {r.phone && (
+          <MenuLink href={smsHref(r.phone, linkMessage)}>
+            <MessageSquareText aria-hidden="true" />
+            Send it by text
           </MenuLink>
         )}
         {!r.hiddenAt && (
