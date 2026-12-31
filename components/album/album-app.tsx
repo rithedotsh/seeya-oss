@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, Check, ImagePlus, Play, RotateCcw, Settings, Trash2, X } from 'lucide-react'
 import { AlbumViewer } from '@/components/album/album-viewer'
+import { HostOffer } from '@/components/host-offer'
 import { useUploader } from '@/components/album/use-uploader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,6 +36,7 @@ export function AlbumApp({
   isHost,
   hostName,
   manageHref,
+  offer,
 }: {
   token: string
   title: string
@@ -44,6 +46,8 @@ export function AlbumApp({
   isHost: boolean
   hostName: string
   manageHref: string | null
+  /** "Throw your own" link for guests who replied to the party. */
+  offer: string | null
 }) {
   const [items, setItems] = useState(initial)
   const [uploadsOpen, setUploadsOpen] = useState(initialOpen)
@@ -329,6 +333,12 @@ export function AlbumApp({
             {filter === 'all' ? 'No photos yet' : filter === 'mine' ? 'You haven’t added any yet' : `No ${filter}s yet`}
           </p>
           {(uploadsOpen || isHost) && <p className="text-sm text-muted-foreground">Be the first! Tap the button below.</p>}
+        </div>
+      )}
+
+      {offer && items.length > 0 && (
+        <div className="mx-3 mt-6 sm:mx-4">
+          <HostOffer href={offer} at="album" className="mx-auto max-w-md" />
         </div>
       )}
 

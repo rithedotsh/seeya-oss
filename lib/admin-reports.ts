@@ -1,6 +1,7 @@
 // The daily security check and weekly usage report emails (and their push), run by the
 // cron routes in app/api/cron and by the "send test emails" button on /admin.
 import { emailAdmins } from '@/lib/admin-email'
+import { loadGuestHosts } from '@/lib/admin-stats'
 import { pool } from '@/lib/db'
 import { notifyAdmins } from '@/lib/notify'
 
@@ -135,7 +136,7 @@ export async function sendWeeklyReport() {
       (select count(distinct "userId")::int from app_events where "name" = 'sign_in' and ${week(w)}) as active`)
     return rows[0] as Record<string, number>
   }
-  const [cur, prev] = await Promise.all([totals(0), totals(1)])
+  const [cur, prev, gh] = await Promise.all([totals(0), totals(1), loadGuestHosts()])
   const top = async (sql: string) => (await pool.query(sql)).rows as { k: string; n: number }[]
   const since = `"createdAt" > now() - interval '7 days'`
   const [pages, refs, countries, clicks, all] = await Promise.all([
@@ -167,6 +168,15 @@ export async function sendWeeklyReport() {
         ],
       },
       { heading: 'All time', rows: [['Hosts', n(t.hosts)], ['Parties', n(t.parties)], ['Guest replies', n(t.replies)]] },
+      {
+        heading: 'Guests who became hosts, last 30 days',
+        rows: [
+          ['Guest replies', n(gh.guests)],
+          ['Signed up from a party', n(gh.signups)],
+          ['Made a party', n(gh.hosted)],
+          ['New hosts per 100 guest replies', gh.per100 === null ? '–' : String(gh.per100)],
+        ],
+      },
       ...list('Top pages', pages, 'visitors'),
       ...list('Where visitors came from', refs, 'visitors'),
       ...list('Countries', countries, 'visitors'),

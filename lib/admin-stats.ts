@@ -2,6 +2,7 @@
 // app's own tables, so they cover all time. Visits and clicks come from app_events, which
 // only fills up once SEEYA_INSIGHTS=1.
 import { pool } from '@/lib/db'
+import { PARTY_SOURCES, partySource, type PartySource } from '@/lib/new-party'
 
 export const ADMIN_TZ = process.env.SEEYA_ADMIN_TZ || 'UTC'
 
@@ -28,6 +29,40 @@ const perDay = (table: string, column: string, extra = '') =>
   `select to_char("${column}" at time zone $1, 'YYYY-MM-DD') as day, count(*)::int as n
    from ${table} where "${column}" > now() - interval '31 days' ${extra} group by 1`
 
+export type GuestHosts = {
+  /** Guest replies in the last 30 days, demo party left out. */
+  guests: number
+  sources: { from: PartySource; signups: number; hosted: number }[]
+  signups: number
+  hosted: number
+  /** Guests who went on to make a party, per 100 guest replies. Null until there are replies. */
+  per100: number | null
+}
+
+/** New hosts from the last 30 days who were a guest first, against the replies in that time. */
+export async function loadGuestHosts(): Promise<GuestHosts> {
+  const [[{ guests }], rows] = await Promise.all([
+    q<{ guests: number }>(
+      `select count(*)::int as guests from rsvps
+       where "hiddenAt" is null and "userId" <> 'seeya-demo-host' and "createdAt" > now() - interval '30 days'`,
+    ),
+    q<{ from: string; signups: number; hosted: number }>(
+      `select a."props"->>'from' as "from", count(distinct a."userId")::int as signups,
+         (count(distinct a."userId") filter (where exists (select 1 from events e where e."userId" = a."userId")))::int as hosted
+       from app_events a join "user" u on u."id" = a."userId"
+       where a."name" = 'signup' and a."props"->>'from' is not null and a."createdAt" > now() - interval '30 days'
+       group by 1 order by 2 desc`,
+    ),
+  ])
+  const sources = rows.flatMap((r) => {
+    const from = partySource(r.from)
+    return from && PARTY_SOURCES[from].guest ? [{ ...r, from }] : []
+  })
+  const signups = sources.reduce((n, s) => n + s.signups, 0)
+  const hosted = sources.reduce((n, s) => n + s.hosted, 0)
+  return { guests, sources, signups, hosted, per100: guests ? Math.round((hosted / guests) * 1000) / 10 : null }
+}
+
 export async function loadAdminStats() {
   const tz = [ADMIN_TZ]
   const [
@@ -45,6 +80,7 @@ export async function loadAdminStats() {
     alerts,
     activity,
     funnel,
+    guestHosts,
   ] = await Promise.all([
     q<{ hosts: number; hosts7: number; hosts1: number; parties: number; parties7: number; replies: number; replies7: number; uploads: number; active7: number }>(
       `select
@@ -81,15 +117,16 @@ export async function loadAdminStats() {
       lastSeen: Date | null
       country: string | null
       device: string | null
+      source: string | null
     }>(
       `select u."id", u."name", u."email", u."createdAt",
          (select count(*)::int from events e where e."userId" = u."id") as parties,
          (select count(*)::int from rsvps r where r."userId" = u."id" and r."hiddenAt" is null) as replies,
          (select max(s."updatedAt") from session s where s."userId" = u."id") as "lastSeen",
-         su."country", su."device"
+         su."country", su."device", su."source"
        from "user" u
        left join lateral (
-         select a."country", a."device" from app_events a where a."name" = 'signup' and a."userId" = u."id" limit 1
+         select a."country", a."device", a."props"->>'from' as "source" from app_events a where a."name" = 'signup' and a."userId" = u."id" limit 1
        ) su on true
        order by u."createdAt" desc limit 50`,
     ),
@@ -135,6 +172,7 @@ export async function loadAdminStats() {
          (select count(distinct e."userId")::int from events e join new_hosts h on h."id" = e."userId") as "madeParty",
          (select count(distinct r."userId")::int from rsvps r join new_hosts h on h."id" = r."userId" where r."hiddenAt" is null) as "gotReply"`,
     ),
+    loadGuestHosts(),
   ])
 
   return {
@@ -152,6 +190,7 @@ export async function loadAdminStats() {
     alerts,
     activity,
     funnel: funnel[0],
+    guestHosts,
   }
 }
 

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Check, ChevronRight, Loader2, Play, RotateCcw, Send } from 'lucide-react'
 import { Avatar, CHOICES, Clock, Dial, Doodle, useSecondsLeft } from '@/components/games/bits'
+import { HostOffer } from '@/components/host-offer'
 import { DrawPad } from '@/components/games/draw-pad'
 import { useRoom, type Snapshot } from '@/components/games/use-room'
 import { QUIZ_PACKS } from '@/lib/games/content'
@@ -14,7 +15,16 @@ import { cn } from '@/lib/utils'
 type Send = (body: Record<string, unknown>) => Promise<string>
 
 // A guest's phone: join with a name, then answer, vote, draw or guess as the TV runs the game.
-export function PlayerRoom({ code, initial }: { code: string; initial: Snapshot | null }) {
+export function PlayerRoom({
+  code,
+  initial,
+  offer,
+}: {
+  code: string
+  initial: Snapshot | null
+  /** "Throw your own" link, shown when a game ends. */
+  offer: string | null
+}) {
   const { snap, error, gone, send, now } = useRoom(code, { initial })
 
   if (gone)
@@ -68,6 +78,7 @@ export function PlayerRoom({ code, initial }: { code: string; initial: Snapshot 
         </p>
       )}
       <Stage key={`${v.game}-${v.round}-${v.phase}`} v={v} send={send} />
+      {offer && v.phase === 'final' && <HostOffer href={offer} at="game" />}
     </Frame>
   )
 }

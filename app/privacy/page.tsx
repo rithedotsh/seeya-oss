@@ -29,7 +29,8 @@ export default function PrivacyPage() {
           <p>
             To see whether Seeya is working and to stop abuse, we count page visits, clicks on a few buttons, sign-ups,
             parties and replies. We do this ourselves, without cookies, ads or third-party trackers. We record the
-            kind of page (never the private link itself), your country and the type of device. Your IP address is
+            kind of page (never the private link itself), your country and the type of device. When someone
+            signs up, we also note if they came from an invite, a game or a photo album, but not whose. Your IP address is
             never stored: we keep only a scrambled code made from it, for 30 days, to spot things like password
             guessing. Visitor counts use a code that changes every day, so you can’t be followed from one day to the
             next. We delete these records after 180 days. If your browser sends Global Privacy Control or Do Not

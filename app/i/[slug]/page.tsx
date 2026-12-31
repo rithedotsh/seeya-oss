@@ -29,10 +29,12 @@ import {
   isRsvpOpen,
   mapsUrl,
 } from '@/lib/event-utils'
+import { features } from '@/lib/features'
 import { rsvpCookieName } from '@/lib/form'
 import { guestEmailOn } from '@/lib/guest-email'
 import { NIGHT, coverPosition, coverSrc, isNight, photoSrc, themeOf } from '@/lib/invite'
 import { timeAgo } from '@/lib/messages'
+import { offerHref, offersOn, sourceFor } from '@/lib/new-party'
 import { googleCalendarUrl } from '@/lib/calendar'
 import { getOrigin, getSession } from '@/lib/session'
 import { textsEnabled, textsOptIn } from '@/lib/sms'
@@ -482,6 +484,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                 textsOn={textsOptIn}
                 canText={textsEnabled}
                 emailOn={emailOn}
+                offer={isHost || !features.signups ? null : offerHref(event, 'reply')}
                 existing={
                   existing
                     ? {
@@ -553,7 +556,18 @@ export default async function InvitePage({ params, searchParams }: Props) {
           )}
 
           <p className="pt-2 text-center text-xs text-muted-foreground">
-            Sent with <span className="font-display font-semibold text-foreground">seeya</span>
+            Sent with{' '}
+            {offersOn(event) ? (
+              <a
+                href={`/?from=${sourceFor(event, 'invite')}`}
+                data-track="invite_footer"
+                className="font-display font-semibold text-foreground underline underline-offset-2"
+              >
+                seeya
+              </a>
+            ) : (
+              <span className="font-display font-semibold text-foreground">seeya</span>
+            )}
             {' · '}
             <a href="/replies" className="underline-offset-2 hover:underline">
               My replies

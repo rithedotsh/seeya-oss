@@ -4,12 +4,14 @@ import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { PartyPopper } from 'lucide-react'
 import { GameShell } from '@/components/baby/game-shell'
+import { HostOffer } from '@/components/host-offer'
 import { BabyPlayForm } from '@/components/baby/play-form'
 import { babyCookieName, findGame, gamePhotos, nameChoices } from '@/lib/baby'
 import { db } from '@/lib/db'
 import { babyGuesses, events } from '@/lib/db/schema'
 import { accentOf } from '@/lib/event-utils'
 import { UUID } from '@/lib/form'
+import { guestOffer } from '@/lib/guest-offer'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,16 +43,19 @@ export default async function BabyPlayPage({ params }: { params: Promise<{ token
           .limit(1)
       : []
 
-  if (mine)
+  if (mine) {
+    const offer = await guestOffer(game.eventId, 'game')
     return (
       <GameShell title={event.title} accent={accent} subtitle="Match each baby photo to the right guest.">
         <div className="flex flex-col items-center gap-3 text-center">
           <PartyPopper className="size-10" aria-hidden="true" />
           <h2 className="font-display text-2xl font-extrabold">You&apos;re in, {mine.name.split(' ')[0]}!</h2>
           <p className="text-sm text-muted-foreground">Your guesses are locked. Watch the big reveal to see how you did.</p>
+          {offer && <HostOffer href={offer} at="game" className="mt-3" />}
         </div>
       </GameShell>
     )
+  }
 
   if (!game.guessingOpen)
     return (

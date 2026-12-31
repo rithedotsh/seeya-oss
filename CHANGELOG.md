@@ -7,6 +7,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 ### Added
 
 - Private messages: guests who replied can chat with the host on the invite, without an account. On for new parties, off for existing ones until the host turns it on under Invite, More options.
+- "Throw your own": guests who said they're coming get a link to start a party with the same look, after replying, after a game and in the album. "Sent with seeya" on the invite is now a link. `/admin` shows how many guests became hosts.
 
 ### Fixed
 

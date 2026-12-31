@@ -31,6 +31,7 @@ import {
 } from '@/components/home/mockups'
 import { features } from '@/lib/features'
 import { GAME_KINDS, GAMES } from '@/lib/games/engine'
+import { newPartyHref, partySource } from '@/lib/new-party'
 import { getSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
@@ -83,12 +84,13 @@ export const metadata: Metadata = {
     'The open source Evite, only better: invites and RSVPs, a shared photo album, a TV slideshow and party games. Free, private, no ads. Use it at seeya.events or self-host it.',
 }
 
-export default async function HomePage() {
-  const session = await getSession()
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const [session, { from }] = await Promise.all([getSession(), searchParams])
+  const source = partySource(from)
   // Signed-in hosts can still read the home page; their buttons lead back to their events.
   const signedIn = !!session?.user
   // A self-hosted server can switch features off (see lib/features.ts), so don't advertise them.
-  const startHref = features.signups ? '/sign-up' : '/sign-in'
+  const startHref = features.signups ? (source ? newPartyHref({ from: source }) : '/sign-up') : '/sign-in'
 
   return (
     <main className="min-h-dvh overflow-x-clip">

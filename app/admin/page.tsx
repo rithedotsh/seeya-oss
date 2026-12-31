@@ -4,6 +4,7 @@ import { AdminNav } from '@/components/admin-nav'
 import { AppHeader } from '@/components/app-header'
 import { ADMIN_TZ, loadAdminStats, type AdminStats } from '@/lib/admin-stats'
 import { insightsEnabled } from '@/lib/insights'
+import { PARTY_SOURCES, partySource } from '@/lib/new-party'
 import { isAdmin } from '@/lib/notify'
 import { requireUser } from '@/lib/session'
 
@@ -69,6 +70,7 @@ export default async function AdminPage() {
         </section>
 
         <Funnel f={s.funnel} />
+        <GuestHosts g={s.guestHosts} />
 
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl font-extrabold">Newest hosts</h2>
@@ -94,7 +96,11 @@ export default async function AdminPage() {
                     <td className="px-3 py-2 whitespace-nowrap" title={new Date(h.createdAt).toISOString()}>
                       {ago(h.createdAt)}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">{[h.country, h.device].filter(Boolean).join(' · ') || '—'}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">{[h.country, h.device].filter(Boolean).join(' · ') || '—'}
+                      {partySource(h.source) && (
+                        <div className="text-xs text-muted-foreground">{PARTY_SOURCES[partySource(h.source)!].label}</div>
+                      )}
+                    </td>
                     <td className="px-3 py-2 text-right tabular-nums">{h.parties}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{h.replies}</td>
                     <td className="px-3 py-2 whitespace-nowrap">{ago(h.lastSeen)}</td>
@@ -223,6 +229,38 @@ function Funnel({ f }: { f: AdminStats['funnel'] }) {
           )
         })}
       </ol>
+    </section>
+  )
+}
+
+function GuestHosts({ g }: { g: AdminStats['guestHosts'] }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-2xl bg-card p-4 sticker-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl font-extrabold">Guests who became hosts</h2>
+        <span className="text-xs text-muted-foreground">last 30 days</span>
+      </div>
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+        <div className="flex flex-col gap-1">
+          <span className="font-display text-5xl leading-none font-extrabold tabular-nums">{g.per100 ?? '–'}</span>
+          <span className="text-sm">new hosts for every 100 guest replies</span>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {num(g.guests)} guest {g.guests === 1 ? 'reply' : 'replies'} · {num(g.signups)} signed up · {num(g.hosted)} made a party
+        </p>
+      </div>
+      {g.sources.length > 0 && (
+        <ul className="flex flex-col divide-y divide-foreground/10 text-sm">
+          {g.sources.map((s) => (
+            <li key={s.from} className="flex justify-between gap-3 py-1.5">
+              <span>{PARTY_SOURCES[s.from].label}</span>
+              <span className="tabular-nums">
+                {num(s.signups)} signed up, {num(s.hosted)} made a party
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

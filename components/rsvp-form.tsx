@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ReplyTicket } from '@/components/invite/reply-ticket'
 import { AddToCalendar, type CalendarLinks } from '@/components/invite/add-to-calendar'
 import { ReplyLink } from '@/components/invite/reply-link'
+import { HostOffer } from '@/components/host-offer'
 import { celebrate } from '@/lib/confetti'
 import type { Question } from '@/lib/db/schema'
 import {
@@ -57,12 +58,15 @@ export function RsvpForm({
   textsOn,
   canText,
   emailOn,
+  offer,
 }: {
   calendar: CalendarLinks
   textsOn: boolean
   canText: boolean
   /** The host lets Seeya email a reminder the day before and a link when the album is up. */
   emailOn: boolean
+  /** "Throw your own" link, shown only once the guest has said they're coming. */
+  offer: string | null
   slug: string
   guestToken: string
   defaultName: string
@@ -190,6 +194,11 @@ export function RsvpForm({
         >
           Change my reply
         </button>
+        {offer && shownStatus !== 'no' && !waitlisted && (
+          <div {...enter(1450)}>
+            <HostOffer href={offer} at="reply" />
+          </div>
+        )}
       </section>
     )
   }

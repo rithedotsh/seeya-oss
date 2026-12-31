@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { authClient } from '@/lib/auth-client'
+import { SOURCE_HEADER, sourceOfNext } from '@/lib/new-party'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -37,10 +38,14 @@ export function AuthForm({ mode, next }: { mode: 'sign-in' | 'sign-up'; next?: s
     const password = String(form.get('password') ?? '')
     const name = String(form.get('name') ?? '').trim()
 
+    const source = sourceOfNext(next)
     let result: Awaited<ReturnType<typeof authClient.signIn.email>>
     try {
       result = isSignUp
-        ? await authClient.signUp.email({ email, password, name: name || email.split('@')[0] })
+        ? await authClient.signUp.email(
+            { email, password, name: name || email.split('@')[0] },
+            source ? { headers: { [SOURCE_HEADER]: source } } : undefined,
+          )
         : await authClient.signIn.email({ email, password })
     } catch {
       setPending(false)

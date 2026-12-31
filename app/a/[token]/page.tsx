@@ -8,6 +8,7 @@ import { findAlbum, toMedia, viewerOf, visibleItems } from '@/lib/album'
 import { db } from '@/lib/db'
 import { events } from '@/lib/db/schema'
 import { accentOf } from '@/lib/event-utils'
+import { guestOffer } from '@/lib/guest-offer'
 import { getSession } from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
@@ -54,6 +55,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ token: s
     )
 
   const items = await visibleItems(album, viewer)
+  const offer = viewer.isHost ? null : await guestOffer(album.eventId, 'album')
   const session = viewer.isHost ? await getSession() : null
   return (
     <div style={style}>
@@ -65,6 +67,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ token: s
         approval={album.approval}
         isHost={viewer.isHost}
         hostName={event.hostName || session?.user.name || 'Host'}
+        offer={offer}
         manageHref={viewer.isHost ? `/events/${album.eventId}/album` : null}
       />
     </div>

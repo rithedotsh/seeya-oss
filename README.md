@@ -260,8 +260,8 @@ All settings are listed in [`.env.example`](.env.example).
 
 Set `SEEYA_INSIGHTS=1` to see how your install is used. Seeya then keeps a small log in your
 own database: sign-ups, page views by route (never the secret part of invite or album links),
-clicks on marked buttons, parties made, replies and uploads. There are no cookies or
-third-party scripts, browsers that send Global Privacy Control or Do Not Track are skipped,
+clicks on marked buttons, parties made, replies and uploads. It also counts how many
+new hosts were a guest at someone's party first. There are no cookies or third-party scripts, browsers that send Global Privacy Control or Do Not Track are skipped,
 IP addresses are only stored as a keyed hash that is wiped after 30 days, and everything is
 deleted after 180 days. The Privacy page explains this to visitors only while it's on.
 

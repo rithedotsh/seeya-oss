@@ -31,6 +31,7 @@ import {
 import { TEMPLATES } from '@/lib/templates'
 import { makeToken, str } from '@/lib/form'
 import { themeOf } from '@/lib/invite'
+import { readNewParty } from '@/lib/new-party'
 import { safeUrl } from '@/lib/messages'
 import { hit } from '@/lib/rate-limit'
 import { deleteEventMedia } from '@/lib/event-cleanup'
@@ -67,6 +68,7 @@ export async function createEvent(formData: FormData) {
   const time = str(formData, 'time') || '14:00'
   const timezone = str(formData, 'timezone')
   const copyFrom = str(formData, 'copyFrom')
+  const start = readNewParty(Object.fromEntries(formData))
   if (!DAY.test(day) || !TIME.test(time)) throw new Error('Please pick a date and time')
   if (!TIMEZONES.includes(timezone)) throw new Error('Please pick a time zone')
 
@@ -97,8 +99,8 @@ export async function createEvent(formData: FormData) {
       description: source?.description ?? template.description,
       rsvpDeadline: shiftDay(day, -9),
       kidsCap: source?.kidsCap ?? null,
-      accent: source?.accent ?? template.accent,
-      theme: source?.theme ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
+      accent: source?.accent ?? start.accent ?? template.accent,
+      theme: source?.theme ?? start.theme ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
       questions: source?.questions ?? template.questions,
       status: 'open',
     })
@@ -182,7 +184,7 @@ export async function createEvent(formData: FormData) {
 
   revalidatePath('/events')
   const requestHeaders = await headers()
-  after(() => onEventCreated(userId, event.id, { headers: requestHeaders }))
+  after(() => onEventCreated(userId, event.id, { headers: requestHeaders, from: start.from }))
   redirect(`/events/${event.id}/edit`)
 }
 

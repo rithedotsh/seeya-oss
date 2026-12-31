@@ -5,6 +5,7 @@ import { createHmac } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { insightsEnabled, recentCount, track, type TrackInput } from '@/lib/insights'
 import { emailAdmins } from '@/lib/admin-email'
+import { PARTY_SOURCES, SOURCE_HEADER, partySource, type PartySource } from '@/lib/new-party'
 import { alertAdmins, notifyAdmins } from '@/lib/notify'
 
 // A few of the most common throwaway-email services. Not a block list, just a hint in the alert.
@@ -28,7 +29,13 @@ const where = (country: string | null, device: string) =>
 export async function onSignup(user: { id: string; name: string; email: string }, input: TrackInput) {
   if (!insightsEnabled()) return
   const disposable = isDisposable(user.email)
-  const info = await track('signup', { ...input, userId: user.id, path: '/sign-up', props: { domain: emailDomain(user.email), disposable } })
+  const source = partySource(input.headers?.get(SOURCE_HEADER))
+  const info = await track('signup', {
+    ...input,
+    userId: user.id,
+    path: '/sign-up',
+    props: { domain: emailDomain(user.email), disposable, ...(source && { from: source }) },
+  })
   const fromSameNetwork = info?.ipKey ? await recentCount('signup', 'ipKey', info.ipKey, 60) : 0
   if (fromSameNetwork >= 3) {
     // Stop pinging for each one and send a single warning instead.
@@ -61,6 +68,7 @@ export async function onSignup(user: { id: string; name: string; email: string }
             ['Name', user.name || '-'],
             ['Email', user.email],
             ['From', from || 'unknown'],
+            ['Found Seeya', source ? PARTY_SOURCES[source].label : 'unknown'],
             ['Throwaway email', disposable ? 'yes' : 'no'],
           ],
         },
@@ -94,9 +102,9 @@ export async function onSignInFailed(email: string, input: TrackInput) {
   }
 }
 
-export async function onEventCreated(userId: string, eventId: string, input: TrackInput) {
+export async function onEventCreated(userId: string, eventId: string, { from, ...input }: TrackInput & { from?: PartySource }) {
   if (!insightsEnabled()) return
-  await track('event_created', { ...input, userId, eventId, path: '/events' })
+  await track('event_created', { ...input, userId, eventId, path: '/events', props: from && { from } })
   const n = await recentCount('event_created', 'userId', userId, 60)
   const { rows } = await pool.query(
     `select u."email", u."name", e."title", e."kind", e."startsAt", e."timezone",

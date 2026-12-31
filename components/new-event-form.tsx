@@ -3,21 +3,32 @@ import { SubmitButton } from '@/components/submit-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EVENT_KINDS, TIMEZONES } from '@/lib/event-utils'
+import type { NewParty } from '@/lib/new-party'
 import { selectClass } from '@/lib/ui'
 
-export function NewEventForm({ pastEvents }: { pastEvents: { id: string; title: string }[] }) {
+export function NewEventForm({
+  pastEvents,
+  start = {},
+}: {
+  pastEvents: { id: string; title: string }[]
+  /** Starting values from a link like "Throw your own" (lib/new-party.ts). */
+  start?: NewParty
+}) {
   return (
     <form
       action={createEvent}
       className="grid gap-4 rounded-2xl bg-card p-5 sticker md:grid-cols-6 md:items-end"
     >
+      {(['theme', 'accent', 'from'] as const).map(
+        (key) => start[key] && <input key={key} type="hidden" name={key} value={start[key]} />,
+      )}
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="title">Name</Label>
         <Input id="title" name="title" placeholder="Maya turns 5" required maxLength={120} />
       </div>
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="kind">Kind of party</Label>
-        <select id="kind" name="kind" className={selectClass} defaultValue="birthday">
+        <select id="kind" name="kind" className={selectClass} defaultValue={start.kind ?? 'birthday'}>
           {Object.entries(EVENT_KINDS).map(([k, label]) => (
             <option key={k} value={k}>
               {label}
@@ -58,6 +69,9 @@ export function NewEventForm({ pastEvents }: { pastEvents: { id: string; title: 
             ))}
           </select>
         </div>
+      )}
+      {start.theme && (
+        <p className="text-sm text-muted-foreground md:col-span-6">The look is already picked. You can change it on the next page.</p>
       )}
       <div className={pastEvents.length > 0 ? 'md:col-span-2' : 'md:col-span-4'}>
         <SubmitButton className="w-full md:w-auto" data-track="create_event">Create event</SubmitButton>

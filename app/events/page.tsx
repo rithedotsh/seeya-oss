@@ -6,12 +6,17 @@ import { PushToggle } from '@/components/push-toggle'
 import { unreadByEvent } from '@/lib/chat'
 import { getUserId } from '@/lib/session'
 import { vapidPublicKey } from '@/lib/push'
+import { readNewParty } from '@/lib/new-party'
 import { accentOf, formatDay, formatTime } from '@/lib/event-utils'
 
 export const metadata = { title: 'Your events' }
 
-export default async function EventsPage() {
-  const [all, unread] = await Promise.all([listEvents(), getUserId().then(unreadByEvent)])
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string; theme?: string; accent?: string; from?: string }>
+}) {
+  const [all, unread, query] = await Promise.all([listEvents(), getUserId().then(unreadByEvent), searchParams])
   const now = Date.now()
   const upcoming = all
     .filter((e) => e.startsAt.getTime() >= now - 86_400_000 && e.status !== 'archived')
@@ -30,7 +35,7 @@ export default async function EventsPage() {
           </h1>
           <p className="text-lg">What are we celebrating next?</p>
         </div>
-        <NewEventForm pastEvents={all.map((e) => ({ id: e.id, title: e.title }))} />
+        <NewEventForm pastEvents={all.map((e) => ({ id: e.id, title: e.title }))} start={readNewParty(query)} />
       </section>
 
       <EventList
