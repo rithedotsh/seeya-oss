@@ -229,6 +229,9 @@ pnpm dev
 pnpm db:seed                 # optional: the demo party
 ```
 
+Before opening a pull request, run `pnpm typecheck`, `pnpm lint` and `pnpm test`. CI runs the
+same checks, applies the database migrations to a real Postgres, and builds.
+
 In development, album uploads are saved to `.album-local/`, so you don't need a Blob
 store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Better Auth.
 
