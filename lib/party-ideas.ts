@@ -1,6 +1,6 @@
 import type { EventKind } from '@/lib/event-utils'
 
-// Hand-picked party themes for the Plan tab: a mood board (colors, textures, vibe words),
+// Hand-picked party themes for the Plan page: a mood board (colors, textures, vibe words),
 // decor, food and activities. Each food idea can go straight on the menu and each decor idea
 // straight on the to-do list. Free, offline and works the same in every Seeya install.
 

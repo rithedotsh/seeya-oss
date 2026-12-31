@@ -8,7 +8,7 @@ import { sendPushToUser } from '@/lib/push'
 import { sendText, textsEnabled } from '@/lib/sms'
 import { internationalPhone, isCountry, phoneDigits } from '@/lib/countries'
 import { db } from '@/lib/db'
-import { events, guests, rsvps } from '@/lib/db/schema'
+import { events, gifts, guests, rsvps } from '@/lib/db/schema'
 import { isRsvpOpen } from '@/lib/event-utils'
 import { EMAIL, int, makeToken, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
 import { ALLERGENS, DIETS, formatKids, parseKids } from '@/lib/guest-details'
@@ -172,6 +172,12 @@ export async function submitRsvp(
   const [saved] = existing
     ? await db.update(rsvps).set(values).where(eq(rsvps.id, existing.id)).returning()
     : await db.insert(rsvps).values({ ...values, userId: event.userId, eventId: event.id, editToken }).returning()
+  // Someone who can't come any more isn't bringing their dish, so another guest can pick it.
+  if (existing && status === 'no')
+    await db
+      .update(gifts)
+      .set({ claimedByRsvpId: null, claimedAt: null })
+      .where(and(eq(gifts.eventId, event.id), eq(gifts.claimedByRsvpId, existing.id)))
   if (existingToken !== editToken)
     cookieStore.set(cookieName, editToken, rsvpCookieOptions(await getOrigin()))
 

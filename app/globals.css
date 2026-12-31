@@ -432,6 +432,16 @@
 .ticket .ticket-stamp {
   transform: rotate(-12deg);
 }
+/* The stamp sits beside the guest's name, so it never covers the date and time. */
+.ticket-stamp-spot {
+  align-items: flex-end;
+  padding-bottom: 0.75rem;
+}
+/* Ink only shows on paper: on a dark theme it needs its own colour. */
+.art-dark .ticket-stamp,
+.theme-midnight .ticket-stamp {
+  mix-blend-mode: normal;
+}
 .ticket-maybe .ticket-stamp {
   transform: rotate(-6deg);
 }

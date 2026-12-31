@@ -1,5 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm'
-import { ChevronDown } from 'lucide-react'
+import Link from 'next/link'
+import { ChevronDown, ChevronRight, ClipboardList } from 'lucide-react'
 import { deleteEvent, rotateLink } from '@/app/actions/events'
 import { ConfirmAction } from '@/components/confirm-action'
 import { CustomLinkForm } from '@/components/custom-link-form'
@@ -31,6 +32,14 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="flex flex-col gap-8">
+      <Link href={`/events/${event.id}/plan`} className="press flex items-center gap-3 rounded-xl bg-card p-4 sticker">
+        <ClipboardList className="size-5 shrink-0 text-event" aria-hidden="true" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="font-semibold">Plan the party</span>
+          <span className="text-sm text-muted-foreground">Theme ideas, AI planner, to-dos, food and budget</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+      </Link>
       <PhotoManager eventId={event.id} slug={event.slug} initial={event.photos} />
       <EventEditor
         themes={themeChoices()}

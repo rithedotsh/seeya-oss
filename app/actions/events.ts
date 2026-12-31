@@ -337,7 +337,7 @@ export async function updateEvent(
   return { ok: true, message: 'Saved' }
 }
 
-/** Puts a theme on the invite straight from the Plan tab. */
+/** Puts a theme on the invite straight from the Plan page. */
 export async function setInviteTheme(eventId: string, theme: string) {
   const userId = await getUserId()
   if (!isTheme(theme)) return

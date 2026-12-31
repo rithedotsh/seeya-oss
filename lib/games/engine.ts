@@ -749,6 +749,19 @@ export function due(s: RoomState, players: Player[], moves: Moves, now: number) 
 
 export type PublicPlayer = { id: string; name: string; avatar: number; score: number; done: boolean; lead: boolean }
 
+type Scored = Pick<PublicPlayer, 'name' | 'score'>
+
+/** Where a score stands in the room. Players with the same score share a place. */
+export const placeOf = (players: Scored[], score: number) => players.filter((p) => p.score > score).length + 1
+
+/** "Ana wins Quiz Rush!", or everyone who tied for first. */
+export function winnerLine(players: Scored[], title: string) {
+  const top = players.filter((p) => placeOf(players, p.score) === 1).map((p) => p.name)
+  if (!top.length || players.every((p) => p.score === 0)) return 'Game over'
+  if (top.length === 1) return `${top[0]} wins ${title}!`
+  return top.length > 3 ? `A ${top.length}-way tie!` : `${top.slice(0, -1).join(', ')} and ${top.at(-1)} tie!`
+}
+
 export type View = {
   phase: Phase
   kind: GameKind

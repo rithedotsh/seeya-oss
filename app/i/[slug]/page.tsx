@@ -144,11 +144,10 @@ export default async function InvitePage({ params, searchParams }: Props) {
     getSession(),
   ])
   const replies = goingRows
-  const going = replies.filter((r) => r.status === 'going')
+  // People on the waitlist aren't in yet, so they don't count here, the same as on the host's page.
+  const going = replies.filter((r) => r.status === 'going' && !r.waitlisted)
   const isHost = session?.user?.id === event.userId
-  const guestChips = going
-    .filter((r) => !r.waitlisted)
-    .map((r) => ({ name: shortName(r.name), party: Math.max(1, r.adults + r.kids), maybe: false }))
+  const guestChips = going.map((r) => ({ name: shortName(r.name), party: Math.max(1, r.adults + r.kids), maybe: false }))
   const maybeCount = replies.filter((r) => r.status === 'maybe').length
   const comments = commentRows.map((c) => ({
     id: c.id,

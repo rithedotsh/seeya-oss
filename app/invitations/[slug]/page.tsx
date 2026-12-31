@@ -192,7 +192,7 @@ export default async function OccasionPage({ params }: Props) {
 
         <section aria-labelledby="themes" className="flex flex-col gap-8">
           <Heading id="themes" title="Theme ideas">
-            Each one comes with decor, food and activities on your party’s Plan tab.
+            Each one comes with decor, food and activities on your party’s Plan page.
           </Heading>
           <ul className="grid gap-5 md:grid-cols-3">
             {themes.map((t) => (

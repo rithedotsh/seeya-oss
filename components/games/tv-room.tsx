@@ -9,7 +9,7 @@ import { useRoom, type Snapshot } from '@/components/games/use-room'
 import { BingoReveal, BingoScreen } from '@/components/games/bingo-tv'
 import { PackPicker } from '@/components/games/pack-picker'
 import { nextLabel } from '@/components/games/player-room'
-import { GAME_KINDS, GAMES, type PublicPlayer, type Reveal, type Stroke, type View } from '@/lib/games/engine'
+import { GAME_KINDS, GAMES, placeOf, winnerLine, type PublicPlayer, type Reveal, type Stroke, type View } from '@/lib/games/engine'
 import { celebrate } from '@/lib/confetti'
 import { cn } from '@/lib/utils'
 
@@ -486,7 +486,7 @@ function Leaderboard({ v, deltas }: { v: View; deltas: Record<string, number> })
     <ol className="flex flex-col gap-2">
       {ranked.map((p, i) => (
         <li key={p.id} className="animate-slide-fade flex items-center gap-3 rounded-2xl bg-primary-foreground/10 px-3 py-2" style={{ animationDelay: `${i * 80}ms` }}>
-          <span className="w-6 text-center font-display text-xl font-extrabold opacity-70">{i + 1}</span>
+          <span className="w-6 text-center font-display text-xl font-extrabold opacity-70">{placeOf(v.players, p.score)}</span>
           <Avatar n={p.avatar} className="size-9 text-lg" />
           <span className="min-w-0 flex-1 truncate text-lg font-bold">{p.name}</span>
           {deltas[p.id] ? <span className="font-bold text-[#7be0a6]">+{deltas[p.id]}</span> : null}
@@ -687,7 +687,7 @@ function Final({ v, run }: { v: View; run: (b: Record<string, unknown>) => Promi
   return (
     <div className="flex flex-1 flex-col items-center gap-6">
       <h1 className="font-display text-5xl font-extrabold xl:text-6xl">
-        {ranked[0] ? `${ranked[0].name} wins ${GAMES[v.kind].title}!` : 'Game over'}
+        {winnerLine(v.players, GAMES[v.kind].title)}
       </h1>
       <div className="flex items-end gap-4">
         {podium.map((p, i) =>
@@ -697,7 +697,7 @@ function Final({ v, run }: { v: View; run: (b: Record<string, unknown>) => Promi
               <Avatar n={p.avatar} className={cn(i === 1 ? 'size-28 text-6xl' : 'size-20 text-4xl', 'border-4')} />
               <p className="max-w-full truncate font-display text-2xl font-extrabold">{p.name}</p>
               <div className={cn('flex w-full flex-col items-center justify-start rounded-t-2xl pt-3 font-display text-2xl font-extrabold', heights[i], i === 1 ? 'bg-pop' : 'bg-primary-foreground/15')}>
-                {[2, 1, 3][i]}
+                {placeOf(v.players, p.score)}
                 <span className="text-base font-bold">{p.score.toLocaleString()}</span>
               </div>
             </div>
@@ -708,9 +708,9 @@ function Final({ v, run }: { v: View; run: (b: Record<string, unknown>) => Promi
       </div>
       {ranked.length > 3 && (
         <ol start={4} className="flex flex-wrap justify-center gap-2">
-          {ranked.slice(3).map((p, i) => (
+          {ranked.slice(3).map((p) => (
             <li key={p.id} className="flex items-center gap-2 rounded-full bg-primary-foreground/10 py-1 pr-4 pl-1 font-bold">
-              <Avatar n={p.avatar} className="size-8 text-base" /> {i + 4}. {p.name} · {p.score.toLocaleString()}
+              <Avatar n={p.avatar} className="size-8 text-base" /> {placeOf(v.players, p.score)}. {p.name} · {p.score.toLocaleString()}
             </li>
           ))}
         </ol>

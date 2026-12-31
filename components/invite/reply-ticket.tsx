@@ -68,7 +68,7 @@ export function ReplyTicket({
         </p>
         <p className="mt-3 truncate font-semibold">{name}</p>
 
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-end pr-3">
+        <div aria-hidden="true" className="ticket-stamp-spot pointer-events-none absolute inset-0 flex items-center justify-end pr-3">
           <span
             className={cn(
               'ticket-stamp rounded-lg border-4 border-current px-2.5 py-1 font-display text-2xl font-extrabold tracking-tight whitespace-nowrap opacity-90 mix-blend-multiply',

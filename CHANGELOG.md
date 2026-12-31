@@ -28,6 +28,11 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Saving an invite no longer drops the end time of a party that ends at midnight or later.
 - A new party less than 9 days away no longer starts with replies already closed.
 - `FEATURE_GAMES=off` now also turns off the Seeya Games pages.
+- The Plan page (party ideas, AI planner, to-dos, food and budget) had no link to it. It's now at the top of the Invite tab.
+- A guest who can't come any more no longer keeps the dish or gift they claimed.
+- Players with the same score in Seeya Games now share a place, and a tie for first is called a tie.
+- Guests on the waitlist no longer count as coming on the invite.
+- The stamp on a guest's reply ticket no longer covers the date and time, and shows on dark themes.
 
 ## [1.1.0] - 2026-12-31
 

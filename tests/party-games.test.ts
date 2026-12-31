@@ -17,6 +17,8 @@ import {
   type Player,
   type RoomState,
   type Stage,
+  placeOf,
+  winnerLine,
 } from '@/lib/games/engine'
 
 // A fixed sequence instead of Math.random, so tests are repeatable.
@@ -356,5 +358,21 @@ describe('Photo Bingo', () => {
     expect(put(done, moves, 'ana', 'snap', { cell: 4, item: ITEM })).toBeNull()
     expect(viewFor(done, players, moves, T0, null).card.photos).toEqual([{ playerId: 'ana', cell: 4, item: ITEM }])
     expect(JSON.stringify(viewFor(done, players, moves, T0, players[1]))).not.toContain(ITEM)
+  })
+})
+
+describe('final places', () => {
+  const at = (...scores: number[]) => scores.map((score, i) => ({ name: ['Ana', 'Ben', 'Cy', 'Di'][i], score }))
+
+  it('gives tied players the same place', () => {
+    const room = at(500, 800, 800, 100)
+    expect(room.map((p) => placeOf(room, p.score))).toEqual([3, 1, 1, 4])
+  })
+
+  it('names one winner, a tie, or nobody', () => {
+    expect(winnerLine(at(1, 2), 'Quiz Rush')).toBe('Ben wins Quiz Rush!')
+    expect(winnerLine(at(5, 5, 1), 'Quiz Rush')).toBe('Ana and Ben tie!')
+    expect(winnerLine(at(5, 5, 5, 5), 'Quiz Rush')).toBe('A 4-way tie!')
+    expect(winnerLine(at(0, 0), 'Quiz Rush')).toBe('Game over')
   })
 })

@@ -9,7 +9,7 @@ import { HostOffer } from '@/components/host-offer'
 import { DrawPad } from '@/components/games/draw-pad'
 import { useRoom, type Snapshot } from '@/components/games/use-room'
 import { PackPicker } from '@/components/games/pack-picker'
-import { GAME_KINDS, GAMES, MAX_CLUE, MAX_TEXT, packsFor, type DoodleGuess, type Reveal, type Stroke, type View } from '@/lib/games/engine'
+import { GAME_KINDS, GAMES, MAX_CLUE, MAX_TEXT, packsFor, placeOf, type DoodleGuess, type Reveal, type Stroke, type View } from '@/lib/games/engine'
 import { celebrate } from '@/lib/confetti'
 import { cn } from '@/lib/utils'
 
@@ -734,7 +734,7 @@ function RoundResult({ v, send }: { v: View; send: Send }) {
   useEffect(() => {
     if (res.pts > 0) navigator.vibrate?.(60)
   }, [res.pts])
-  const rank = [...v.players].sort((a, b) => b.score - a.score).findIndex((p) => p.id === me.id) + 1
+  const rank = placeOf(v.players, me.score)
   return (
     <>
       <Panel className={res.pts > 0 ? 'bg-[#2fb380] text-white' : ''}>
@@ -759,18 +759,19 @@ function RoundResult({ v, send }: { v: View; send: Send }) {
 function Final({ v, send }: { v: View; send: Send }) {
   const me = v.me!
   const { err, busy, go } = useSend(send)
-  const ranked = [...v.players].sort((a, b) => b.score - a.score)
-  const rank = ranked.findIndex((p) => p.id === me.id) + 1
+  const rank = placeOf(v.players, me.score)
+  const tied = v.players.filter((p) => p.score === me.score).length > 1
+  const won = rank === 1 && me.score > 0
   useEffect(() => {
-    if (rank === 1) celebrate()
-  }, [rank])
+    if (won) celebrate()
+  }, [won])
   return (
     <>
-      <Panel className={rank === 1 ? 'sprinkles bg-pop text-primary-foreground' : ''}>
+      <Panel className={won ? 'sprinkles bg-pop text-primary-foreground' : ''}>
         <p className="text-6xl" aria-hidden="true">
-          {rank === 1 ? '🏆' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🎉'}
+          {won ? '🏆' : me.score === 0 ? '🎉' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🎉'}
         </p>
-        <h2 className="font-display text-3xl font-extrabold">{rank === 1 ? 'You won!' : `You came #${rank}`}</h2>
+        <h2 className="font-display text-3xl font-extrabold">{won ? (tied ? 'You tied for first!' : 'You won!') : me.score === 0 ? 'Good game!' : `You came #${rank}`}</h2>
         <p className="font-bold">{me.score.toLocaleString()} points</p>
       </Panel>
       {me.lead && (
