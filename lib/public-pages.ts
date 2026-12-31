@@ -2,6 +2,7 @@ import { featurePaths, features } from '@/lib/features'
 import { GAME_PAGES } from '@/lib/game-pages'
 import { OCCASIONS } from '@/lib/occasions'
 import { ART_THEMES } from '@/lib/themes'
+import { TOOLS } from '@/lib/tools'
 
 /**
  * Every page strangers should be able to find in a search engine. This is the sitemap, and nothing
@@ -17,6 +18,9 @@ export function publicPaths(): string[] {
     ...ART_THEMES.map((t) => `/themes/${t.id}`),
     '/games',
     ...GAME_PAGES.map((g) => `/games/${g.slug}`),
+    '/tools',
+    ...TOOLS.map((t) => `/tools/${t.slug}`),
+    '/assistants',
     '/play',
     '/sign-up',
     '/privacy',

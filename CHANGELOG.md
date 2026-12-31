@@ -16,6 +16,10 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Pages for kids' birthdays, baby showers, game nights, potlucks and New Year's Eve, each with a button that starts a party with the to-dos, food and questions filled in. There is also a page for every party game.
 - "What to bring": a list on the invite where guests claim a dish, so nothing comes twice.
 - A sitemap and `robots.txt` with your server's own address (`SITE_URL`). Turned-off features are left out.
+- Free party tools at `/tools`, with no account: a food calculator, an invitation wording maker and a to-do list with dates.
+- Connect ChatGPT, Claude or another assistant to your server at `/mcp`. It can work out food, write wording, make a checklist and hand over a link to a filled-in invite. It can't see accounts, parties or guests. `/assistants` explains how.
+- Links to a new party can carry its name, date, time and words.
+- With usage insights on, `/admin` shows how many visitors and hosts each search engine and AI assistant sent.
 
 ### Changed
 

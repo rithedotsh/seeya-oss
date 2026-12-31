@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { AdminNav } from '@/components/admin-nav'
 import { AppHeader } from '@/components/app-header'
 import { ADMIN_TZ, loadAdminStats, type AdminStats } from '@/lib/admin-stats'
+import { CHANNELS } from '@/lib/channels'
 import { insightsEnabled } from '@/lib/insights'
 import { PARTY_SOURCES, partySource } from '@/lib/new-party'
 import { isAdmin } from '@/lib/notify'
@@ -71,6 +72,7 @@ export default async function AdminPage() {
 
         <Funnel f={s.funnel} />
         <GuestHosts g={s.guestHosts} />
+        <Found rows={s.found} />
 
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-2xl font-extrabold">Newest hosts</h2>
@@ -261,6 +263,47 @@ function GuestHosts({ g }: { g: AdminStats['guestHosts'] }) {
           ))}
         </ul>
       )}
+    </section>
+  )
+}
+
+function Found({ rows }: { rows: AdminStats['found'] }) {
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl bg-card p-4 sticker-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-2xl font-extrabold">Found through search and AI</h2>
+        <span className="text-xs text-muted-foreground">last 30 days</span>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nobody yet. New pages usually take a few weeks to show up in search.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[480px] text-left text-sm">
+            <thead className="text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="py-2 pr-3 font-semibold">From</th>
+                <th className="py-2 pr-3 text-right font-semibold">Visitors</th>
+                <th className="py-2 pr-3 text-right font-semibold">New hosts</th>
+                <th className="py-2 font-semibold">First pages they opened</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.channel} className="border-t border-foreground/10">
+                  <td className="py-2 pr-3 font-semibold">
+                    {CHANNELS[r.channel].name}
+                    {CHANNELS[r.channel].ai && <span className="ml-2 rounded-full bg-pop-soft px-2 py-0.5 text-xs">AI</span>}
+                  </td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{num(r.visitors)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums">{num(r.signups)}</td>
+                  <td className="py-2 font-mono text-xs">{r.pages.slice(0, 3).map((p) => `${p.path} (${num(p.visitors)})`).join(', ') || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">Google’s AI answers count as Google, because it doesn’t say which links came from them.</p>
     </section>
   )
 }

@@ -15,7 +15,7 @@ export const metadata = { title: 'Your events' }
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; theme?: string; accent?: string; from?: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const [all, unread, query] = await Promise.all([listEvents(), getUserId().then(unreadByEvent), searchParams])
   const start = readNewParty(query)

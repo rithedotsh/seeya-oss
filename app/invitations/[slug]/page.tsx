@@ -8,6 +8,7 @@ import { BreadcrumbLd } from '@/components/pages/json-ld'
 import { OccasionInvite } from '@/components/pages/occasion-invite'
 import { Breadcrumbs, SiteFooter, SiteHeader } from '@/components/pages/site-shell'
 import { Button } from '@/components/ui/button'
+import { whenOf } from '@/lib/checklist'
 import { features } from '@/lib/features'
 import { newPartyHref } from '@/lib/new-party'
 import { OCCASIONS, occasionOf } from '@/lib/occasions'
@@ -36,13 +37,6 @@ const PARENT = { href: '/invitations', name: 'Invitations' }
 // The food table is worked out for this many people.
 const ADULTS = 12
 const KIDS = 8
-
-function when(offset: number) {
-  if (offset === 0) return 'On the day'
-  const days = Math.abs(offset)
-  const amount = days % 7 === 0 ? `${days / 7} week${days === 7 ? '' : 's'}` : `${days} day${days === 1 ? '' : 's'}`
-  return `${amount} ${offset < 0 ? 'before' : 'after'}`
-}
 
 export default async function OccasionPage({ params }: Props) {
   const occasion = occasionOf((await params).slug)
@@ -119,7 +113,7 @@ export default async function OccasionPage({ params }: Props) {
                 {tasks.map((t) => (
                   <li key={t.title} className="flex justify-between gap-4 py-2">
                     <span className="font-medium">{t.title}</span>
-                    <span className="shrink-0 text-sm text-muted-foreground">{when(t.offset)}</span>
+                    <span className="shrink-0 text-sm text-muted-foreground">{whenOf(t.offset)}</span>
                   </li>
                 ))}
               </ul>
@@ -142,7 +136,10 @@ export default async function OccasionPage({ params }: Props) {
                   <div>
                     <h3 className="font-display text-xl font-extrabold">{party.bring ? 'What you supply' : 'How much food to get'}</h3>
                     <p className="text-sm text-muted-foreground">
-                      For {ADULTS} adults and {KIDS} kids. It changes as people reply.
+                      For {ADULTS} adults and {KIDS} kids. It changes as people reply.{' '}
+                      <Link href="/tools/party-food-calculator" className="underline underline-offset-4">
+                        Try your own numbers
+                      </Link>
                     </p>
                   </div>
                   <ul className="flex flex-col divide-y divide-border">
@@ -175,7 +172,11 @@ export default async function OccasionPage({ params }: Props) {
 
         <section aria-labelledby="wording" className="flex flex-col gap-8">
           <Heading id="wording" title={`${occasion.name} invitation wording`}>
-            Copy one and change the names, date and place.
+            Copy one and change the names, date and place, or{' '}
+            <Link href="/tools/invitation-wording" className="font-semibold underline underline-offset-4">
+              let the wording maker fill them in
+            </Link>
+            .
           </Heading>
           <ul className="grid gap-5 md:grid-cols-2">
             {occasion.wording.map((w) => (

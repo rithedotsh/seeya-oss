@@ -268,7 +268,8 @@ All settings are listed in [`.env.example`](.env.example).
 Set `SEEYA_INSIGHTS=1` to see how your install is used. Seeya then keeps a small log in your
 own database: sign-ups, page views by route (never the secret part of invite or album links),
 clicks on marked buttons, parties made, replies and uploads. It also counts how many
-new hosts were a guest at someone's party first. There are no cookies or third-party scripts, browsers that send Global Privacy Control or Do Not Track are skipped,
+new hosts were a guest at someone's party first, and which search engine or AI assistant sent
+people. There are no cookies or third-party scripts, browsers that send Global Privacy Control or Do Not Track are skipped,
 IP addresses are only stored as a keyed hash that is wiped after 30 days, and everything is
 deleted after 180 days. The Privacy page explains this to visitors only while it's on.
 
@@ -280,6 +281,13 @@ many accounts from one network, reply floods or bulk uploads. Set `SEEYA_ALERT_W
 With email set up (see Email above), the same people also get an email for each new host and
 party. Set `SEEYA_ALERT_EMAILS` to send these somewhere else. **Tools → Send test emails** on
 `/admin` checks that they arrive.
+
+### AI assistants
+
+ChatGPT, Claude and other assistants that support MCP can connect to `/mcp` on your server. They
+can work out party food, write invitation wording, make a checklist and hand over a link to a
+filled-in invite. There is no sign-in, because the tools can't read or change anything on your
+server. `/assistants` shows people how to connect.
 
 ### Scheduled jobs (optional)
 

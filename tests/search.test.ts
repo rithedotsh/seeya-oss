@@ -14,6 +14,7 @@ import { PARTY_THEMES } from '@/lib/party-ideas'
 import { STARTERS } from '@/lib/party-starters'
 import { PRIVATE_PATHS } from '@/lib/private-paths.mjs'
 import { publicPaths } from '@/lib/public-pages'
+import { TOOLS } from '@/lib/tools'
 import { safeNext } from '@/lib/utils'
 
 vi.mock('@/lib/request-site-url', () => ({ requestSiteUrl: async () => 'https://party.example' }))
@@ -63,11 +64,11 @@ describe('search engines', () => {
   })
 
   it('has titles and descriptions that fit in a search result', () => {
-    for (const p of [...OCCASIONS, ...GAME_PAGES]) {
+    for (const p of [...OCCASIONS, ...GAME_PAGES, ...TOOLS]) {
       expect(p.title.length, p.title).toBeLessThanOrEqual(52)
       expect(p.description.length, p.description).toBeLessThanOrEqual(160)
     }
-    const titles = [...OCCASIONS, ...GAME_PAGES].map((p) => p.title)
+    const titles = [...OCCASIONS, ...GAME_PAGES, ...TOOLS].map((p) => p.title)
     expect(new Set(titles).size).toBe(titles.length)
   })
 

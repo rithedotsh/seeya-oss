@@ -2,6 +2,7 @@
 // app's own tables, so they cover all time. Visits and clicks come from app_events, which
 // only fills up once SEEYA_INSIGHTS=1.
 import { pool } from '@/lib/db'
+import { CHANNELS, channelOf, isChannel, type Channel } from '@/lib/channels'
 import { PARTY_SOURCES, partySource, type PartySource } from '@/lib/new-party'
 
 export const ADMIN_TZ = process.env.SEEYA_ADMIN_TZ || 'UTC'
@@ -63,6 +64,40 @@ export async function loadGuestHosts(): Promise<GuestHosts> {
   return { guests, sources, signups, hosted, per100: guests ? Math.round((hosted / guests) * 1000) / 10 : null }
 }
 
+export type FoundRow = { channel: Channel; visitors: number; signups: number; pages: { path: string; visitors: number }[] }
+
+/** Visitors and new hosts that search engines and AI assistants sent in the last 30 days. */
+export async function loadFound(): Promise<FoundRow[]> {
+  const [visits, signups] = await Promise.all([
+    q<{ referrer: string; path: string; visitors: number }>(
+      `select "referrer", coalesce("path", '/other') as path, count(distinct "visitor")::int as visitors
+       from app_events where "name" = 'page_view' and "referrer" is not null and "createdAt" > now() - interval '30 days'
+       group by 1, 2`,
+    ),
+    q<{ found: string; n: number }>(
+      `select "props"->>'found' as found, count(*)::int as n from app_events
+       where "name" = 'signup' and "props"->>'found' is not null and "createdAt" > now() - interval '30 days' group by 1`,
+    ),
+  ])
+  const rows = new Map<Channel, FoundRow>()
+  const row = (channel: Channel) => {
+    if (!rows.has(channel)) rows.set(channel, { channel, visitors: 0, signups: 0, pages: [] })
+    return rows.get(channel)!
+  }
+  for (const v of visits) {
+    const channel = channelOf(v.referrer)
+    if (!channel) continue
+    const r = row(channel)
+    r.visitors += v.visitors
+    const page = r.pages.find((p) => p.path === v.path)
+    if (page) page.visitors += v.visitors
+    else r.pages.push({ path: v.path, visitors: v.visitors })
+  }
+  for (const s of signups) if (isChannel(s.found)) row(s.found).signups += s.n
+  for (const r of rows.values()) r.pages.sort((a, b) => b.visitors - a.visitors)
+  return [...rows.values()].sort((a, b) => Number(CHANNELS[b.channel].ai) - Number(CHANNELS[a.channel].ai) || b.visitors - a.visitors)
+}
+
 export async function loadAdminStats() {
   const tz = [ADMIN_TZ]
   const [
@@ -81,6 +116,7 @@ export async function loadAdminStats() {
     activity,
     funnel,
     guestHosts,
+    found,
   ] = await Promise.all([
     q<{ hosts: number; hosts7: number; hosts1: number; parties: number; parties7: number; replies: number; replies7: number; uploads: number; active7: number }>(
       `select
@@ -173,6 +209,7 @@ export async function loadAdminStats() {
          (select count(distinct r."userId")::int from rsvps r join new_hosts h on h."id" = r."userId" where r."hiddenAt" is null) as "gotReply"`,
     ),
     loadGuestHosts(),
+    loadFound(),
   ])
 
   return {
@@ -191,6 +228,7 @@ export async function loadAdminStats() {
     activity,
     funnel: funnel[0],
     guestHosts,
+    found,
   }
 }
 

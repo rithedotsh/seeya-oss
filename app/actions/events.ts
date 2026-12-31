@@ -113,7 +113,7 @@ export async function createEvent(formData: FormData) {
       comments: source?.comments ?? true,
       emailGuests: source?.emailGuests ?? true,
       guestChat: source?.guestChat ?? true,
-      description: source?.description ?? template.description,
+      description: source?.description ?? start.description ?? template.description,
       rsvpDeadline: replyByDay(day, todayInZone(timezone)),
       kidsCap: source?.kidsCap ?? null,
       accent: source?.accent ?? start.accent ?? template.accent,

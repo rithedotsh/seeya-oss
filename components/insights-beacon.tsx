@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { FOUND_KEY, channelOf } from '@/lib/channels'
 
 // Tells /api/t about page views and clicks on anything marked data-track="name".
 // No cookies and no IDs. Only rendered when SEEYA_INSIGHTS=1, and silent for anyone
@@ -19,6 +20,28 @@ function optedOut() {
   return nav.globalPrivacyControl === true || nav.doNotTrack === '1'
 }
 
+/** Where this tab came from: the referrer, or the name ChatGPT puts in its links. */
+function cameFrom() {
+  const utm = new URLSearchParams(location.search).get('utm_source')
+  return document.referrer || (channelOf(utm) ? `https://${utm}` : null)
+}
+
+/** The search engine or assistant that opened this tab, if any. Forgotten when the tab closes. */
+export function foundThrough() {
+  try {
+    return sessionStorage.getItem(FOUND_KEY)
+  } catch {
+    return null
+  }
+}
+
+function rememberFound(from: string | null) {
+  try {
+    const channel = from && channelOf(new URL(from).hostname)
+    if (channel && !sessionStorage.getItem(FOUND_KEY)) sessionStorage.setItem(FOUND_KEY, channel)
+  } catch {}
+}
+
 export function InsightsBeacon() {
   const pathname = usePathname()
   const first = useRef(true)
@@ -27,7 +50,9 @@ export function InsightsBeacon() {
   useEffect(() => {
     if (optedOut() || last.current === pathname) return
     last.current = pathname
-    send({ n: 'page_view', p: pathname, r: first.current ? document.referrer || null : null })
+    const from = first.current ? cameFrom() : null
+    rememberFound(from)
+    send({ n: 'page_view', p: pathname, r: from })
     first.current = false
   }, [pathname])
 

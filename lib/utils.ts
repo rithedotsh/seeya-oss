@@ -7,7 +7,9 @@ export function cn(...inputs: ClassValue[]) {
 
 /** A same-site path to go to after signing in, or undefined if `raw` isn't one. */
 export function safeNext(raw: unknown) {
-  return typeof raw === 'string' && /^\/(?![/\\])[\w\-/?=&.]*$/.test(raw) && raw.length < 200 ? raw : undefined
+  // Encoded text is only allowed after the "?", where it can't change which site or page opens.
+  // The length leaves room for a new party's name and words (lib/new-party.ts).
+  return typeof raw === 'string' && raw.length < 7000 && /^\/(?![/\\])[\w\-/.]*(\?[\w\-/?=&.%+*]*)?$/.test(raw) ? raw : undefined
 }
 
 /** Gift modes where guests claim items from a list: gifts, or dishes and supplies to bring. */

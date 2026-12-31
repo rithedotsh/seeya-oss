@@ -3,8 +3,9 @@ import { PlaceFields } from '@/components/place-fields'
 import { SubmitButton } from '@/components/submit-button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { EVENT_KINDS } from '@/lib/event-utils'
-import type { NewParty } from '@/lib/new-party'
+import { MAX_LINK_WORDS, type NewParty } from '@/lib/new-party'
 import { starterOf } from '@/lib/party-starters'
 import { selectClass } from '@/lib/ui'
 
@@ -27,7 +28,7 @@ export function NewEventForm({
       )}
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="title">Name</Label>
-        <Input id="title" name="title" placeholder="Maya turns 5" defaultValue={ready?.title} required maxLength={120} />
+        <Input id="title" name="title" placeholder="Maya turns 5" defaultValue={start.title ?? ready?.title} required maxLength={120} />
       </div>
       <div className="flex flex-col gap-2 md:col-span-2">
         <Label htmlFor="kind">Kind of party</Label>
@@ -41,13 +42,19 @@ export function NewEventForm({
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="date">Date</Label>
-        <Input id="date" name="date" type="date" required />
+        <Input id="date" name="date" type="date" defaultValue={start.date} required />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="time">Start</Label>
-        <Input id="time" name="time" type="time" defaultValue={ready?.time ?? '14:00'} required />
+        <Input id="time" name="time" type="time" defaultValue={start.time ?? ready?.time ?? '14:00'} required />
       </div>
       <PlaceFields className="md:col-span-2" />
+      {start.description && (
+        <div className="flex flex-col gap-2 md:col-span-6">
+          <Label htmlFor="description">Words on the invite</Label>
+          <Textarea id="description" name="description" defaultValue={start.description} maxLength={MAX_LINK_WORDS} rows={3} />
+        </div>
+      )}
       {pastEvents.length > 0 && (
         <div className="flex flex-col gap-2 md:col-span-2">
           <Label htmlFor="copyFrom">Start from</Label>

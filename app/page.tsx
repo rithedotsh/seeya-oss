@@ -588,6 +588,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 Games
               </Link>
             )}
+            <Link href="/tools" className="underline-offset-4 hover:underline">
+              Free tools
+            </Link>
             <a href={REPO_URL} className="underline-offset-4 hover:underline">
               GitHub
             </a>

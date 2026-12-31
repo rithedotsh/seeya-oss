@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { authClient } from '@/lib/auth-client'
+import { FOUND_HEADER } from '@/lib/channels'
+import { foundThrough } from '@/components/insights-beacon'
 import { SOURCE_HEADER, sourceOfNext } from '@/lib/new-party'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,12 +41,13 @@ export function AuthForm({ mode, next }: { mode: 'sign-in' | 'sign-up'; next?: s
     const name = String(form.get('name') ?? '').trim()
 
     const source = sourceOfNext(next)
+    const found = foundThrough()
     let result: Awaited<ReturnType<typeof authClient.signIn.email>>
     try {
       result = isSignUp
         ? await authClient.signUp.email(
             { email, password, name: name || email.split('@')[0] },
-            source ? { headers: { [SOURCE_HEADER]: source } } : undefined,
+            { headers: { ...(source && { [SOURCE_HEADER]: source }), ...(found && { [FOUND_HEADER]: found }) } },
           )
         : await authClient.signIn.email({ email, password })
     } catch {

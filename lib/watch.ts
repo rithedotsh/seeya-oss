@@ -5,6 +5,7 @@ import { createHmac } from 'node:crypto'
 import { pool } from '@/lib/db'
 import { insightsEnabled, recentCount, track, type TrackInput } from '@/lib/insights'
 import { emailAdmins } from '@/lib/admin-email'
+import { FOUND_HEADER, isChannel } from '@/lib/channels'
 import { PARTY_SOURCES, SOURCE_HEADER, partySource, type PartySource } from '@/lib/new-party'
 import { alertAdmins, notifyAdmins } from '@/lib/notify'
 
@@ -30,11 +31,12 @@ export async function onSignup(user: { id: string; name: string; email: string }
   if (!insightsEnabled()) return
   const disposable = isDisposable(user.email)
   const source = partySource(input.headers?.get(SOURCE_HEADER))
+  const found = input.headers?.get(FOUND_HEADER)
   const info = await track('signup', {
     ...input,
     userId: user.id,
     path: '/sign-up',
-    props: { domain: emailDomain(user.email), disposable, ...(source && { from: source }) },
+    props: { domain: emailDomain(user.email), disposable, ...(source && { from: source }), ...(isChannel(found) && { found }) },
   })
   const fromSameNetwork = info?.ipKey ? await recentCount('signup', 'ipKey', info.ipKey, 60) : 0
   if (fromSameNetwork >= 3) {
