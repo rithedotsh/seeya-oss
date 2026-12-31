@@ -32,7 +32,14 @@ export async function getOwnedEvent(eventId: string, userId: string) {
   return event
 }
 
+/**
+ * The address to put in links that get shared (invites, album, game, texts).
+ * A self-hosted install sets SITE_URL, which wins over request headers: links stay right
+ * behind any reverse proxy, and a forged Host header can't change them.
+ */
 export async function getOrigin() {
+  const fixed = process.env.SITE_URL?.trim().replace(/\/+$/, '')
+  if (fixed) return fixed
   const h = await headers()
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000'
   const proto =
