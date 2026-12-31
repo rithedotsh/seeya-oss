@@ -112,8 +112,10 @@ cp .env.example .env
 docker compose up -d
 ```
 
-Open http://localhost:3000 and create your host account. Postgres runs next to the app,
-and the tables are created on first start.
+Open http://localhost:3000 and create your host account. This pulls the prebuilt image
+(`ghcr.io/rithesh-commits/seeya`, for amd64 and arm64, so a Raspberry Pi works too). Postgres
+runs next to the app, and the tables are created on first start. To build from source
+instead, run `docker compose up -d --build`.
 
 **Want to click around first?** Load a made-up demo party, with guests, replies, an album
 and a baby photo game:
@@ -153,7 +155,9 @@ party.example.com {
 With nginx, add `client_max_body_size 600m;` and pass `X-Forwarded-For`, so the album's
 password lockout counts tries per guest, not per proxy.
 
-`SITE_URL` is baked into the build, so after changing it run `docker compose up -d --build`.
+`SITE_URL` is read when the app starts, so after changing it run `docker compose up -d` to
+restart. No rebuild needed. For uptime checks, `/api/health` returns 200 while the app can
+reach its database.
 
 ### Photo storage
 
@@ -188,8 +192,12 @@ To upgrade:
 
 ```bash
 git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
+
+`latest` is the newest release. Set `SEEYA_VERSION` in `.env` to pin a version (like `1.2.0`)
+or to follow `edge`, the main branch.
 
 Database changes are applied when the app starts.
 
@@ -230,7 +238,7 @@ the free edition will never need anything in `/ee` to work.
 
 - [ ] Local disk and S3-compatible storage for every upload
 - [ ] Password reset by email
-- [ ] A published Docker image and a health check endpoint
+- [x] A published Docker image and a health check endpoint
 - [ ] More TV games (trivia, "who said it", photo bingo)
 - [ ] More invite themes, including ones from the community
 - [ ] Translations
