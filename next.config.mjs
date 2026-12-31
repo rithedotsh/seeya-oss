@@ -1,5 +1,9 @@
+import { withBotId } from 'botid/next/config'
+
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development'
+// Vercel BotID on sign-up (see instrumentation-client.ts and lib/auth.ts). Set SEEYA_BOTID=0 to turn it off.
+const botId = Boolean(process.env.VERCEL) && process.env.SEEYA_BOTID !== '0'
 
 // Enforced now: rules that can't break any page (no framing by other sites, no <base> or
 // plugin tricks, forms only post back to Seeya).
@@ -30,6 +34,7 @@ const CSP_REPORT_ONLY = [
 
 const nextConfig = {
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_SEEYA_BOTID: botId ? '1' : '' },
   // Self-hosting with Docker builds a standalone server (see Dockerfile).
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
   // Lets a phone on the same Wi-Fi open the dev server by your computer's network IP.
@@ -75,4 +80,4 @@ const nextConfig = {
   },
 }
 
-export default nextConfig
+export default botId ? withBotId(nextConfig) : nextConfig

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Download, Pencil, Play, Share, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Download, Flag, Pencil, Play, Share, X } from 'lucide-react'
 import type { AlbumMedia } from '@/lib/album'
 import { cn } from '@/lib/utils'
 
@@ -150,6 +150,7 @@ export function AlbumViewer({ items, index, onIndex, onClose, onEdit }: Props) {
           {index + 1} / {items.length}
         </span>
         <SaveButton item={item} />
+        {!item.canEdit && !item.pending && <ReportButton key={item.id} item={item} />}
         {item.canEdit && (
           <button
             type="button"
@@ -202,6 +203,61 @@ export function AlbumViewer({ items, index, onIndex, onClose, onEdit }: Props) {
       >
         <ChevronRight className="size-7" />
       </button>
+    </div>
+  )
+}
+
+const REASONS: [string, string][] = [
+  ['sexual', 'Nudity or sexual'],
+  ['child', 'Harm to a child'],
+  ['violence', 'Violence or hate'],
+  ['spam', 'Spam or scam'],
+  ['other', 'Something else'],
+]
+
+/** Lets a guest flag something that shouldn't be in the album. The host is told right away. */
+function ReportButton({ item }: { item: AlbumMedia }) {
+  const [open, setOpen] = useState(false)
+  const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
+  const url = `${item.view.split('/m/')[0]}/item/${item.id}/report`
+  async function send(reason: string) {
+    setState('sending')
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    }).catch(() => null)
+    setState(res?.ok ? 'done' : 'error')
+    setOpen(false)
+  }
+  const cls = 'pointer-events-auto flex size-11 items-center justify-center rounded-full bg-black/30 backdrop-blur'
+  if (state === 'done')
+    return (
+      <span className={cls} aria-label="Reported. The host has been told.">
+        <Check className="size-5" />
+      </span>
+    )
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-label="Report" className={cls} disabled={state === 'sending'}>
+        <Flag className="size-5" />
+      </button>
+      {open && (
+        <div className="pointer-events-auto absolute top-12 right-0 z-10 w-52 rounded-xl bg-white p-1.5 text-sm text-black shadow-xl">
+          <p className="px-2.5 pt-1 pb-1.5 text-xs font-semibold text-black/60">Report this to the host</p>
+          {REASONS.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => send(value)}
+              className="block w-full rounded-lg px-2.5 py-2 text-left hover:bg-black/5"
+            >
+              {label}
+            </button>
+          ))}
+          {state === 'error' && <p className="px-2.5 py-1 text-xs text-red-600">That didn’t go through. Try again.</p>}
+        </div>
+      )}
     </div>
   )
 }

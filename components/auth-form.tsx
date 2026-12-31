@@ -14,6 +14,8 @@ function describeAuthError(code: string | undefined, isSignUp: boolean) {
   }
   if (code === 'PASSWORD_TOO_SHORT') return 'Use at least 8 characters for your password.'
   if (code === 'PASSWORD_TOO_LONG') return 'That password is too long. Try a shorter one.'
+  if (code === 'VERIFICATION_FAILED' || code === 'MISSING_RESPONSE')
+    return 'We could not confirm you are a person. Refresh the page and try again.'
   if (code === 'INVALID_EMAIL') return 'That email address does not look right.'
   return isSignUp
     ? 'We could not create that account. Please try again.'

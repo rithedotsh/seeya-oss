@@ -17,3 +17,18 @@ CREATE TABLE IF NOT EXISTS "rateLimit" (
 
 -- Blob ETags recorded when an album upload finishes (see lib/album.ts).
 ALTER TABLE "album_items" ADD COLUMN IF NOT EXISTS "etags" jsonb;
+
+-- Reports from guests about an invite or an album photo (lib/reports.ts).
+CREATE TABLE IF NOT EXISTS "reports" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"kind" text NOT NULL,
+	"eventId" uuid NOT NULL,
+	"targetId" uuid,
+	"reason" text NOT NULL,
+	"details" text NOT NULL DEFAULT '',
+	"ipKey" text NOT NULL,
+	"resolvedAt" timestamp with time zone,
+	"createdAt" timestamp with time zone DEFAULT now() NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS "reports_once" ON "reports" ("kind", "eventId", coalesce("targetId", '00000000-0000-0000-0000-000000000000'::uuid), "ipKey");
+CREATE INDEX IF NOT EXISTS "reports_open" ON "reports" ("createdAt") WHERE "resolvedAt" IS NULL;

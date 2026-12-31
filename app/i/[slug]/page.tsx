@@ -463,6 +463,10 @@ export default async function InvitePage({ params, searchParams }: Props) {
 
           <p className="pt-2 text-center text-xs text-muted-foreground">
             Sent with <span className="font-display font-semibold text-foreground">seeya</span>
+            {' · '}
+            <a href={`/i/${slug}/report`} className="underline-offset-2 hover:underline">
+              Report
+            </a>
           </p>
         </div>
       </main>

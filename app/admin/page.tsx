@@ -48,6 +48,9 @@ export default async function AdminPage() {
           <p className="text-sm text-muted-foreground">
             Visits and clicks are counted without cookies or IP addresses. Days are in {ADMIN_TZ}.
           </p>
+          <a href="/admin/reports" className="text-sm font-semibold underline underline-offset-4">
+            Reported content and blocks
+          </a>
         </div>
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Totals">

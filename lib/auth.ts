@@ -2,6 +2,8 @@ import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { after } from 'next/server'
 import { onSignIn, onSignInFailed, onSignup } from '@/lib/watch'
+import { captcha } from 'better-auth/plugins'
+import { checkBotId } from 'botid/server'
 import { pool } from '@/lib/db'
 import { features } from '@/lib/features'
 import { sendEmail, simpleEmail } from '@/lib/email'
@@ -110,6 +112,11 @@ export const auth = betterAuth({
       '/request-password-reset': { window: 3600, max: 5 },
     },
   },
+  // Sign-ups must come from a real browser (Vercel BotID, invisible to people). Vercel only;
+  // self-hosted installs rely on the rate limits above. Set SEEYA_BOTID=0 to switch it off.
+  plugins: process.env.VERCEL && process.env.SEEYA_BOTID !== '0'
+    ? [captcha({ provider: 'vercel-botid', checkBotId: () => checkBotId(), endpoints: ['/sign-up/email'] })]
+    : [],
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
