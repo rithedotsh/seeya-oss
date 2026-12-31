@@ -19,6 +19,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 ### Fixed
 
 - Deleting a party now also deletes the comments on its invite.
+- Saving an invite no longer drops the end time of a party that ends at midnight or later.
 
 ## [1.1.0] - 2026-12-31
 
