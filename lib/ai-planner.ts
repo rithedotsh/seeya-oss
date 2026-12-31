@@ -216,6 +216,9 @@ ${plan.food.slice(0, 3).map((f) => f.name).join(', ')}. Bright natural light, no
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model, prompt }),
+  }).catch(() => {
+    // OpenAI's "bad key" answer has no CORS header, so the browser reports it as a network error.
+    throw new Error("OpenAI couldn't be reached or turned the key down. Check the OpenAI key in AI settings.")
   })
   const json = (await res.json().catch(() => null)) as { data?: { b64_json?: string }[]; error?: { message?: string } } | null
   if (!res.ok) throw new Error(json?.error?.message || `OpenAI returned ${res.status}`)
