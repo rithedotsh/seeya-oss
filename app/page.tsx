@@ -414,8 +414,8 @@ export default async function HomePage() {
               seeya.events, or run your own copy with Docker in about five minutes.
             </p>
             <p className="max-w-lg leading-relaxed text-background/70">
-              No bait and switch. Invites, RSVPs, the album, the slideshow and games are free,
-              hosted or self-hosted. There is no paid plan.
+              Invites, RSVPs, the album, the slideshow and games are free today on seeya.events,
+              and the code is yours to host yourself.
             </p>
             <div className="flex flex-wrap gap-3">
               <a

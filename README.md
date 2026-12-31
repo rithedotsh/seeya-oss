@@ -328,9 +328,9 @@ store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Bette
 
 ## Free and open source
 
-Seeya is free, and all of it is open source under the AGPL: invites, replies, the album, the
-slideshow, the games, the party planner and text messages. It's free on seeya.events too, and
-there is no paid plan.
+All of Seeya is open source under the AGPL: invites, replies, the album, the slideshow, the
+games, the party planner and text messages. Host it yourself for free, with your own email and
+text message accounts. Every feature on seeya.events is free today too.
 
 **Our promise:** a feature that is open source today stays open source.
 
