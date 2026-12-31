@@ -21,9 +21,10 @@ export async function POST(request: Request) {
   return new Response(answer.body, { status: answer.status, headers })
 }
 
-// People who open this address in a browser want the explanation.
+// People who open this address in a browser want the explanation. The path has no host, because behind
+// Docker or a proxy request.url is the server's inside address.
 export function GET(request: Request) {
-  if (request.headers.get('accept')?.includes('text/html')) return Response.redirect(new URL('/assistants', request.url), 307)
+  if (request.headers.get('accept')?.includes('text/html')) return new Response(null, { status: 307, headers: { Location: '/assistants' } })
   return new Response(null, { status: 405, headers: { ...CORS, Allow: 'POST, OPTIONS' } })
 }
 
