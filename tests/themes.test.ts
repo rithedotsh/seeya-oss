@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PARTY_THEMES } from '@/lib/party-ideas'
+import { PARTY_THEMES, themesFor } from '@/lib/party-ideas'
 import { ART_THEMES, artTheme, inviteColors, isTheme, themeChoices, themeOf } from '@/lib/themes'
 import { type ArtTheme, LIMITS, checkTheme } from '@/lib/themes/check'
 import { themeSvg } from '@/lib/themes/draw'
@@ -73,6 +73,12 @@ describe('choosing a theme', () => {
   it('keeps the host color for built-in themes only', () => {
     expect(inviteColors({ theme: 'confetti', accent: 'berry' }).color).toBe('#c2366b')
     expect(inviteColors({ theme: 'space-mission', accent: 'berry' }).color).toBe('#ffd23f')
+  })
+  it('keeps rainbow party last', () => {
+    expect(ART_THEMES.at(-1)?.id).toBe('rainbow-party')
+    expect(themeChoices().at(-1)).toMatchObject({ key: 'rainbow-party', bestFor: [] })
+    expect(themesFor('birthday').at(-1)?.invite).toBe('rainbow-party')
+    expect(themesFor('other').at(-1)?.invite).toBe('rainbow-party')
   })
   it('offers every party idea an invite theme that exists', () => {
     for (const idea of PARTY_THEMES) if (idea.invite) expect(isTheme(idea.invite)).toBe(true)

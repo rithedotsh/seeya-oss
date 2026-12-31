@@ -48,7 +48,7 @@ export const OCCASIONS: Occasion[] = [
       { label: 'No gifts', text: 'Come help Nina celebrate turning 5! Your kid’s company is the present, so please, no gifts. Cake at 3.' },
       { label: 'First birthday', text: 'One whole year of Sam! Stop by for lunch, cake and a very short nap schedule. Sunday from 11 to 1.' },
     ],
-    themes: ['rainbow-confetti', 'jungle-safari', 'space-mission'],
+    themes: ['jungle-safari', 'space-mission', 'rainbow-confetti'],
     game: { href: '/games/doodle-dash', title: 'Doodle Dash', body: 'One kid draws on a phone, it shows up live on the TV, and everyone shouts guesses.' },
     faq: [
       { q: 'Do parents need an account to reply?', a: 'No. They open the link in any phone browser, type their name and reply. Only you, the host, have an account.' },

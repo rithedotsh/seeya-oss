@@ -27,11 +27,20 @@ export function themeOf(key: string) {
 /** A still picture of a drawn theme, for thumbnails and anywhere a cover photo would go. */
 export const themePicture = (id: string) => `/themes/${id}/picture`
 
-/** What the invite editor shows. */
-export const themeChoices = () => [
-  ...ART_THEMES.map((t) => ({ key: t.id, label: t.name, picture: themePicture(t.id), bestFor: t.bestFor as string[] })),
-  ...Object.entries(THEMES).map(([key, t]) => ({ key, label: t.label, picture: null, bestFor: [] as string[] })),
-]
+// Rainbow party stays the very last choice, even for the birthdays it suits.
+const LAST = 'rainbow-party'
+
+/** What the invite editor shows. The picker moves themes that suit the party to the front. */
+export const themeChoices = () => {
+  const drawn = ART_THEMES.map((t) => ({
+    key: t.id,
+    label: t.name,
+    picture: themePicture(t.id) as string | null,
+    bestFor: (t.id === LAST ? [] : t.bestFor) as string[],
+  }))
+  const builtIn = Object.entries(THEMES).map(([key, t]) => ({ key, label: t.label as string, picture: null, bestFor: [] as string[] }))
+  return [...drawn.filter((t) => t.key !== LAST), ...builtIn, ...drawn.filter((t) => t.key === LAST)]
+}
 export type ThemeChoice = ReturnType<typeof themeChoices>[number]
 
 /** The colors an invite is drawn in. Drawn themes and fireworks night bring their own. */

@@ -14,7 +14,6 @@ import tacoNight from './taco-night.json'
 import underTheSea from './under-the-sea.json'
 
 export const THEME_FILES: unknown[] = [
-  rainbowParty,
   jungleSafari,
   spaceMission,
   underTheSea,
@@ -26,4 +25,5 @@ export const THEME_FILES: unknown[] = [
   harvestTable,
   gameNight,
   retroArcade,
+  rainbowParty,
 ]

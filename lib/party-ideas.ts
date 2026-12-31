@@ -27,32 +27,6 @@ export type PartyTheme = {
 export const PARTY_THEMES: PartyTheme[] = [
   // Kids' birthdays
   {
-    id: 'rainbow-confetti',
-    invite: 'rainbow-party',
-    kind: 'birthday',
-    name: 'Rainbow confetti',
-    blurb: 'Every color at once. Cheap, cheerful and impossible to get wrong.',
-    palette: ['#fff4d6', '#ff6b6b', '#4ecdc4', '#2d2a32'],
-    pattern: 'dots',
-    words: ['Bright', 'Messy fun', 'Sprinkles', 'Balloons'],
-    decor: [
-      'Balloon arch in five colors by the front door',
-      'Paper streamers twisted across the ceiling',
-      'Confetti tablecloth (kraft paper and stickers)',
-      'Number balloon for the birthday age',
-      'Photo corner with a tinsel curtain',
-    ],
-    food: [
-      { name: 'Rainbow fruit skewers', unit: 'skewers', perAdult: 1, perKid: 2 },
-      { name: 'Mini pizzas', unit: 'pieces', perAdult: 2, perKid: 2 },
-      { name: 'Sprinkle cupcakes', unit: 'cupcakes', perAdult: 1, perKid: 1.5 },
-      { name: 'Popcorn cups', unit: 'cups', perAdult: 0.5, perKid: 1 },
-      { name: 'Juice boxes', unit: 'boxes', perAdult: 0, perKid: 2 },
-    ],
-    activities: ['Balloon pop with tiny prizes inside', 'Freeze dance', 'Decorate-your-own cupcake station'],
-    tip: 'Buy one big bag of mixed balloons instead of themed packs. Half the price, same effect.',
-  },
-  {
     id: 'jungle-safari',
     invite: 'jungle-safari',
     kind: 'birthday',
@@ -420,6 +394,34 @@ export const PARTY_THEMES: PartyTheme[] = [
     ],
     activities: ['One quick game, one long game, one party game', 'Losers pick the next game', 'Teams by drawing cards'],
     tip: 'Pick finger foods that are not greasy, so the cards stay clean.',
+  },
+
+  // Kept last on purpose
+  {
+    id: 'rainbow-confetti',
+    invite: 'rainbow-party',
+    kind: 'birthday',
+    name: 'Rainbow confetti',
+    blurb: 'Every color at once. Cheap, cheerful and impossible to get wrong.',
+    palette: ['#fff4d6', '#ff6b6b', '#4ecdc4', '#2d2a32'],
+    pattern: 'dots',
+    words: ['Bright', 'Messy fun', 'Sprinkles', 'Balloons'],
+    decor: [
+      'Balloon arch in five colors by the front door',
+      'Paper streamers twisted across the ceiling',
+      'Confetti tablecloth (kraft paper and stickers)',
+      'Number balloon for the birthday age',
+      'Photo corner with a tinsel curtain',
+    ],
+    food: [
+      { name: 'Rainbow fruit skewers', unit: 'skewers', perAdult: 1, perKid: 2 },
+      { name: 'Mini pizzas', unit: 'pieces', perAdult: 2, perKid: 2 },
+      { name: 'Sprinkle cupcakes', unit: 'cupcakes', perAdult: 1, perKid: 1.5 },
+      { name: 'Popcorn cups', unit: 'cups', perAdult: 0.5, perKid: 1 },
+      { name: 'Juice boxes', unit: 'boxes', perAdult: 0, perKid: 2 },
+    ],
+    activities: ['Balloon pop with tiny prizes inside', 'Freeze dance', 'Decorate-your-own cupcake station'],
+    tip: 'Buy one big bag of mixed balloons instead of themed packs. Half the price, same effect.',
   },
 ]
 
