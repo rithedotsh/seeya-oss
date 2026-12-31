@@ -214,8 +214,10 @@ Database changes are applied when the app starts.
 
 ### Telemetry
 
-None. A self-hosted Seeya makes no calls home and has no analytics. The only outside
-services it talks to are the ones you set up, like S3, Vercel Blob or push notifications.
+None. A self-hosted Seeya has no analytics and makes no calls home. It talks to the
+services you set up, like S3, Vercel Blob, SMTP or push notifications. The only other
+request it makes is for emoji images when it draws a link preview with an emoji in the
+party name, from the jsDelivr CDN.
 
 All settings are listed in [`.env.example`](.env.example).
 
