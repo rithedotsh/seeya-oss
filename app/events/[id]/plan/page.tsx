@@ -11,12 +11,14 @@ import {
   updateBudgetItem,
 } from '@/app/actions/planning'
 import { ConfirmAction } from '@/components/confirm-action'
+import { PartyIdeas } from '@/components/party-ideas'
 import { SubmitButton } from '@/components/submit-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { db } from '@/lib/db'
 import { budgetItems, menuItems, rsvps, tasks } from '@/lib/db/schema'
-import { formatShortDate, money, summarize, todayInZone } from '@/lib/event-utils'
+import { formatShortDate, money, partsInZone, summarize, todayInZone } from '@/lib/event-utils'
+import { decorDueDate, themesFor } from '@/lib/party-ideas'
 import { getOwnedEvent, requireUser } from '@/lib/session'
 import { checkboxClass } from '@/lib/ui'
 import { cn } from '@/lib/utils'
@@ -57,6 +59,22 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
+      <details className="group flex min-w-0 flex-col gap-3 rounded-2xl bg-card p-4 sticker lg:col-span-2" open={taskList.length + menu.length < 3}>
+        <summary className="flex cursor-pointer list-none items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Party ideas</h2>
+          <span className="text-sm text-muted-foreground group-open:hidden">Themes, colors, food and decor</span>
+        </summary>
+        <p className="mt-1 mb-4 text-sm text-muted-foreground">
+          Pick a theme for colors and a feel. Add any food to the menu or decor to the to-do list with one tap.
+        </p>
+        <PartyIdeas
+          eventId={event.id}
+          themes={themesFor(event.kind)}
+          menuNames={menu.map((m) => m.name)}
+          taskTitles={taskList.map((t) => t.title)}
+          decorDue={decorDueDate(partsInZone(event.startsAt, event.timezone).day, today)}
+        />
+      </details>
       <section className="flex min-w-0 flex-col gap-3" aria-labelledby="tasks-h">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="tasks-h" className="text-lg font-semibold">
