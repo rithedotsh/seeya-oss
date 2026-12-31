@@ -43,11 +43,10 @@ New Year's, baby showers, game nights.
 | Self-host on your own server            | ✅        | ❌           | ❌             | ❌       | ✅     |
 | No ads shown to guests                  | ✅        | ❌           | ✅             | ✅       | ✅     |
 | Animated, themed invites                | ✅        | ✅           | ✅             | ✅       | ❌     |
-| Shared album, full-quality zip download | ✅        | ❌           | ❌             | ❌       | ❌     |
-| TV slideshow and party games            | ✅        | ❌           | ❌             | ❌       | ❌     |
-| Kids' ages, food and allergies per family | ✅      | ❌           | ❌             | ❌       | ❌     |
+| Shared photo album                      | ✅        | ✅           | –              | ✅       | ❌     |
+| TV slideshow and party games            | ✅        | –            | –              | –        | ❌     |
 
-<sub>Based on each product's public pages in December 2026. If something here is wrong
+<sub>Based on each product's public pages in December 2026. A dash means we found no mention of it. If something here is wrong
 or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
 and we'll fix it.</sub>
 
