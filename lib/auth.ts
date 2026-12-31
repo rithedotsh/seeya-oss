@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { pool } from '@/lib/db'
+import { features } from '@/lib/features'
 
 export const auth = betterAuth({
   database: pool,
@@ -14,6 +15,8 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
+    // FEATURE_SIGNUPS=false closes new sign-ups (existing hosts can still sign in).
+    disableSignUp: !features.signups,
   },
   trustedOrigins: [
     ...(process.env.NODE_ENV === 'development'

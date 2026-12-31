@@ -1,3 +1,4 @@
+import { features } from '@/lib/features'
 import { and, eq } from 'drizzle-orm'
 import { type NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
@@ -9,6 +10,7 @@ import { UUID } from '@/lib/form'
 // The host sees every uploaded photo, including ones waiting for review.
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string; photoId: string }> }) {
   const { id, photoId } = await ctx.params
+  if (!features.games) return new NextResponse('Not found', { status: 404 })
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user || !UUID.test(id) || !UUID.test(photoId))
     return new NextResponse('Not found', { status: 404 })

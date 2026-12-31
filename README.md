@@ -1,37 +1,106 @@
+<div align="center">
+
 # seeya!
 
-**Invites people actually reply to.** Seeya is a free, open source way to invite friends
-to a party at home: one link on WhatsApp or text, real headcounts, gentle nudges, a
-private shared photo album, and party games for the TV. No ads, no upsells sent to your
-guests, and no selling their data.
+### The open source Evite alternative
 
-Use it free at **[seeya.events](https://seeya.events)**, or run it on your own server.
+Animated invites, one-link RSVPs, a shared photo album and party games for the TV.<br>
+Self-host it for free, or use it free at **[seeya.events](https://seeya.events)**.
 
-<p>
-  <img src="docs/screenshots/invite-envelope.png" alt="An invite opening as an envelope" width="260">
-  <img src="docs/screenshots/invite-fireworks.png" alt="A New Year's invite with the Fireworks theme" width="260">
-</p>
-<img src="docs/screenshots/tv-baby-game.png" alt="The Guess Who's the Baby game on a TV" width="640">
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Build](https://img.shields.io/github/actions/workflow/status/rithesh-commits/seeya-oss/ci.yml?branch=main&label=build)](https://github.com/rithesh-commits/seeya-oss/actions/workflows/ci.yml)
+[![Self-host with Docker](https://img.shields.io/badge/self--host-Docker-2496ED?logo=docker&logoColor=white)](#quick-start)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+[![GitHub stars](https://img.shields.io/github/stars/rithesh-commits/seeya-oss?style=flat&logo=github)](https://github.com/rithesh-commits/seeya-oss/stargazers)
 
-## What it does
+[Try it](https://seeya.events) · [Watch the 1-minute demo](docs/media/demo.mp4) · [Self-host](#quick-start) · [Roadmap](#roadmap) · [Contribute](CONTRIBUTING.md)
 
-- **Invites that feel like opening a card.** Animated themes, a countdown, add to
-  calendar, maps, and a one-tap reply. Guests don't need an account or an app.
-- **Replies you can count on.** Who's coming, how many adults and kids, food
-  preferences, and a list of people to nudge, with a ready-made WhatsApp or text message.
-- **Party planning.** Tasks, a menu sized to your headcount, a budget, and a gift list
-  where guests can claim items, or a gift fund link.
-- **Shared party album.** Guests add photos and videos from their phones with a link and
-  password. Full quality, HEIC included, and you can download everything as a zip.
-- **TV slideshow and games.** Play the album on the TV, or run Guess Who's the Baby:
-  guests upload childhood photos, everyone guesses on their phone, and the TV does the
-  big reveal.
-- **Private by design.** Album pages aren't indexed by search engines, there are no
-  tracking cookies, and self-hosted installs have no analytics at all.
+<a href="docs/media/demo.mp4"><img src="docs/media/hero.gif" alt="A guest opens an animated invite and replies, guests share photos, and the TV runs a slideshow and a baby photo game" width="800"></a>
 
-## Run it yourself
+</div>
 
-### With Docker (recommended)
+## Why Seeya
+
+Party invite sites make money from your guests. Free invites come with ads, upsells
+and "premium" envelopes, and your guest list is the product. Seeya is a party invite
+app you can read, change and run yourself, built for parties at home: birthdays,
+New Year's, baby showers, game nights.
+
+- **Guests just tap a link.** No app, no account, no password. It works in WhatsApp,
+  iMessage and any text app.
+- **Hosts get real numbers.** Adults, kids and their ages, food preferences, allergies,
+  and a list of who still hasn't replied, with a ready-made nudge message.
+- **The party keeps going after the invite.** A shared album for everyone's photos, a
+  TV slideshow, and a baby photo guessing game played on everyone's phones.
+- **Your guests' data stays yours.** No ads, no tracking cookies, no data sales. A
+  self-hosted install sends nothing to us or anyone else.
+
+### How it compares
+
+|                                         | **Seeya** | Evite (free) | Paperless Post | Partiful | Gathio |
+| --------------------------------------- | :-------: | :----------: | :------------: | :------: | :----: |
+| Open source                             | ✅        | ❌           | ❌             | ❌       | ✅     |
+| Self-host on your own server            | ✅        | ❌           | ❌             | ❌       | ✅     |
+| No ads shown to guests                  | ✅        | ❌           | ✅             | ✅       | ✅     |
+| Animated, themed invites                | ✅        | ✅           | ✅             | ✅       | ❌     |
+| Shared album, full-quality zip download | ✅        | ❌           | ❌             | ❌       | ❌     |
+| TV slideshow and party games            | ✅        | ❌           | ❌             | ❌       | ❌     |
+| Kids' ages, food and allergies per family | ✅      | ❌           | ❌             | ❌       | ❌     |
+
+<sub>Based on each product's public pages in December 2026. If something here is wrong
+or out of date, please [open an issue](https://github.com/rithesh-commits/seeya-oss/issues/new/choose)
+and we'll fix it.</sub>
+
+## Features
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<img src="docs/media/invite-open.jpg" alt="An opened invite with a cover photo, the party name and the date">
+<h4>Invites people open</h4>
+An envelope that opens, animated themes, a live countdown, add to calendar, maps and a
+gift list or gift fund.
+</td>
+<td width="33%" valign="top">
+<img src="docs/media/rsvp.jpg" alt="The reply form with Going, Maybe and Can't go buttons">
+<h4>One-tap replies</h4>
+Going, maybe or can't go, how many adults and kids, food and allergies. Guests can change
+their reply any time from their own link.
+</td>
+<td width="33%" valign="top">
+<img src="docs/media/invite-envelope.jpg" alt="A sealed envelope that says the hosts sent you something">
+<h4>Made for group chats</h4>
+One link for the whole group, or a personal link for each family. Rich previews in
+WhatsApp and iMessage.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/media/dashboard-replies.jpg" alt="The host dashboard with counts of adults, kids, maybes and people still to reply">
+<h4>Every reply in one place</h4>
+Live counts, filters for kids and allergies, CSV export, and guests you add yourself
+after a phone call.
+</td>
+<td valign="top">
+<img src="docs/media/tv-slideshow.jpg" alt="A party photo full screen on a TV">
+<h4>Shared album and slideshow</h4>
+Guests add photos and videos with a link and password, HEIC included. Download it all as a
+zip, or play it on the TV.
+</td>
+<td valign="top">
+<img src="docs/media/tv-baby-game.jpg" alt="Eight illustrated baby photos on a TV under the title Meet the babies">
+<h4>Party games on the TV</h4>
+Guess Who's the Baby: guests upload childhood photos, everyone guesses on their phone,
+and the TV does the big reveal.
+</td>
+</tr>
+</table>
+
+There's also party planning (tasks, a menu sized to your headcount, a budget), push
+notifications when someone replies, one-tap WhatsApp reminders, and animated themes
+in your choice of colors.
+
+## Quick start
 
 You need Docker and about 1 GB of memory.
 
@@ -39,44 +108,110 @@ You need Docker and about 1 GB of memory.
 git clone https://github.com/rithesh-commits/seeya-oss.git
 cd seeya-oss
 cp .env.example .env
-# Edit .env: set BETTER_AUTH_SECRET (openssl rand -base64 32) and SITE_URL
+# In .env, set BETTER_AUTH_SECRET (run: openssl rand -base64 32) and SITE_URL
 docker compose up -d
 ```
 
-Open http://localhost:3000 and create your host account. Postgres runs alongside the
-app, the tables are created on first start, and everything is kept in two Docker
-volumes: `pgdata` (the database) and `uploads` (album photos and videos). Back those up
-to keep everything safe.
+Open http://localhost:3000 and create your host account. Postgres runs next to the app,
+and the tables are created on first start.
 
-To put it on the internet, point a domain at the server and run a reverse proxy with
-HTTPS in front of port 3000 (Caddy is the easiest). Set `SITE_URL` to that
-address.
+**Want to click around first?** Load a made-up demo party, with guests, replies, an album
+and a baby photo game:
 
-### On Vercel
+```bash
+docker compose exec app node scripts/seed-demo.mjs
+```
+
+Then sign in as `demo@seeya.local` with the password `demo-party-2027`. Every name and
+photo in it is invented.
+
+### Or deploy to Vercel
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frithesh-commits%2Fseeya-oss&env=DATABASE_URL,BETTER_AUTH_SECRET,CONTACT_EMAIL&envDescription=A%20Postgres%20URL%20(Neon%20works%20well)%2C%20a%20random%20secret%2C%20and%20the%20email%20shown%20on%20your%20privacy%20page&envLink=https%3A%2F%2Fgithub.com%2Frithesh-commits%2Fseeya-oss%2Fblob%2Fmain%2F.env.example&project-name=seeya&repository-name=seeya)
 
 You'll need a Postgres database (a free [Neon](https://neon.tech) one is fine) and a
-Vercel Blob store for photos. The tables are created automatically on each deploy.
+[Vercel Blob](https://vercel.com/docs/vercel-blob) store for photos. The tables are
+created on every deploy.
 
-### For development
+## Self-hosting guide
+
+### Putting it on the internet
+
+Point a domain at your server, set `SITE_URL` to that address, and put a reverse proxy
+with HTTPS in front of port 3000. With [Caddy](https://caddyserver.com), the whole
+config is:
+
+```
+party.example.com {
+	reverse_proxy localhost:3000
+	request_body {
+		max_size 600MB
+	}
+}
+```
+
+With nginx, add `client_max_body_size 600m;` and pass `X-Forwarded-For`, so the album's
+password lockout counts tries per guest, not per proxy.
+
+`SITE_URL` is baked into the build, so after changing it run `docker compose up -d --build`.
+
+### Photo storage
+
+| Setting                                | What it does                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| `ALBUM_LOCAL_FILES=1` (Docker default) | Keeps album photos and videos on the server's disk, in the `uploads` volume. |
+| `BLOB_READ_WRITE_TOKEN`                | Uses Vercel Blob instead. Works from any host, not only Vercel.              |
+
+Right now, uploading invite cover photos and baby game photos needs Vercel Blob. Local
+disk and S3-compatible storage for everything is [on the roadmap](#roadmap) and in
+progress.
+
+### Feature flags
+
+Every feature is on by default. Turn one off with an environment variable, and its
+pages, links and API routes go away.
+
+| Variable              | Turns off                                             |
+| --------------------- | ----------------------------------------------------- |
+| `FEATURE_ALBUM=off`   | The shared album and the TV slideshow                 |
+| `FEATURE_GAMES=off`   | The baby photo game and its TV screens                |
+| `FEATURE_SIGNUPS=off` | New host sign-ups (for a private, family-only server) |
+
+### Backups and upgrades
+
+Everything lives in two Docker volumes: `pgdata` (the database) and `uploads` (photos
+and videos). Back up both, for example with
+`docker compose exec db pg_dump -U seeya seeya > seeya.sql` and a copy of the `uploads`
+volume.
+
+To upgrade:
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Database changes are applied when the app starts.
+
+### Telemetry
+
+None. A self-hosted Seeya makes no calls home and has no analytics. The only outside
+services it talks to are the ones you set up, like Vercel Blob or push notifications.
+
+All settings are listed in [`.env.example`](.env.example).
+
+## Development
 
 ```bash
 pnpm install
 cp .env.example .env.local   # point DATABASE_URL at a local Postgres
 pnpm db:setup
 pnpm dev
+pnpm db:seed                 # optional: the demo party
 ```
 
-In development, album uploads are saved to `.album-local/` so you don't need a Blob
-store. All settings are listed in [`.env.example`](.env.example).
-
-### Photo storage
-
-The shared album can keep files on the server's disk (`ALBUM_LOCAL_FILES=1`) or in
-[Vercel Blob](https://vercel.com/docs/vercel-blob), which works from any host.
-Invite cover photos and the baby photo game currently need Vercel Blob
-(`BLOB_READ_WRITE_TOKEN`). Support for S3-compatible storage is a welcome contribution.
+In development, album uploads are saved to `.album-local/`, so you don't need a Blob
+store. Built with Next.js, React, Tailwind CSS, Postgres with Drizzle, and Better Auth.
 
 ## Free and paid
 
@@ -84,16 +219,41 @@ Seeya is **open core**. Everything guests touch, including invites, replies, the
 the slideshow and the games, is open source under the AGPL and free on seeya.events.
 
 A few extras that cost real money to run or matter mostly to businesses live in
-[`/ee`](ee/README.md) under a separate commercial license, and power the paid plans on
-seeya.events. Today that's text-message confirmations. Planned: custom domains, more
-storage, removing the Seeya branding, co-hosts and planner accounts. The free edition
-never needs anything in `/ee`.
+[`/ee`](ee/README.md) under a separate commercial license. They pay for the hosted
+version. Today that's text-message confirmations. Planned: custom domains, more
+storage, removing the Seeya branding, co-hosts and planner accounts.
+
+**Our promise:** we will never move a feature that is open source today into `/ee`, and
+the free edition will never need anything in `/ee` to work.
+
+## Roadmap
+
+- [ ] Local disk and S3-compatible storage for every upload
+- [ ] Password reset by email
+- [ ] A published Docker image and a health check endpoint
+- [ ] More TV games (trivia, "who said it", photo bingo)
+- [ ] More invite themes, including ones from the community
+- [ ] Translations
+- [ ] One-click deploys for Railway, Render and Fly.io
+
+Have an idea? [Open a feature request](https://github.com/rithesh-commits/seeya-oss/issues/new/choose).
 
 ## Contributing
 
-New invite themes, party games, accessibility improvements and bug fixes are all welcome. See
-[CONTRIBUTING.md](CONTRIBUTING.md). Every pull request needs the
-[Contributor License Agreement](CLA.md) box ticked.
+New invite themes, party games, translations, accessibility fixes and bug reports are
+all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues labeled
+[`good first issue`](https://github.com/rithesh-commits/seeya-oss/labels/good%20first%20issue).
+
+Pull requests need the [Contributor License Agreement](CLA.md) box ticked. You keep the
+copyright to your work. The CLA only lets the project also offer the code under the
+commercial license that pays for the hosted version.
+
+Please read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem,
+see [SECURITY.md](SECURITY.md).
+
+## Star history
+
+[![Star history chart](https://api.star-history.com/svg?repos=rithesh-commits/seeya-oss&type=Date)](https://star-history.com/#rithesh-commits/seeya-oss&Date)
 
 ## License
 

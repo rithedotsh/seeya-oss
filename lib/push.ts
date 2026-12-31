@@ -15,7 +15,7 @@ function configure() {
   const privateKey = process.env.VAPID_PRIVATE_KEY
   if (!publicKey || !privateKey) return false
   if (!configured) {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:hello@seeya.events', publicKey, privateKey)
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || (process.env.CONTACT_EMAIL ? `mailto:${process.env.CONTACT_EMAIL}` : 'mailto:hello@seeya.events'), publicKey, privateKey)
     configured = true
   }
   return true

@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a new theme, game or feature.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would make your party easier?
+      description: Tell us about the party and what got in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could Seeya help? Sketches and examples from other apps are welcome.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Invites and themes
+        - Replies and guest list
+        - Party planning
+        - Album and slideshow
+        - TV games
+        - Self-hosting
+        - Something else
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to open a pull request for this

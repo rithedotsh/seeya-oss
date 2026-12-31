@@ -1,10 +1,18 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
 
-// Contact shown on the privacy and terms pages.
-// Self-hosting? Set CONTACT_EMAIL to your own address.
-export const CONTACT_EMAIL =
-  process.env.CONTACT_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'flowstateworks@gmail.com'
+// Contact shown on the privacy and terms pages. Self-hosting? Set CONTACT_EMAIL to your own address.
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || ''
+
+/** A mailto link to this server's operator, or plain words when no contact is set. */
+export function ContactLink() {
+  if (!CONTACT_EMAIL) return <>the person who runs this server</>
+  return (
+    <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>
+      {CONTACT_EMAIL}
+    </a>
+  )
+}
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (

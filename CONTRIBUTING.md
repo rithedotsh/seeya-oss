@@ -7,7 +7,12 @@ welcome.
 ## Getting set up
 
 See [Run it yourself](README.md#run-it-yourself) in the README. The quickest start is
-`docker compose up`, or `pnpm install && pnpm dev` with a local Postgres.
+`docker compose up`, or `pnpm install && pnpm dev` with a local Postgres. Run
+`pnpm db:seed` to fill it with a made-up demo party, so you have guests, photos and a
+game to click through.
+
+Before you open a pull request, run `pnpm exec tsc --noEmit` and `pnpm build`. CI runs
+the same checks.
 
 ## Good first contributions
 
@@ -17,6 +22,8 @@ See [Run it yourself](README.md#run-it-yourself) in the README. The quickest sta
 - **Accessibility fixes and bug reports.**
 
 ## Rules of the road
+
+- Be kind. Everyone here follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - Never commit real guest data: names, phone numbers, photos, or database backups.
   Use made-up names and generated images in screenshots and tests.

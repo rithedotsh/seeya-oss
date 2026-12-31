@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CONTACT_EMAIL, LegalPage } from '@/components/legal/legal-page'
+import { ContactLink, LegalPage } from '@/components/legal/legal-page'
 
 // Read CONTACT_EMAIL when the page is served, so a self-hosted image can set it at run time.
 export const dynamic = 'force-dynamic'
@@ -24,7 +24,7 @@ export default function TermsPage() {
           <li>When you enter your mobile number and send a reply to an invitation, you agree to receive text messages about that event: a confirmation with a link to change your reply, and occasional reminders or updates from the host.</li>
           <li>Message frequency varies, usually 1 to 5 messages per event.</li>
           <li>Message and data rates may apply.</li>
-          <li>Reply STOP to cancel at any time. Reply HELP for help, or email <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</li>
+          <li>Reply STOP to cancel at any time. Reply HELP for help, or email <ContactLink />.</li>
           <li>Carriers are not liable for delayed or undelivered messages.</li>
         </ul>
       </section>
@@ -37,7 +37,7 @@ export default function TermsPage() {
       <section className="flex flex-col gap-2">
         <h2>Contact</h2>
         <p>
-          Questions? Email <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          Questions? Email <ContactLink />.
         </p>
       </section>
     </LegalPage>

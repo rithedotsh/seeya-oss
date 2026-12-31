@@ -9,7 +9,8 @@
     "start": "next start",
     "backup": "node --no-warnings --env-file=.env.local scripts/backup-db.mjs",
     "db:setup": "node --no-warnings scripts/migrate.mjs",
-    "vercel-build": "node --no-warnings scripts/migrate.mjs --on-build && next build"
+    "vercel-build": "node --no-warnings scripts/migrate.mjs --on-build && next build",
+    "db:seed": "node --no-warnings scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

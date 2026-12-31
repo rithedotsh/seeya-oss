@@ -34,6 +34,9 @@ COPY --from=build --chown=seeya:seeya /app/public ./public
 COPY --from=build --chown=seeya:seeya /app/assets ./assets
 COPY --from=build --chown=seeya:seeya /app/db ./db
 COPY --from=build --chown=seeya:seeya /app/scripts/migrate.mjs ./scripts/migrate.mjs
+# Optional demo party: docker compose exec app node scripts/seed-demo.mjs
+COPY --from=build --chown=seeya:seeya /app/scripts/seed-demo.mjs ./scripts/seed-demo.mjs
+COPY --from=build --chown=seeya:seeya /app/scripts/demo ./scripts/demo
 USER seeya
 VOLUME /data
 EXPOSE 3000

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ChevronLeft, ExternalLink } from 'lucide-react'
 import { EventTabs } from '@/components/event-tabs'
 import { Button } from '@/components/ui/button'
+import { features } from '@/lib/features'
 import { accentOf, formatDay, formatTimeRange } from '@/lib/event-utils'
 import { getOwnedEvent, requireUser } from '@/lib/session'
 
@@ -57,7 +58,7 @@ export default async function EventLayout({
           View invite
         </Button>
       </div>
-      <EventTabs id={event.id} />
+      <EventTabs id={event.id} shown={{ album: features.album, games: features.games }} />
       {children}
     </div>
   )

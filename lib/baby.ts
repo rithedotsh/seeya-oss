@@ -10,6 +10,7 @@ import {
   type BabyGuessRow,
   type BabyPhotoRow,
 } from '@/lib/db/schema'
+import { features } from '@/lib/features'
 import { makeToken } from '@/lib/form'
 
 export const MAX_BABY_PHOTOS = 200
@@ -114,6 +115,7 @@ export async function getOrCreateGame(eventId: string, userId: string, deadline:
 }
 
 export async function findGame(kind: 'upload' | 'play', token: string) {
+  if (!features.games) return null
   if (!/^[\w-]{8,40}$/.test(token)) return null
   await ensureBabyTables()
   const col = kind === 'upload' ? babyGames.uploadToken : babyGames.playToken

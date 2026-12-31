@@ -9,6 +9,7 @@ import { db, pool } from '@/lib/db'
 import { albumItems, albums, albumSlideshows, type AlbumItemRow, type AlbumRow } from '@/lib/db/schema'
 import { fileKey } from '@/lib/album-media'
 import { makeToken } from '@/lib/form'
+import { features } from '@/lib/features'
 import { getSession } from '@/lib/session'
 
 export const MAX_ALBUM_ITEMS = 3000
@@ -110,6 +111,7 @@ export async function getOrCreateAlbum(eventId: string, userId: string) {
 }
 
 export async function findAlbum(token: string) {
+  if (!features.album) return null
   if (!/^[\w-]{20,40}$/.test(token)) return null
   await ensureAlbumTables()
   const [album] = await db.select().from(albums).where(eq(albums.token, token)).limit(1)
@@ -226,8 +228,12 @@ export function safeFileName(name: string, fallback: string) {
 const TRY_WINDOW_MIN = 15
 const MAX_FAILS = 8
 
+// Which client IP to count failed tries against. On Vercel the platform sets X-Forwarded-For.
+// Elsewhere, a reverse proxy (Caddy, nginx) appends the real client IP as the last entry, so we
+// use the right-most value: anything earlier in the header could be typed by the client.
 export function ipKeyOf(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown'
+  const hops = (request.headers.get('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const ip = (process.env.VERCEL ? hops[0] : hops.at(-1)) || request.headers.get('x-real-ip') || 'unknown'
   return hashKey(ip)
 }
 

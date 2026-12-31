@@ -36,7 +36,7 @@ export type PinState = { ok: boolean; message: string } | null
 export async function savePin(eventId: string, _prev: PinState, formData: FormData): Promise<PinState> {
   const album = await ownedAlbum(eventId)
   const pin = cleanPin(str(formData, 'pin', 60))
-  if (pin.length < 4) return { ok: false, message: 'Use at least 4 characters.' }
+  if (pin.length < 6) return { ok: false, message: 'Use at least 6 characters.' }
   if (pin.toLowerCase() === album.pin.toLowerCase()) return { ok: true, message: 'That is already the password.' }
   // A new password signs everyone out, so people who only had the old one lose access.
   await db.update(albums).set({ pin, accessKey: makeToken(18) }).where(eq(albums.id, album.id))

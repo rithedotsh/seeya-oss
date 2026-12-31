@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CONTACT_EMAIL, LegalPage } from '@/components/legal/legal-page'
+import { ContactLink, LegalPage } from '@/components/legal/legal-page'
 
 // Read CONTACT_EMAIL when the page is served, so a self-hosted image can set it at run time.
 export const dynamic = 'force-dynamic'
@@ -40,14 +40,15 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-2">
         <h2>Who processes data for us</h2>
         <p>
-          We use service providers to run Seeya: Vercel (hosting), Neon (database) and Twilio (text messages).
-          They process data only to provide these services to us.
+          {process.env.LEGAL_PROVIDERS
+            ? `We use service providers to run this service: ${process.env.LEGAL_PROVIDERS}. They process data only to provide these services to us.`
+            : 'This server is run by its operator, who chooses where its data is stored. Nothing is sent to the Seeya project.'}
         </p>
       </section>
       <section className="flex flex-col gap-2">
         <h2>Deleting your information</h2>
         <p>
-          Ask the host to remove your reply, or email us at <a className="underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> and we’ll delete it.
+          Ask the host to remove your reply, or email us at <ContactLink /> and we’ll delete it.
         </p>
       </section>
     </LegalPage>

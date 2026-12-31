@@ -122,7 +122,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="add-name">Name</Label>
-              <Input id="add-name" name="name" placeholder="Rushi" required maxLength={80} />
+              <Input id="add-name" name="name" placeholder="Taylor" required maxLength={80} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">

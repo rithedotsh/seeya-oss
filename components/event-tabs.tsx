@@ -5,19 +5,23 @@ import { usePathname } from 'next/navigation'
 import { Baby, Camera, PenLine, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-function useTabs(id: string) {
+type Shown = { album: boolean; games: boolean }
+
+function useTabs(id: string, shown: Shown) {
   const pathname = usePathname()
   const base = `/events/${id}`
   return [
     { href: base, label: 'Replies', icon: Users },
-    { href: `${base}/game`, label: 'Game', icon: Baby },
-    { href: `${base}/album`, label: 'Album', icon: Camera },
+    shown.games && { href: `${base}/game`, label: 'Game', icon: Baby },
+    shown.album && { href: `${base}/album`, label: 'Album', icon: Camera },
     { href: `${base}/edit`, label: 'Invite', icon: PenLine },
-  ].map((t) => ({ ...t, active: pathname === t.href }))
+  ]
+    .filter((t) => !!t)
+    .map((t) => ({ ...t, active: pathname === t.href }))
 }
 
-export function EventTabs({ id }: { id: string }) {
-  const tabs = useTabs(id)
+export function EventTabs({ id, shown }: { id: string; shown: Shown }) {
+  const tabs = useTabs(id, shown)
   return (
     <>
       <nav aria-label="Event sections" className="hidden sm:block">
@@ -46,7 +50,7 @@ export function EventTabs({ id }: { id: string }) {
         aria-label="Event sections"
         className="fixed inset-x-3 bottom-3 z-40 rounded-3xl bg-card pb-safe-0 sticker sm:hidden"
       >
-        <ul className="grid grid-cols-4 p-1">
+        <ul className="grid p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
           {tabs.map((t) => (
             <li key={t.href}>
               <Link

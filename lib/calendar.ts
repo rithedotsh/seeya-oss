@@ -48,7 +48,7 @@ export function buildIcs(event: CalendarEvent, link: string, showAddress: boolea
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${event.id}@seeya.events`,
+    `UID:${event.id}@${uidDomain()}`,
     `DTSTAMP:${stamp(event.updatedAt)}`,
     `DTSTART:${stamp(event.startsAt)}`,
     `DTEND:${stamp(endOf(event))}`,
@@ -87,4 +87,13 @@ export function googleCalendarUrl(
   const location = locationOf(event, showAddress)
   if (location) params.set('location', location)
   return `https://calendar.google.com/calendar/render?${params.toString()}`
+}
+
+// Calendar apps match events by UID, so it must stay the same for an install once invites are out.
+function uidDomain() {
+  try {
+    return process.env.SITE_URL ? new URL(process.env.SITE_URL).hostname : 'seeya.events'
+  } catch {
+    return 'seeya.events'
+  }
 }
