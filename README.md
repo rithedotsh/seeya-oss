@@ -294,9 +294,10 @@ For example, in a crontab:
 
 ### Text messages (optional)
 
-Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` to text guests a
-confirmation with their reply link, if they tick the box for it. Twilio bills you for each
-message. Texts only go to US and Canadian numbers for now.
+Set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM_NUMBER` to text guests who leave
+their mobile number a confirmation with their reply link. The form tells them so. Twilio bills you
+for each message, and Seeya has daily limits per number, party and network. Texts only go to US
+and Canadian numbers for now.
 
 ### Guest emails and the demo party
 
