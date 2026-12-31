@@ -2,6 +2,13 @@
 
 All notable changes to Seeya are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
+- The Seeya logo in the README.
+
 ## [1.0.0] - 2026-12-31
 
 The first open source release.
@@ -21,7 +28,6 @@ The first open source release.
 - Password reset by email over SMTP.
 - `SITE_URL` read at runtime, and a `/api/health` endpoint for uptime checks.
 - Unit tests, ESLint and CI.
-- Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
 - Feature flags: `FEATURE_ALBUM`, `FEATURE_GAMES` and `FEATURE_SIGNUPS`.
 - A demo party seed (`pnpm db:seed`) with made-up guests and generated photos.
 - Open core split: text-message confirmations live in `/ee` under a commercial license.
