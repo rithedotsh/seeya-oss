@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { events, gifts, inviteComments, rsvps, user } from '@/lib/db/schema'
 import { DEMO_SLUG, DEMO_USER_ID } from '@/lib/demo'
@@ -34,6 +34,19 @@ const COMMENTS: { name: string; body: string; byHost?: boolean; hoursAgo: number
 ]
 
 const GIFTS = ['Vinyl record (anything 70s)', 'Board game for game night', 'Plant for the balcony', 'A good bottle of olive oil']
+
+/** True when the demo party is missing or still holds an older version of the sample data. */
+export async function demoNeedsSeed() {
+  const [demo] = await db.select({ id: events.id, userId: events.userId }).from(events).where(eq(events.slug, DEMO_SLUG)).limit(1)
+  if (!demo) return true
+  if (demo.userId !== DEMO_USER_ID) return false
+  const [seeded] = await db
+    .select({ id: rsvps.id })
+    .from(rsvps)
+    .where(and(eq(rsvps.eventId, demo.id), eq(rsvps.name, GUESTS[0].name)))
+    .limit(1)
+  return !seeded
+}
 
 /** Creates the demo party if it's missing, or resets it to the sample data. */
 export async function resetDemo(now = new Date()) {
