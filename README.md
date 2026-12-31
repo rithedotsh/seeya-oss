@@ -126,6 +126,11 @@ guests upload childhood photos and the TV does the big reveal.
 </tr>
 </table>
 
+**16 animated themes to pick from**, 12 of them drawn from a single file each, so
+[adding your own](themes/README.md) takes no code:
+
+<img src="docs/screenshots/invite-themes.jpg" alt="Twelve invites, each with a different drawn theme: rainbow, jungle, space, sea, moon and clouds, garden tea, tacos, candlelit supper, winter cabin, harvest, game night and arcade" width="800">
+
 There's also party planning (tasks, a menu sized to your headcount, a budget, theme ideas
 and an optional AI planner on the host's own Claude key), private messages between
 a guest and the host, push notifications when someone replies, one-tap WhatsApp reminders, and animated themes
@@ -345,7 +350,7 @@ text message accounts. Every feature on seeya.events is free today too.
 - [x] A published Docker image and a health check endpoint
 - [x] Seeya Games: trivia, a write-and-vote game, Most Likely To, a clue game and live drawing
 - [x] More games and question packs: Who Said It, Photo Bingo and more packs for the rest
-- [ ] More invite themes, including ones from the community
+- [x] More invite themes, and a way for anyone to add one ([guide](themes/README.md))
 - [ ] Translations
 - [ ] One-click deploys for Railway, Render and Fly.io
 
@@ -354,7 +359,8 @@ Have an idea? [Open a feature request](https://github.com/rithedotsh/seeya-oss/i
 ## Contributing
 
 New invite themes, party games, translations, accessibility fixes and bug reports are
-all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues labeled
+all welcome. An invite theme is the easiest start: one file of shapes and colors, no code
+([how to draw one](themes/README.md)). For the rest, see [CONTRIBUTING.md](CONTRIBUTING.md) and issues labeled
 [`good first issue`](https://github.com/rithedotsh/seeya-oss/labels/good%20first%20issue).
 
 Pull requests need the [Contributor License Agreement](CLA.md) box ticked. You keep the

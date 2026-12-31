@@ -82,6 +82,7 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
         <PartyIdeas
           brief={brief}
           eventId={event.id}
+          inviteTheme={event.theme}
           themes={themesFor(event.kind)}
           menuNames={menu.map((m) => m.name)}
           taskTitles={taskList.map((t) => t.title)}

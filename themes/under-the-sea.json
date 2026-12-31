@@ -1,0 +1,101 @@
+{
+  "id": "under-the-sea",
+  "name": "Under the sea",
+  "blurb": "A friendly whale, drifting jellyfish and bubbles all the way up.",
+  "author": "rithedotsh",
+  "bestFor": ["birthday", "shower"],
+  "colors": {
+    "page": "#e6f7f8",
+    "card": "#ffffff",
+    "ink": "#0c3350",
+    "muted": "#446680",
+    "main": "#0b7285",
+    "onMain": "#ffffff",
+    "soft": "#cdeff0",
+    "accent": "#ff8a70"
+  },
+  "sky": ["#8eeae4", "#3fbfd3", "#1787b5", "#0d5488"],
+  "parts": {
+    "weed": [
+      { "path": "M0 0C-22 -30 22 -60 0 -95S18 -150 4 -180", "stroke": "#1f9d7a", "strokeWidth": 13 }
+    ],
+    "weed-light": [
+      { "path": "M0 0C18 -26 -18 -50 2 -80S-12 -124 0 -146", "stroke": "#4fc78d", "strokeWidth": 10 }
+    ],
+    "coral": [
+      { "path": "M0 0V-52M0 -22Q-26 -26 -26 -56M0 -14Q24 -20 26 -46M-26 -40Q-40 -42 -40 -58M0 -40Q14 -46 14 -66", "stroke": "#ff8a70", "strokeWidth": 12 }
+    ],
+    "fish": [
+      { "path": "M-26 0L-48 -16V16Z", "fill": "#ff9f43" },
+      { "ellipse": [0, 0, 32, 20], "fill": "#ffb84d" },
+      { "path": "M-4 -19.8Q8 0 -4 19.8L-13 18Q-2 0 -13 -18Z", "fill": "#ffffff" },
+      { "circle": [16, -5, 4], "fill": "#0c3350" },
+      { "path": "M-6 -18Q4 -32 14 -16Z", "fill": "#ff9f43" }
+    ],
+    "jelly": [
+      { "path": "M-18 10Q-26 34 -16 52T-20 84M-6 12Q-12 38 -4 58T-6 92M6 12Q14 38 4 60T8 92M18 10Q26 32 16 52T22 82", "stroke": "#ffc2dd", "strokeWidth": 4, "opacity": 0.85 },
+      { "path": "M-32 14C-34 -44 34 -44 32 14Q24 22 16 14Q8 22 0 14Q-8 22 -16 14Q-24 22 -32 14Z", "fill": "#ff9ec7" },
+      { "ellipse": [-10, -14, 8, 11], "fill": "#ffffff", "opacity": 0.4 },
+      { "circle": [-9, 2, 2.6], "fill": "#0c3350" },
+      { "circle": [9, 2, 2.6], "fill": "#0c3350" },
+      { "path": "M-4 7q4 4 8 0", "stroke": "#0c3350", "strokeWidth": 2.2 }
+    ]
+  },
+  "scene": [
+    { "path": "M60 -40L-60 520H40L130 -40ZM190 -40L150 560H250L250 -40ZM320 -40L370 520H470L390 -40Z", "fill": "#ffffff", "opacity": 0.13 },
+    { "path": "M-60 470Q40 410 150 450T470 430V720H-60Z", "fill": "#0f6d9c", "opacity": 0.65 },
+    { "use": "jelly", "at": [330, 130], "scale": 0.95, "motion": "bob" },
+    { "use": "jelly", "at": [62, 118], "scale": 0.62, "motion": "bob" },
+    {
+      "at": [196, 300],
+      "motion": "bob",
+      "group": [
+        { "path": "M34 -78Q30 -104 10 -110M34 -78Q38 -106 60 -110", "stroke": "#dff8ff", "strokeWidth": 7 },
+        { "circle": [8, -112, 6], "fill": "#dff8ff" },
+        { "circle": [62, -112, 6], "fill": "#dff8ff" },
+        { "path": "M-104 -6C-128 -14 -138 -36 -134 -58C-120 -56 -108 -48 -102 -36C-94 -50 -78 -56 -66 -52C-68 -32 -76 -14 -92 -4Z", "fill": "#2f6fb5" },
+        { "path": "M-108 -14C-84 14 -60 -62 30 -70C98 -72 122 -26 116 14C110 58 62 78 6 72C-58 66 -96 34 -108 -14Z", "fill": "#3f86d1" },
+        { "path": "M116 10C108 58 60 78 6 72C-34 68 -64 54 -84 32C-30 52 46 46 116 10Z", "fill": "#dff1fb" },
+        { "path": "M-14 52Q14 58 40 54M-4 64Q20 69 44 64M60 46Q80 42 94 34", "stroke": "#a9cfe8", "strokeWidth": 3 },
+        { "path": "M14 40C12 66 -10 84 -30 82C-28 62 -14 44 -4 38Z", "fill": "#2f6fb5" },
+        { "circle": [74, -8, 6], "fill": "#0c2a45" },
+        { "circle": [76.4, -10.2, 2.1], "fill": "#ffffff" },
+        { "circle": [58, 8, 8], "fill": "#ff9eb0", "opacity": 0.65 },
+        { "path": "M84 12Q96 14 104 4", "stroke": "#0c2a45", "strokeWidth": 3.4 }
+      ]
+    },
+    { "use": "fish", "at": [322, 404], "scale": 0.8, "flip": true, "motion": "glide" },
+    { "use": "fish", "at": [64, 420], "scale": 0.6, "motion": "glide" },
+    { "use": "weed", "at": [22, 570], "motion": "sway" },
+    { "use": "weed-light", "at": [52, 580], "motion": "sway" },
+    { "use": "weed", "at": [380, 570], "flip": true, "motion": "sway" },
+    { "use": "weed-light", "at": [350, 580], "motion": "sway" },
+    { "use": "coral", "at": [106, 560], "scale": 1.05 },
+    { "use": "coral", "at": [296, 556], "scale": 0.85, "flip": true },
+    { "path": "M-60 560Q80 520 220 548T470 535V720H-60Z", "fill": "#f0d9a0" },
+    { "path": "M-60 610Q100 575 260 600T470 590V720H-60Z", "fill": "#e2c17f" },
+    { "path": "M170 559L173.5 567.1L182.4 568L175.7 573.9L177.6 582.5L170 578L162.4 582.5L164.3 573.9L157.6 568L166.5 567.1Z", "fill": "#ff8a70" }
+  ],
+  "floaters": [
+    {
+      "motion": "rise",
+      "count": 14,
+      "size": [10, 34],
+      "shapes": [
+        { "circle": [50, 50, 46], "fill": "#ffffff", "opacity": 0.28 },
+        { "circle": [50, 50, 45], "stroke": "#ffffff", "strokeWidth": 5, "opacity": 0.8 },
+        { "ellipse": [34, 32, 9, 13], "fill": "#ffffff", "opacity": 0.9 }
+      ]
+    },
+    {
+      "motion": "fly",
+      "count": 4,
+      "size": [24, 36],
+      "shapes": [
+        { "path": "M22 50L2 32V68Z", "fill": "#ff7a5c" },
+        { "ellipse": [54, 50, 36, 22], "fill": "#ff9a7a" },
+        { "circle": [74, 44, 5], "fill": "#0c3350" }
+      ]
+    }
+  ]
+}

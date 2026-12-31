@@ -1,0 +1,109 @@
+{
+  "id": "space-mission",
+  "name": "Space mission",
+  "blurb": "A little rocket, a ringed planet and a sky full of stars.",
+  "author": "rithedotsh",
+  "bestFor": ["birthday"],
+  "dark": true,
+  "colors": {
+    "page": "#12103a",
+    "card": "#1d1a52",
+    "ink": "#f5f3ff",
+    "muted": "#b9b3e6",
+    "main": "#ffd23f",
+    "onMain": "#1a1440",
+    "soft": "#2a2570",
+    "accent": "#ff7ab8"
+  },
+  "sky": ["#0a0828", "#1b1454", "#43278c", "#8a4bb0"],
+  "parts": {
+    "dust": [
+      { "circle": [20, 30, 1.6], "fill": "#ffffff" },
+      { "circle": [90, 70, 1.2], "fill": "#ffffff", "opacity": 0.7 },
+      { "circle": [150, 16, 1.4], "fill": "#ffe9a8" },
+      { "circle": [210, 96, 1.8], "fill": "#ffffff" },
+      { "circle": [280, 40, 1.1], "fill": "#ffffff", "opacity": 0.7 },
+      { "circle": [340, 84, 1.6], "fill": "#bfe6ff" },
+      { "circle": [378, 22, 1.2], "fill": "#ffffff" },
+      { "circle": [52, 120, 1.2], "fill": "#ffffff", "opacity": 0.8 },
+      { "circle": [130, 140, 1.6], "fill": "#ffffff" },
+      { "circle": [250, 150, 1.2], "fill": "#ffe9a8" },
+      { "circle": [318, 160, 1.5], "fill": "#ffffff" },
+      { "circle": [8, 170, 1.3], "fill": "#ffffff" }
+    ]
+  },
+  "scene": [
+    { "ellipse": [330, 120, 190, 120], "fill": "#ff7ab8", "opacity": 0.12 },
+    { "ellipse": [60, 300, 200, 130], "fill": "#5ad1ff", "opacity": 0.1 },
+    { "use": "dust", "at": [0, 0], "motion": "twinkle" },
+    { "use": "dust", "at": [-20, 170], "motion": "twinkle" },
+    { "use": "dust", "at": [10, 330], "motion": "twinkle", "flip": false },
+    {
+      "at": [286, 190],
+      "motion": "bob",
+      "group": [
+        { "path": "M-104 34C-70 -6 60 -50 104 -34", "stroke": "#ffcf8a", "strokeWidth": 11, "opacity": 0.55 },
+        { "circle": [0, 0, 62], "fill": "#ff8f6b" },
+        { "path": "M-59 -18Q0 -2 57 -24L61 -8Q0 16 -62 0Z", "fill": "#ffb27d" },
+        { "path": "M-56 26Q0 44 55 28L46 41Q0 58 -46 42Z", "fill": "#e56f63" },
+        { "path": "M20 -58.7A62 62 0 0 1 20 58.7A90 90 0 0 0 20 -58.7Z", "fill": "#c9527a", "opacity": 0.5 },
+        { "path": "M-104 34C-86 52 72 6 104 -34", "stroke": "#ffe0ad", "strokeWidth": 11 }
+      ]
+    },
+    {
+      "at": [66, 128],
+      "motion": "bob",
+      "group": [
+        { "circle": [0, 0, 27], "fill": "#5ad1ff" },
+        { "path": "M-24 -12Q-8 -22 2 -12T14 6T-4 12T-26 4Z", "fill": "#69e0a0" },
+        { "path": "M8 14Q18 8 24 12Q16 26 4 26Z", "fill": "#69e0a0" },
+        { "path": "M8 -25.8A27 27 0 0 1 8 25.8A40 40 0 0 0 8 -25.8Z", "fill": "#2b6fc9", "opacity": 0.45 }
+      ]
+    },
+    {
+      "at": [146, 316],
+      "rotate": 18,
+      "motion": "bob",
+      "group": [
+        { "path": "M-13 66Q0 128 13 66Z", "fill": "#ff9a3d" },
+        { "path": "M-7 66Q0 102 7 66Z", "fill": "#fff0b0" },
+        { "path": "M-26 22L-52 62L-22 54ZM26 22L52 62L22 54Z", "fill": "#ff5d7d" },
+        { "path": "M0 -92C34 -58 36 14 22 60H-22C-36 14 -34 -58 0 -92Z", "fill": "#f7f5ff" },
+        { "path": "M0 -92C34 -58 36 14 22 60H6C18 8 18 -50 0 -92Z", "fill": "#cfc9f2" },
+        { "path": "M0 -92C14 -78 23 -60 27 -42H-27C-23 -60 -14 -78 0 -92Z", "fill": "#ff5d7d" },
+        { "circle": [0, -12, 17], "fill": "#43278c" },
+        { "circle": [0, -12, 12], "fill": "#8fe3ff" },
+        { "path": "M-6 -14q3 -6 9 -5", "stroke": "#ffffff", "strokeWidth": 3 },
+        { "rect": [-22, 42, 44, 10], "round": 4, "fill": "#ffd23f" }
+      ]
+    },
+    { "circle": [200, 800, 352], "fill": "#6b5bb8" },
+    { "circle": [200, 812, 352], "fill": "#8a7bd6" },
+    { "ellipse": [92, 512, 34, 10], "fill": "#7263c2" },
+    { "ellipse": [268, 496, 44, 12], "fill": "#7263c2" },
+    { "ellipse": [340, 560, 26, 9], "fill": "#7263c2" },
+    { "ellipse": [176, 560, 24, 8], "fill": "#7263c2" },
+    { "path": "M312 482V424", "stroke": "#e8e4ff", "strokeWidth": 4 },
+    { "path": "M312 426H350L340 438L350 450H312Z", "fill": "#ffd23f" },
+    { "path": "M328 431L329.8 435.6L334.7 435.8L330.9 438.9L332.1 443.7L328 441L323.9 443.7L325.1 438.9L321.3 435.8L326.2 435.6Z", "fill": "#1a1440" }
+  ],
+  "floaters": [
+    {
+      "motion": "twinkle",
+      "count": 16,
+      "size": [10, 24],
+      "shapes": [
+        { "path": "M50 0L60 40L100 50L60 60L50 100L40 60L0 50L40 40Z", "fill": "#ffe9a8" }
+      ]
+    },
+    {
+      "motion": "fly",
+      "count": 2,
+      "size": [60, 84],
+      "shapes": [
+        { "path": "M0 47L78 44V56L0 53Z", "fill": "#ffe9a8", "opacity": 0.35 },
+        { "path": "M84 35L88.1 44.3L98.3 45.4L90.7 52.2L92.8 62.1L84 57L75.2 62.1L77.3 52.2L69.7 45.4L79.9 44.3Z", "fill": "#ffd23f" }
+      ]
+    }
+  ]
+}

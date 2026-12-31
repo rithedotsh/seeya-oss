@@ -3,6 +3,7 @@ import type { EventPhoto, EventRow } from '@/lib/db/schema'
 export const MAX_PHOTOS = 10
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024
 
+/** Themes built in code. The drawn ones are files in /themes, listed by lib/themes. */
 export const THEMES = {
   confetti: { label: 'Confetti rain' },
   balloons: { label: 'Balloon float' },
@@ -16,10 +17,6 @@ export const NIGHT = { color: '#f5c95c', soft: '#0d0b26' } as const
 
 export function isNight(theme: string) {
   return theme === 'fireworks'
-}
-
-export function themeOf(key: string): ThemeKey {
-  return (key in THEMES ? key : 'confetti') as ThemeKey
 }
 
 const DEFAULT_COVERS: Record<string, string> = {

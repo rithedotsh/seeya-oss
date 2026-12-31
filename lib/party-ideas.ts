@@ -20,12 +20,15 @@ export type PartyTheme = {
   food: IdeaFood[]
   activities: string[]
   tip: string
+  /** The invite theme that goes with it, if there is one. */
+  invite?: string
 }
 
 export const PARTY_THEMES: PartyTheme[] = [
   // Kids' birthdays
   {
     id: 'rainbow-confetti',
+    invite: 'rainbow-party',
     kind: 'birthday',
     name: 'Rainbow confetti',
     blurb: 'Every color at once. Cheap, cheerful and impossible to get wrong.',
@@ -51,6 +54,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'jungle-safari',
+    invite: 'jungle-safari',
     kind: 'birthday',
     name: 'Jungle safari',
     blurb: 'Leaves, animal prints and a little adventure in the backyard.',
@@ -76,6 +80,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'space-mission',
+    invite: 'space-mission',
     kind: 'birthday',
     name: 'Space mission',
     blurb: 'Blast off with planets, stars and glow-in-the-dark everything.',
@@ -128,6 +133,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'taco-night',
+    invite: 'taco-night',
     kind: 'dinner',
     name: 'Taco night',
     blurb: 'Build-your-own bar, bright colors and zero plating stress.',
@@ -153,6 +159,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'moody-supper',
+    invite: 'candlelit-supper',
     kind: 'dinner',
     name: 'Moody supper club',
     blurb: 'Dark florals, deep colors and a slow, grown-up evening.',
@@ -180,6 +187,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   // Baby showers
   {
     id: 'garden-tea',
+    invite: 'garden-tea',
     kind: 'shower',
     name: 'Garden tea party',
     blurb: 'Florals, pastel china and little sandwiches.',
@@ -205,6 +213,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'little-cloud',
+    invite: 'little-cloud',
     kind: 'shower',
     name: 'Little cloud',
     blurb: 'Soft blues and whites, fluffy clouds and calm.',
@@ -257,6 +266,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   // Holiday gatherings
   {
     id: 'cozy-winter',
+    invite: 'cozy-winter',
     kind: 'holiday',
     name: 'Cozy winter cabin',
     blurb: 'Plaid, pine and warm drinks by the fire.',
@@ -282,6 +292,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'new-year-sparkle',
+    invite: 'fireworks',
     kind: 'holiday',
     name: 'Midnight sparkle',
     blurb: 'Black, gold and glitter for a countdown to remember.',
@@ -307,6 +318,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'harvest-table',
+    invite: 'harvest-table',
     kind: 'holiday',
     name: 'Harvest table',
     blurb: 'Pumpkins, warm oranges and a big shared meal.',
@@ -334,6 +346,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   // Game nights
   {
     id: 'retro-arcade',
+    invite: 'retro-arcade',
     kind: 'games',
     name: 'Retro arcade',
     blurb: 'Neon colors, pixel snacks and high scores.',
@@ -384,6 +397,7 @@ export const PARTY_THEMES: PartyTheme[] = [
   },
   {
     id: 'cozy-board-games',
+    invite: 'game-night',
     kind: 'games',
     name: 'Cozy board games',
     blurb: 'Blankets, snacks within reach and a stack of games.',

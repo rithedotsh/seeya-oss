@@ -1,6 +1,7 @@
 'use client'
 
 import { Check, Lightbulb, Plus } from 'lucide-react'
+import { setInviteTheme } from '@/app/actions/events'
 import { addMenuItem, addTask } from '@/app/actions/planning'
 import { SubmitButton } from '@/components/submit-button'
 import type { PartyTheme } from '@/lib/party-ideas'
@@ -71,16 +72,34 @@ function AddedMark() {
   )
 }
 
-export type PlanContext = { eventId: string; menuNames: string[]; taskTitles: string[]; decorDue: string }
+export type PlanContext = { eventId: string; menuNames: string[]; taskTitles: string[]; decorDue: string; inviteTheme: string }
 
 /** Mood board plus food, decor and activities, each addable to the plan. Used by themes and the AI planner. */
 export function ThemeDetails({ theme, ctx }: { theme: ThemeLike; ctx: PlanContext }) {
-  const { eventId, decorDue } = ctx
+  const { eventId, decorDue, inviteTheme } = ctx
   const onMenu = new Set(ctx.menuNames.map((n) => n.toLowerCase()))
   const onList = new Set(ctx.taskTitles.map((n) => n.toLowerCase()))
   return (
     <>
       <MoodBoard theme={theme} />
+
+      {theme.invite && (
+        <form action={setInviteTheme.bind(null, eventId, theme.invite)} className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 text-sm sticker-sm">
+          <span className="min-w-0 flex-1 basis-52">There&apos;s an animated invite that goes with this.</span>
+          <a href={`/themes/${theme.invite}`} target="_blank" className="font-semibold underline-offset-4 hover:underline">
+            Preview
+          </a>
+          {inviteTheme === theme.invite ? (
+            <span className="flex h-7 items-center gap-1 text-xs font-bold text-muted-foreground">
+              <Check className="size-3.5" aria-hidden="true" /> On your invite
+            </span>
+          ) : (
+            <SubmitButton variant="outline" size="sm" pendingLabel="…">
+              Use on my invite
+            </SubmitButton>
+          )}
+        </form>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="flex flex-col gap-2">

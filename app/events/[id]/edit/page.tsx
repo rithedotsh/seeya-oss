@@ -10,6 +10,7 @@ import { db } from '@/lib/db'
 import { gifts, rsvps } from '@/lib/db/schema'
 import { PhotoManager } from '@/components/photo-manager'
 import { partsInZone } from '@/lib/event-utils'
+import { themeChoices } from '@/lib/themes'
 import { getOrigin, getOwnedEvent, requireUser } from '@/lib/session'
 
 export const metadata = { title: 'Edit invite' }
@@ -32,6 +33,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     <div className="flex flex-col gap-8">
       <PhotoManager eventId={event.id} slug={event.slug} initial={event.photos} />
       <EventEditor
+        themes={themeChoices()}
         event={{
           id: event.id,
           title: event.title,

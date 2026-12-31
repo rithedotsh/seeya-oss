@@ -1,0 +1,101 @@
+{
+  "id": "retro-arcade",
+  "name": "Retro arcade",
+  "blurb": "A neon sunset, a glowing grid and pixel monsters that mean well.",
+  "author": "rithedotsh",
+  "bestFor": ["games", "birthday"],
+  "dark": true,
+  "colors": {
+    "page": "#150a2e",
+    "card": "#231347",
+    "ink": "#f8f3ff",
+    "muted": "#bda9e6",
+    "main": "#ff7ac8",
+    "onMain": "#2a0a2e",
+    "soft": "#371d66",
+    "accent": "#2bd2ff"
+  },
+  "sky": ["#0f0628", "#2a0f57", "#6b1f8a", "#ff4fa3"],
+  "parts": {
+    "blob": [
+      { "path": "M-21 -35h42v7h-42ZM-28 -28h56v7h-56ZM-35 -21h70v7h-70ZM-35 -14h14v7h-14ZM-7 -14h14v7h-14ZM21 -14h14v7h-14ZM-35 -7h14v7h-14ZM-7 -7h14v7h-14ZM21 -7h14v7h-14ZM-35 0h70v7h-70ZM-35 7h21v7h-21ZM14 7h21v7h-21ZM-35 14h70v7h-70ZM-35 21h14v7h-14ZM-14 21h28v7h-28ZM21 21h14v7h-14ZM-35 28h7v7h-7ZM-7 28h14v7h-14ZM28 28h7v7h-7Z", "fill": "#2bd2ff" },
+      { "path": "M-21 -14h14v7h-14ZM7 -14h14v7h-14ZM-21 -7h7v7h-7ZM7 -7h7v7h-7Z", "fill": "#ffffff" },
+      { "path": "M-14 -7h7v7h-7ZM14 -7h7v7h-7ZM-14 7h28v7h-28Z", "fill": "#150a2e" }
+    ],
+    "horn": [
+      { "path": "M-32 -28.8h6.4v6.4h-6.4ZM25.6 -28.8h6.4v6.4h-6.4ZM-32 -22.4h12.8v6.4h-12.8ZM19.2 -22.4h12.8v6.4h-12.8ZM-25.6 -16h51.2v6.4h-51.2ZM-32 -9.6h64v6.4h-64ZM-32 -3.2h12.8v6.4h-12.8ZM-6.4 -3.2h12.8v6.4h-12.8ZM19.2 -3.2h12.8v6.4h-12.8ZM-32 3.2h64v6.4h-64ZM-32 9.6h12.8v6.4h-12.8ZM-12.8 9.6h6.4v6.4h-6.4ZM0 9.6h6.4v6.4h-6.4ZM12.8 9.6h19.2v6.4h-19.2ZM-25.6 16h51.2v6.4h-51.2ZM-19.2 22.4h12.8v6.4h-12.8ZM6.4 22.4h12.8v6.4h-12.8Z", "fill": "#f9e75e" },
+      { "path": "M-19.2 -3.2h6.4v6.4h-6.4ZM6.4 -3.2h6.4v6.4h-6.4ZM-19.2 9.6h6.4v6.4h-6.4ZM-6.4 9.6h6.4v6.4h-6.4ZM6.4 9.6h6.4v6.4h-6.4Z", "fill": "#ffffff" },
+      { "path": "M-12.8 -3.2h6.4v6.4h-6.4ZM12.8 -3.2h6.4v6.4h-6.4Z", "fill": "#150a2e" }
+    ],
+    "stars": [
+      { "rect": [30, 40, 4, 4], "fill": "#ffffff" },
+      { "rect": [96, 92, 3, 3], "fill": "#ffffff" },
+      { "rect": [150, 30, 3, 3], "fill": "#2bd2ff" },
+      { "rect": [224, 70, 4, 4], "fill": "#ffffff" },
+      { "rect": [300, 36, 3, 3], "fill": "#f9e75e" },
+      { "rect": [366, 96, 4, 4], "fill": "#ffffff" },
+      { "rect": [60, 150, 3, 3], "fill": "#ff7ac8" },
+      { "rect": [340, 170, 3, 3], "fill": "#ffffff" },
+      { "rect": [18, 210, 4, 4], "fill": "#ffffff" },
+      { "rect": [384, 240, 3, 3], "fill": "#2bd2ff" }
+    ]
+  },
+  "scene": [
+    { "use": "stars", "at": [0, 0], "motion": "twinkle" },
+    { "use": "stars", "at": [400, 60], "flip": true, "motion": "twinkle" },
+    { "circle": [200, 272, 140], "fill": "#ff7ac8", "opacity": 0.14 },
+    { "path": "M91 258A110 110 0 0 1 309 258ZM90.5 266H309.5A110 110 0 0 1 308.5 288H91.5A110 110 0 0 1 90.5 266ZM94 298H306A110 110 0 0 1 299 319H101A110 110 0 0 1 94 298ZM106 331H294A110 110 0 0 1 280 349H120A110 110 0 0 1 106 331ZM131 362H269A110 110 0 0 1 240 376H160A110 110 0 0 1 131 362Z", "fill": "#ffb15c" },
+    { "path": "M91 258A110 110 0 0 1 309 258ZM118 200A110 110 0 0 1 282 200Z", "fill": "#ffd45c" },
+    { "path": "M-60 400L10 330L52 366L96 308L150 372L176 350L210 392L250 344L290 380L334 316L372 360L410 334L470 400Z", "fill": "#3b1470" },
+    { "path": "M-60 400L10 330L52 366L96 308L150 372L176 350L210 392L250 344L290 380L334 316L372 360L410 334L470 400", "stroke": "#b04df0", "strokeWidth": 2.5 },
+    { "rect": [-60, 396, 520, 330], "fill": "#1b0a3d" },
+    { "path": "M-60 396H460M-60 408H460M-60 424H460M-60 446H460M-60 476H460M-60 516H460M-60 570H460M-60 640H460", "stroke": "#ff5fb8", "strokeWidth": 2, "opacity": 0.8 },
+    { "path": "M48.8 396L-640 720M92 396L-400 720M131.6 396L-180 720M167.6 396L20 720M200 396L200 720M232.4 396L380 720M268.4 396L580 720M308 396L800 720M351.2 396L1040 720", "stroke": "#ff5fb8", "strokeWidth": 2, "opacity": 0.8 },
+    { "use": "blob", "at": [112, 196], "motion": "bob" },
+    { "use": "horn", "at": [292, 170], "motion": "bob" },
+    { "use": "blob", "at": [306, 300], "scale": 0.55, "motion": "bob" },
+    { "use": "horn", "at": [74, 318], "scale": 0.6, "motion": "bob" },
+    {
+      "at": [200, 404],
+      "group": [
+        { "ellipse": [0, 44, 78, 12], "fill": "#0b0420", "opacity": 0.6 },
+        { "rect": [-66, 8, 132, 36], "round": 12, "fill": "#5b2bb0" },
+        { "rect": [-66, 8, 132, 14], "round": 10, "fill": "#7a45d8" },
+        { "circle": [34, 20, 8], "fill": "#2bd2ff" },
+        { "circle": [52, 26, 6], "fill": "#f9e75e" },
+        { "path": "M-18 14V-34", "stroke": "#d9d2f2", "strokeWidth": 10 },
+        { "circle": [-18, -44, 19], "fill": "#ff4f7d" },
+        { "ellipse": [-24, -50, 6, 5], "fill": "#ffffff", "opacity": 0.6 },
+        { "ellipse": [-18, 14, 20, 6], "fill": "#3b1a80" }
+      ]
+    }
+  ],
+  "floaters": [
+    {
+      "motion": "fall",
+      "count": 10,
+      "size": [14, 24],
+      "shapes": [
+        { "path": "M20 14H40V26H60V14H80V26H92V54H80V68H68V80H58V92H42V80H32V68H20V54H8V26H20Z", "fill": "#ff4f7d" }
+      ]
+    },
+    {
+      "motion": "twinkle",
+      "count": 14,
+      "size": [8, 18],
+      "shapes": [
+        { "path": "M42 0H58V42H100V58H58V100H42V58H0V42H42Z", "fill": "#8feaff" }
+      ]
+    },
+    {
+      "motion": "rise",
+      "count": 6,
+      "size": [16, 24],
+      "shapes": [
+        { "circle": [50, 50, 46], "fill": "#f9c33e" },
+        { "circle": [50, 50, 34], "fill": "#ffe37a" },
+        { "rect": [43, 28, 14, 44], "round": 4, "fill": "#f9c33e" }
+      ]
+    }
+  ]
+}

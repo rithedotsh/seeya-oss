@@ -12,6 +12,7 @@
     "vercel-build": "node --no-warnings scripts/migrate.mjs --on-build && next build",
     "db:seed": "node --no-warnings scripts/seed-demo.mjs",
     "lint": "eslint .",
+    "check:themes": "node --no-warnings scripts/check-themes.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

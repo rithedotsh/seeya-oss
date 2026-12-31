@@ -1,0 +1,113 @@
+{
+  "id": "little-cloud",
+  "name": "Little cloud",
+  "blurb": "A sleepy moon, hanging stars and a tiny hot air balloon.",
+  "author": "rithedotsh",
+  "bestFor": ["shower", "birthday"],
+  "colors": {
+    "page": "#eef6fd",
+    "card": "#ffffff",
+    "ink": "#2c3e5c",
+    "muted": "#55698a",
+    "main": "#3b6ea8",
+    "onMain": "#ffffff",
+    "soft": "#ddecf9",
+    "accent": "#f7c95f"
+  },
+  "sky": ["#a9cdee", "#c9e2f6", "#e8f3fc", "#fff4dc"],
+  "parts": {
+    "cloud": [
+      { "circle": [-34, 4, 22], "fill": "#ffffff" },
+      { "circle": [-8, -12, 30], "fill": "#ffffff" },
+      { "circle": [24, -2, 25], "fill": "#ffffff" },
+      { "rect": [-56, 2, 106, 24], "round": 12, "fill": "#ffffff" }
+    ],
+    "hanging-star": [
+      { "path": "M0 -160V-16", "stroke": "#ffffff", "strokeWidth": 2.5 },
+      { "path": "M0 -19L5.3 -7.3L18.1 -5.9L8.6 2.8L11.2 15.4L0 9L-11.2 15.4L-8.6 2.8L-18.1 -5.9L-5.3 -7.3Z", "fill": "#f7d06f", "stroke": "#f7d06f", "strokeWidth": 5 }
+    ],
+    "hanging-cloud": [
+      { "path": "M0 -160V-18", "stroke": "#ffffff", "strokeWidth": 2.5 },
+      { "circle": [-14, 4, 11], "fill": "#ffffff" },
+      { "circle": [0, -5, 14], "fill": "#ffffff" },
+      { "circle": [14, 3, 12], "fill": "#ffffff" },
+      { "rect": [-25, 3, 50, 12], "round": 6, "fill": "#ffffff" }
+    ]
+  },
+  "scene": [
+    { "circle": [214, 248, 128], "fill": "#ffffff", "opacity": 0.35 },
+    { "use": "hanging-star", "at": [46, 132], "motion": "swing" },
+    { "use": "hanging-cloud", "at": [100, 84], "motion": "swing" },
+    { "use": "hanging-star", "at": [318, 72], "motion": "swing" },
+    { "use": "hanging-cloud", "at": [366, 140], "motion": "swing" },
+    {
+      "at": [206, 250],
+      "motion": "sway",
+      "group": [
+        { "path": "M36 -92A96 96 0 1 0 84 48A78 78 0 1 1 36 -92Z", "fill": "#fbe3a4" },
+        { "path": "M36 -92A96 96 0 0 0 -58 66A104 104 0 0 1 36 -92Z", "fill": "#fff1c9", "opacity": 0.8 },
+        { "path": "M-56 2q8 7 16 0", "stroke": "#a77b2c", "strokeWidth": 3.4 },
+        { "path": "M-34 32q-8 7 -16 3", "stroke": "#a77b2c", "strokeWidth": 3 },
+        { "circle": [-62, 20, 8], "fill": "#f7b58f", "opacity": 0.7 },
+        { "path": "M36 -92V-64", "stroke": "#ffffff", "strokeWidth": 2.5 },
+        { "path": "M36 -65L39.5 -56.9L48.4 -56L41.7 -50.1L43.6 -41.5L36 -46L28.4 -41.5L30.3 -50.1L23.6 -56L32.5 -56.9Z", "fill": "#f7c95f" }
+      ]
+    },
+    {
+      "at": [326, 300],
+      "motion": "bob",
+      "group": [
+        { "path": "M-14 32L-9 56M14 32L9 56", "stroke": "#8a6a4f", "strokeWidth": 2.5 },
+        { "path": "M0 -46C40 -46 46 -4 14 34H-14C-46 -4 -40 -46 0 -46Z", "fill": "#f3a6b4" },
+        { "path": "M0 -46C16 -46 18 -4 6 34H-6C-18 -4 -16 -46 0 -46Z", "fill": "#fff6ea" },
+        { "path": "M-24 -38C-46 -20 -38 4 -14 34H-10C-26 -4 -24 -30 -10 -45Z", "fill": "#8fb7e3", "opacity": 0.9 },
+        { "path": "M24 -38C46 -20 38 4 14 34H10C26 -4 24 -30 10 -45Z", "fill": "#8fb7e3", "opacity": 0.9 },
+        { "rect": [-12, 55, 24, 18], "round": 4, "fill": "#c99463" },
+        { "rect": [-14, 53, 28, 6], "round": 3, "fill": "#a9764a" }
+      ]
+    },
+    { "use": "cloud", "at": [70, 372], "scale": 1.1, "motion": "glide" },
+    {
+      "at": [214, 412],
+      "scale": 1.25,
+      "motion": "bob",
+      "group": [
+        { "circle": [-34, 4, 22], "fill": "#ffffff" },
+        { "circle": [-8, -12, 30], "fill": "#ffffff" },
+        { "circle": [24, -2, 25], "fill": "#ffffff" },
+        { "rect": [-56, 2, 106, 24], "round": 12, "fill": "#ffffff" },
+        { "path": "M-21 4q5 5 10 0", "stroke": "#2c3e5c", "strokeWidth": 2.6 },
+        { "path": "M-1 4q5 5 10 0", "stroke": "#2c3e5c", "strokeWidth": 2.6 },
+        { "path": "M-10 10q4 4 8 0", "stroke": "#2c3e5c", "strokeWidth": 2.4 },
+        { "circle": [-24, 10, 4], "fill": "#f7b5c0", "opacity": 0.7 },
+        { "circle": [12, 10, 4], "fill": "#f7b5c0", "opacity": 0.7 }
+      ]
+    },
+    { "use": "cloud", "at": [348, 430], "scale": 1.2, "motion": "glide" },
+    { "circle": [20, 520, 70], "fill": "#ffffff", "opacity": 0.9 },
+    { "circle": [110, 540, 84], "fill": "#ffffff" },
+    { "circle": [220, 532, 74], "fill": "#ffffff", "opacity": 0.95 },
+    { "circle": [318, 540, 86], "fill": "#ffffff" },
+    { "circle": [404, 522, 70], "fill": "#ffffff", "opacity": 0.9 },
+    { "rect": [-60, 540, 520, 190], "fill": "#ffffff" },
+    { "path": "M-60 600Q60 550 170 592T330 584T470 590V720H-60Z", "fill": "#ddecf9" }
+  ],
+  "floaters": [
+    {
+      "motion": "twinkle",
+      "count": 14,
+      "size": [10, 20],
+      "shapes": [
+        { "path": "M50 6L62.3 35L93.7 37.8L70 58.5L77 89.2L50 73L23 89.2L30 58.5L6.3 37.8L37.7 35Z", "fill": "#f7c95f" }
+      ]
+    },
+    {
+      "motion": "rise",
+      "count": 7,
+      "size": [14, 24],
+      "shapes": [
+        { "path": "M50 94C-17.2 47.8 12.2 1.6 50 33.1C87.8 1.6 117.2 47.8 50 94Z", "fill": "#f3a6b4" }
+      ]
+    }
+  ]
+}

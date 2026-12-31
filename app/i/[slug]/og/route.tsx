@@ -2,9 +2,10 @@ import { eq } from 'drizzle-orm'
 import { ImageResponse } from 'next/og'
 import { db } from '@/lib/db'
 import { events } from '@/lib/db/schema'
-import { accentOf, formatTimeRange } from '@/lib/event-utils'
-import { NIGHT, isNight } from '@/lib/invite'
+import { formatTimeRange } from '@/lib/event-utils'
+import { isNight } from '@/lib/invite'
 import { INK, PAPER, SUN, clip, dateParts, deadlineLabel, imageFonts, loadCover, toJpeg } from '@/lib/invite-image'
+import { artTheme, inviteColors } from '@/lib/themes'
 
 export const runtime = 'nodejs'
 
@@ -37,7 +38,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
 
   const night = isNight(event.theme)
   const sky = night && event.photos.length === 0
-  const accent = night ? NIGHT : accentOf(event.accent)
+  const art = artTheme(event.theme)
+  const accent = inviteColors(event)
   const [fonts, coverUrl] = await Promise.all([imageFonts(), loadCover(event)])
 
   const title = clip(event.title, 48)
@@ -222,7 +224,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
               width: STUB_WIDTH,
               padding: '34px 10px 28px',
               backgroundColor: accent.color,
-              color: night ? INK : PAPER,
+              color: night ? INK : (art?.colors.onMain ?? PAPER),
               borderLeft: `4px dashed ${INK}`,
               borderTopRightRadius: 26,
               borderBottomRightRadius: 26,

@@ -1,0 +1,120 @@
+{
+  "id": "taco-night",
+  "name": "Taco night",
+  "blurb": "Paper banners, a very happy taco and a desert sunset.",
+  "author": "rithedotsh",
+  "bestFor": ["dinner", "birthday", "games"],
+  "colors": {
+    "page": "#fff3df",
+    "card": "#ffffff",
+    "ink": "#3a1c14",
+    "muted": "#75503f",
+    "main": "#b83a26",
+    "onMain": "#ffffff",
+    "soft": "#ffe3c4",
+    "accent": "#1fa596"
+  },
+  "sky": ["#ffcf5c", "#ffa94f", "#ff7f57", "#e2576b"],
+  "parts": {
+    "cactus": [
+      { "path": "M0 0V-128M0 -46H-26Q-34 -46 -34 -56V-84M0 -66H24Q34 -66 34 -76V-100", "stroke": "#2d8a63", "strokeWidth": 22 },
+      { "path": "M-5 -6V-124M-34 -60V-80M34 -80V-96", "stroke": "#4fae82", "strokeWidth": 3.5 },
+      { "circle": [6, -140, 5], "fill": "#ff7ab0" },
+      { "circle": [1.9, -134.3, 5], "fill": "#ff7ab0" },
+      { "circle": [-4.9, -136.5, 5], "fill": "#ff7ab0" },
+      { "circle": [-4.9, -143.5, 5], "fill": "#ff7ab0" },
+      { "circle": [1.9, -145.7, 5], "fill": "#ff7ab0" },
+      { "circle": [0, -140, 4], "fill": "#ffd84d" }
+    ]
+  },
+  "scene": [
+    { "circle": [200, 250, 132], "fill": "#ffe7a0", "opacity": 0.45 },
+    { "circle": [200, 250, 98], "fill": "#fff0bd" },
+    { "path": "M-60 430V352H-10L8 330H78L98 356H150L176 392H470V720H-60Z", "fill": "#c9525d", "opacity": 0.7 },
+    { "path": "M470 440V340H420L404 322H336L318 350H280L250 400H-60V720H470Z", "fill": "#b3425a", "opacity": 0.7 },
+    {
+      "at": [200, 22],
+      "motion": "swing",
+      "group": [
+        { "path": "M-240 -10Q0 40 240 -10", "stroke": "#6b2b2b", "strokeWidth": 3 },
+        { "path": "M-196 4h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM-167 18l-9 9l9 9l9 -9ZM-186 20l-4 7l4 7l4 -7ZM-148 20l-4 7l4 7l4 -7ZM-182 44a4 4 0 1 0 .1 0ZM-167 44a4 4 0 1 0 .1 0ZM-152 44a4 4 0 1 0 .1 0Z", "fill": "#1fa596" },
+        { "path": "M-126 12h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM-97 26l-9 9l9 9l9 -9ZM-116 28l-4 7l4 7l4 -7ZM-78 28l-4 7l4 7l4 -7ZM-112 52a4 4 0 1 0 .1 0ZM-97 52a4 4 0 1 0 .1 0ZM-82 52a4 4 0 1 0 .1 0Z", "fill": "#ff5d8f" },
+        { "path": "M-56 16h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM-27 30l-9 9l9 9l9 -9ZM-46 32l-4 7l4 7l4 -7ZM-8 32l-4 7l4 7l4 -7ZM-42 56a4 4 0 1 0 .1 0ZM-27 56a4 4 0 1 0 .1 0ZM-12 56a4 4 0 1 0 .1 0Z", "fill": "#ffd84d" },
+        { "path": "M14 16h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM43 30l-9 9l9 9l9 -9ZM24 32l-4 7l4 7l4 -7ZM62 32l-4 7l4 7l4 -7ZM28 56a4 4 0 1 0 .1 0ZM43 56a4 4 0 1 0 .1 0ZM58 56a4 4 0 1 0 .1 0Z", "fill": "#7a5cd6" },
+        { "path": "M84 12h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM113 26l-9 9l9 9l9 -9ZM94 28l-4 7l4 7l4 -7ZM132 28l-4 7l4 7l4 -7ZM98 52a4 4 0 1 0 .1 0ZM113 52a4 4 0 1 0 .1 0ZM128 52a4 4 0 1 0 .1 0Z", "fill": "#1fa596" },
+        { "path": "M154 4h58v52l-7 9l-7 -9l-7.5 9l-7.5 -9l-7.5 9l-7.5 -9l-7 9l-7 -9ZM183 18l-9 9l9 9l9 -9ZM164 20l-4 7l4 7l4 -7ZM202 20l-4 7l4 7l4 -7ZM168 44a4 4 0 1 0 .1 0ZM183 44a4 4 0 1 0 .1 0ZM198 44a4 4 0 1 0 .1 0Z", "fill": "#ff5d8f" }
+      ]
+    },
+    { "path": "M-60 462Q70 420 200 452T470 440V720H-60Z", "fill": "#e08a4f" },
+    { "use": "cactus", "at": [52, 470], "scale": 1.05, "motion": "sway" },
+    { "use": "cactus", "at": [352, 464], "scale": 0.85, "flip": true, "motion": "sway" },
+    {
+      "at": [200, 372],
+      "motion": "bob",
+      "group": [
+        { "path": "M-92 40A92 92 0 0 1 92 40Z", "fill": "#d9983a" },
+        { "circle": [-76, -10, 17], "fill": "#5cb85c" },
+        { "circle": [-58, -34, 18], "fill": "#5cb85c" },
+        { "circle": [-32, -52, 19], "fill": "#5cb85c" },
+        { "circle": [0, -60, 20], "fill": "#5cb85c" },
+        { "circle": [32, -52, 19], "fill": "#5cb85c" },
+        { "circle": [58, -34, 18], "fill": "#5cb85c" },
+        { "circle": [76, -10, 17], "fill": "#5cb85c" },
+        { "circle": [-66, -24, 12], "fill": "#e8483d" },
+        { "circle": [-20, -60, 12], "fill": "#e8483d" },
+        { "circle": [40, -50, 12], "fill": "#e8483d" },
+        { "circle": [74, -14, 12], "fill": "#e8483d" },
+        { "rect": [-58, -52, 28, 9], "round": 4, "fill": "#ffe08a" },
+        { "rect": [-2, -70, 28, 9], "round": 4, "fill": "#ffe08a" },
+        { "rect": [46, -40, 28, 9], "round": 4, "fill": "#ffe08a" },
+        { "path": "M-98 46A98 88 0 0 1 98 46Q98 54 90 54H-90Q-98 54 -98 46Z", "fill": "#f7c25a" },
+        { "path": "M-98 46A98 88 0 0 1 0 -42A108 100 0 0 0 -82 54H-90Q-98 54 -98 46Z", "fill": "#ffd985" },
+        { "circle": [-54, 4, 3], "fill": "#d9983a" },
+        { "circle": [-28, -20, 3], "fill": "#d9983a" },
+        { "circle": [56, 0, 3], "fill": "#d9983a" },
+        { "circle": [38, -22, 3], "fill": "#d9983a" },
+        { "circle": [-66, 30, 3], "fill": "#d9983a" },
+        { "circle": [70, 30, 3], "fill": "#d9983a" },
+        { "circle": [2, -28, 3], "fill": "#d9983a" },
+        { "circle": [-18, 8, 5], "fill": "#3a1c14" },
+        { "circle": [-16.2, 6.2, 1.7], "fill": "#ffffff" },
+        { "circle": [22, 8, 5], "fill": "#3a1c14" },
+        { "circle": [23.8, 6.2, 1.7], "fill": "#ffffff" },
+        { "path": "M-9 18Q2 36 13 18Z", "fill": "#a83232" },
+        { "circle": [-34, 20, 7], "fill": "#ff8f6b", "opacity": 0.7 },
+        { "circle": [38, 20, 7], "fill": "#ff8f6b", "opacity": 0.7 }
+      ]
+    },
+    { "path": "M-60 530Q90 482 230 515T470 500V720H-60Z", "fill": "#c96a43" },
+    { "path": "M-60 600Q120 560 260 590T470 580V720H-60Z", "fill": "#a94f3d" }
+  ],
+  "floaters": [
+    {
+      "motion": "fall",
+      "count": 7,
+      "size": [24, 36],
+      "shapes": [
+        { "path": "M34 26C56 22 72 46 62 72C58 84 46 94 34 98C44 82 44 66 38 54C32 44 26 34 34 26Z", "fill": "#e8372c" },
+        { "path": "M36 28C34 18 40 10 48 8", "stroke": "#2d8a63", "strokeWidth": 7 }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 6,
+      "size": [22, 32],
+      "shapes": [
+        { "circle": [50, 50, 46], "fill": "#6fbf3b" },
+        { "circle": [50, 50, 38], "fill": "#e9f7c4" },
+        { "path": "M50 46L38 18A34 34 0 0 1 62 18ZM54 49L80 36A34 34 0 0 1 82 60ZM50 54L64 82A34 34 0 0 1 38 82ZM46 50L18 62A34 34 0 0 1 19 37Z", "fill": "#a5d962" }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 10,
+      "size": [8, 14],
+      "shapes": [
+        { "rect": [10, 30, 80, 40], "round": 12, "fill": "#ffd84d" }
+      ]
+    }
+  ]
+}

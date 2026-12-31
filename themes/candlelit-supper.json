@@ -1,0 +1,104 @@
+{
+  "id": "candlelit-supper",
+  "name": "Candlelit supper",
+  "blurb": "Flickering candles, moonlight and a table set for a long evening.",
+  "author": "rithedotsh",
+  "bestFor": ["dinner", "holiday"],
+  "dark": true,
+  "colors": {
+    "page": "#1f1622",
+    "card": "#2e2030",
+    "ink": "#fbf1e6",
+    "muted": "#cdb5b0",
+    "main": "#e6b17a",
+    "onMain": "#2a1720",
+    "soft": "#432c3b",
+    "accent": "#c9567a"
+  },
+  "sky": ["#160f1c", "#2b1a2c", "#4a2636", "#6e3540"],
+  "parts": {
+    "candle": [
+      { "circle": [0, -92, 44], "fill": "#ffcf7a", "opacity": 0.16 },
+      { "circle": [0, -92, 26], "fill": "#ffdf9a", "opacity": 0.22 },
+      { "path": "M0 -116C12 -98 12 -84 0 -80C-12 -84 -12 -98 0 -116Z", "fill": "#ffb347" },
+      { "path": "M0 -102C6 -94 6 -86 0 -83C-6 -86 -6 -94 0 -102Z", "fill": "#fff3c9" }
+    ],
+    "stick": [
+      { "rect": [-9, -76, 18, 76], "round": 3, "fill": "#f5e6d3" },
+      { "rect": [3, -76, 6, 76], "round": 3, "fill": "#dcc3ab" },
+      { "path": "M-9 -72q3 16 6 2q2 10 5 -2Z", "fill": "#fff8ec" }
+    ],
+    "glass": [
+      { "path": "M-20 -76H20C22 -44 14 -30 0 -30S-22 -44 -20 -76Z", "fill": "#ffffff", "opacity": 0.2 },
+      { "path": "M-19 -58H19C18 -40 12 -32 0 -32S-18 -40 -19 -58Z", "fill": "#a02c4c" },
+      { "path": "M0 -30V-2M-15 0H15", "stroke": "#f3dfe0", "strokeWidth": 3.5, "opacity": 0.8 },
+      { "path": "M-12 -70Q-14 -54 -9 -44", "stroke": "#ffffff", "strokeWidth": 2.5, "opacity": 0.7 }
+    ],
+    "branch": [
+      { "path": "M0 0C40 14 90 10 140 40", "stroke": "#6f8a6a", "strokeWidth": 4 },
+      { "path": "M18 5Q36 9.1 45.7 -6.6Q27.6 -10.8 18 5Z", "fill": "#9db893" },
+      { "path": "M36 10Q38.3 28.3 56.4 32Q54.1 13.7 36 10Z", "fill": "#7f9c78" },
+      { "path": "M54 11Q71.9 15.8 82 0.3Q64.2 -4.4 54 11Z", "fill": "#9db893" },
+      { "path": "M72 14Q73 32.5 90.8 37.4Q89.8 18.9 72 14Z", "fill": "#7f9c78" },
+      { "path": "M90 18Q107.5 24 118.7 9.3Q101.2 3.3 90 18Z", "fill": "#9db893" },
+      { "path": "M108 25Q107.1 43.5 124.3 50.2Q125.2 31.8 108 25Z", "fill": "#7f9c78" },
+      { "path": "M124 32Q140.2 40.9 153.8 28.4Q137.6 19.5 124 32Z", "fill": "#9db893" },
+      { "path": "M140 40Q145.4 57.7 163.9 58.1Q158.5 40.5 140 40Z", "fill": "#7f9c78" }
+    ]
+  },
+  "scene": [
+    { "path": "M104 400V190A96 96 0 0 1 296 190V400Z", "fill": "#0f1734" },
+    { "circle": [238, 176, 34], "fill": "#fdf0cf" },
+    { "circle": [226, 168, 30], "fill": "#0f1734" },
+    { "circle": [140, 190, 1.6], "fill": "#ffffff" },
+    { "circle": [168, 140, 1.4], "fill": "#ffffff" },
+    { "circle": [156, 250, 1.3], "fill": "#ffffff" },
+    { "circle": [262, 262, 1.5], "fill": "#ffffff" },
+    { "circle": [212, 232, 1.2], "fill": "#ffffff" },
+    { "circle": [196, 126, 1.2], "fill": "#ffffff" },
+    { "circle": [270, 220, 1.2], "fill": "#ffffff" },
+    { "path": "M104 400V190A96 96 0 0 1 296 190V400M200 94V400M104 250H296", "stroke": "#8a5a4c", "strokeWidth": 7 },
+    { "path": "M52 60C90 70 104 150 92 260S70 380 84 420H-60V60ZM348 60C310 70 296 150 308 260S330 380 316 420H460V60Z", "fill": "#7a2540" },
+    { "path": "M20 60C48 160 40 300 46 420M66 80C84 170 70 300 72 420M380 60C352 160 360 300 354 420M334 80C316 170 330 300 328 420", "stroke": "#5b1a31", "strokeWidth": 5 },
+    { "rect": [-60, 44, 520, 22], "round": 8, "fill": "#c08a55" },
+    { "path": "M-60 452H460V720H-60Z", "fill": "#3a1f2a" },
+    { "path": "M-60 452H460V466H-60Z", "fill": "#f0ddcb" },
+    { "path": "M-60 466H460V500Q400 520 340 500Q270 524 200 502Q130 524 60 502Q0 522 -60 500Z", "fill": "#dbc1b0" },
+    { "use": "branch", "at": [196, 446], "scale": 0.95 },
+    { "use": "branch", "at": [204, 446], "scale": 0.95, "flip": true },
+    { "path": "M200 452V330M200 412C140 412 132 384 132 372M200 412C260 412 268 384 268 372", "stroke": "#d9a05f", "strokeWidth": 8 },
+    { "rect": [168, 444, 64, 10], "round": 5, "fill": "#d9a05f" },
+    { "rect": [180, 436, 40, 10], "round": 5, "fill": "#c08a55" },
+    { "circle": [200, 398, 8], "fill": "#f0c184" },
+    { "rect": [186, 326, 28, 8], "round": 4, "fill": "#f0c184" },
+    { "rect": [118, 368, 28, 8], "round": 4, "fill": "#f0c184" },
+    { "rect": [254, 368, 28, 8], "round": 4, "fill": "#f0c184" },
+    { "use": "stick", "at": [200, 328] },
+    { "use": "stick", "at": [132, 370], "scale": 0.86 },
+    { "use": "stick", "at": [268, 370], "scale": 0.86 },
+    { "use": "candle", "at": [200, 328], "motion": "flicker" },
+    { "use": "candle", "at": [132, 370], "scale": 0.86, "motion": "flicker" },
+    { "use": "candle", "at": [268, 370], "scale": 0.86, "motion": "flicker" },
+    { "use": "glass", "at": [62, 454], "scale": 1.15 },
+    { "use": "glass", "at": [338, 454], "scale": 1.15 }
+  ],
+  "floaters": [
+    {
+      "motion": "float",
+      "count": 14,
+      "size": [5, 12],
+      "shapes": [
+        { "circle": [50, 50, 48], "fill": "#ffcf7a", "opacity": 0.3 },
+        { "circle": [50, 50, 24], "fill": "#ffe6b0" }
+      ]
+    },
+    {
+      "motion": "twinkle",
+      "count": 10,
+      "size": [8, 16],
+      "shapes": [
+        { "path": "M50 0L58 42L100 50L58 58L50 100L42 58L0 50L42 42Z", "fill": "#f7d9a0" }
+      ]
+    }
+  ]
+}

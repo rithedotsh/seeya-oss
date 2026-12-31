@@ -32,7 +32,7 @@ import {
 } from '@/lib/event-utils'
 import { TEMPLATES } from '@/lib/templates'
 import { MAX_AMOUNT, makeToken, str } from '@/lib/form'
-import { themeOf } from '@/lib/invite'
+import { isTheme, themeOf } from '@/lib/themes'
 import { readNewParty } from '@/lib/new-party'
 import { safeUrl } from '@/lib/messages'
 import { hit } from '@/lib/rate-limit'
@@ -110,7 +110,7 @@ export async function createEvent(formData: FormData) {
       rsvpDeadline: shiftDay(day, -9),
       kidsCap: source?.kidsCap ?? null,
       accent: source?.accent ?? start.accent ?? template.accent,
-      theme: source?.theme ?? start.theme ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
+      theme: source?.theme ?? (start.theme && isTheme(start.theme) ? start.theme : null) ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
       questions: source?.questions ?? template.questions,
       status: 'open',
     })
@@ -319,6 +319,17 @@ export async function updateEvent(
   revalidatePath(`/events/${eventId}`, 'layout')
   revalidatePath('/events')
   return { ok: true, message: 'Saved' }
+}
+
+/** Puts a theme on the invite straight from the Plan tab. */
+export async function setInviteTheme(eventId: string, theme: string) {
+  const userId = await getUserId()
+  if (!isTheme(theme)) return
+  await db
+    .update(events)
+    .set({ theme, updatedAt: new Date() })
+    .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  revalidatePath(`/events/${eventId}`, 'layout')
 }
 
 export async function rotateLink(eventId: string) {

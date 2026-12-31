@@ -4,6 +4,8 @@ import { encode as jpegEncode } from 'jpeg-js'
 import { PNG } from 'pngjs'
 import { formatShortDate } from '@/lib/event-utils'
 import { openStoredFile } from '@/lib/storage'
+import { artTheme } from '@/lib/themes'
+import { themeSvg } from '@/lib/themes/draw'
 
 // Shared by the link preview (og) and the downloadable invitation card (card).
 
@@ -44,8 +46,8 @@ function imageType(data: Buffer) {
   return null
 }
 
-/** The event's cover as a data URL, or the default cover for its kind. */
-export async function loadCover(event: { kind: string; photos: { pathname: string }[] }) {
+/** The event's cover as a data URL: the host's photo, the theme's drawing, or the default for its kind. */
+export async function loadCover(event: { kind: string; theme: string; photos: { pathname: string }[] }) {
   const first = event.photos[0]
   if (first) {
     try {
@@ -59,6 +61,8 @@ export async function loadCover(event: { kind: string; photos: { pathname: strin
       console.error('Cover fetch failed:', error)
     }
   }
+  const art = artTheme(event.theme)
+  if (art) return `data:image/svg+xml;base64,${Buffer.from(themeSvg(art, 800, 880)).toString('base64')}`
   const file = DEFAULT_COVERS[event.kind] ?? 'birthday.png'
   const data = await readFile(path.join(process.cwd(), 'public/covers', file))
   return `data:image/png;base64,${data.toString('base64')}`

@@ -16,7 +16,7 @@ the same checks.
 
 ## Good first contributions
 
-- **Invite themes.** Themes are listed in `lib/invite.ts`, their animated backgrounds are in `components/invite/theme-layer.tsx`, and party-type defaults in `lib/templates.ts`.
+- **Invite themes.** A theme is one file of shapes and colors, with no code. [themes/README.md](themes/README.md) shows how to draw one, preview it and check it.
 - **Party games.** The baby photo game in `lib/baby.ts`, `components/baby/` and
   `app/tv/` is a good model for a new TV game.
 - **Accessibility fixes and bug reports.**

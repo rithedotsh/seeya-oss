@@ -11,6 +11,8 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Six more quiz packs, and packs to pick from in Zingers and Most Likely To.
 - "Throw your own": guests who said they're coming get a link to start a party with the same look, after replying, after a game and in the album. "Sent with seeya" on the invite is now a link. `/admin` shows how many guests became hosts.
 - Parties in any country: local phone numbers and WhatsApp links, date style, every time zone and a budget currency. Existing parties read as before until the host picks a country.
+- 12 animated invite themes: rainbow, jungle, space, under the sea, little cloud, garden tea, taco night, candlelit supper, winter cabin, harvest, board games and retro arcade. Pick one under Invite, or from a matching party idea in Plan. See them all at `/themes`.
+- Draw your own invite theme: one file of shapes and colors, no code. `pnpm check:themes` checks that it's safe, readable and light enough for older phones, and CI runs the same check. The guide is in `themes/README.md`.
 
 ### Changed
 

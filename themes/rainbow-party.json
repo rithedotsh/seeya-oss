@@ -1,0 +1,151 @@
+{
+  "id": "rainbow-party",
+  "name": "Rainbow party",
+  "blurb": "A big rainbow, happy clouds and hearts everywhere.",
+  "author": "rithedotsh",
+  "bestFor": ["birthday"],
+  "colors": {
+    "page": "#eaf7ff",
+    "card": "#ffffff",
+    "ink": "#2b2350",
+    "muted": "#5c5480",
+    "main": "#d6336c",
+    "onMain": "#ffffff",
+    "soft": "#ffe3ec",
+    "accent": "#ffd84d"
+  },
+  "sky": ["#6cc8f7", "#a5e0fb", "#d9f3ff", "#fff3d6"],
+  "parts": {
+    "cloud": [
+      { "circle": [-34, 4, 22], "fill": "#ffffff" },
+      { "circle": [-8, -12, 30], "fill": "#ffffff" },
+      { "circle": [24, -2, 25], "fill": "#ffffff" },
+      { "rect": [-56, 2, 106, 24], "round": 12, "fill": "#ffffff" }
+    ],
+    "flower": [
+      { "path": "M0 0V26", "stroke": "#2f9e5b", "strokeWidth": 4 },
+      { "circle": [8, 0, 6.5], "fill": "#ff8fb4" },
+      { "circle": [2.5, 7.6, 6.5], "fill": "#ff8fb4" },
+      { "circle": [-6.5, 4.7, 6.5], "fill": "#ff8fb4" },
+      { "circle": [-6.5, -4.7, 6.5], "fill": "#ff8fb4" },
+      { "circle": [2.5, -7.6, 6.5], "fill": "#ff8fb4" },
+      { "circle": [0, 0, 5], "fill": "#ffd84d" }
+    ],
+    "daisy": [
+      { "path": "M0 0V26", "stroke": "#2f9e5b", "strokeWidth": 4 },
+      { "circle": [8, 0, 5.5], "fill": "#ffffff" },
+      { "circle": [4, 6.9, 5.5], "fill": "#ffffff" },
+      { "circle": [-4, 6.9, 5.5], "fill": "#ffffff" },
+      { "circle": [-8, 0, 5.5], "fill": "#ffffff" },
+      { "circle": [-4, -6.9, 5.5], "fill": "#ffffff" },
+      { "circle": [4, -6.9, 5.5], "fill": "#ffffff" },
+      { "circle": [0, 0, 5], "fill": "#ffb03a" }
+    ]
+  },
+  "scene": [
+    {
+      "at": [70, 104],
+      "motion": "spin",
+      "group": [
+        { "path": "M45.4 -7.3L66 0L45.4 7.3Z", "fill": "#ffc93c" },
+        { "path": "M41 20.8L53.4 38.8L32.4 32.6Z", "fill": "#ffc93c" },
+        { "path": "M21 40.9L20.4 62.8L7.1 45.5Z", "fill": "#ffc93c" },
+        { "path": "M-7.1 45.5L-20.4 62.8L-21 40.9Z", "fill": "#ffc93c" },
+        { "path": "M-32.4 32.6L-53.4 38.8L-41 20.8Z", "fill": "#ffc93c" },
+        { "path": "M-45.4 7.3L-66 0L-45.4 -7.3Z", "fill": "#ffc93c" },
+        { "path": "M-41 -20.8L-53.4 -38.8L-32.4 -32.6Z", "fill": "#ffc93c" },
+        { "path": "M-21 -40.9L-20.4 -62.8L-7.1 -45.5Z", "fill": "#ffc93c" },
+        { "path": "M7.1 -45.5L20.4 -62.8L21 -40.9Z", "fill": "#ffc93c" },
+        { "path": "M32.4 -32.6L53.4 -38.8L41 -20.8Z", "fill": "#ffc93c" }
+      ]
+    },
+    {
+      "at": [70, 104],
+      "group": [
+        { "circle": [0, 0, 40], "fill": "#ffd84d" },
+        { "circle": [-10, -2, 2.8], "fill": "#8a5a10" },
+        { "circle": [10, -2, 2.8], "fill": "#8a5a10" },
+        { "path": "M-4 4q4 4 8 0", "stroke": "#8a5a10", "strokeWidth": 2.4 },
+        { "circle": [-18, 4, 4], "fill": "#ff9a3d", "opacity": 0.7 },
+        { "circle": [18, 4, 4], "fill": "#ff9a3d", "opacity": 0.7 }
+      ]
+    },
+    { "use": "cloud", "at": [330, 96], "scale": 0.9, "opacity": 0.85, "motion": "glide" },
+    { "use": "cloud", "at": [210, 150], "scale": 0.5, "opacity": 0.7, "motion": "glide" },
+    { "path": "M34 430A166 166 0 0 1 366 430", "stroke": "#ff5f6d", "strokeWidth": 20 },
+    { "path": "M53 430A147 147 0 0 1 347 430", "stroke": "#ff9a3d", "strokeWidth": 20 },
+    { "path": "M72 430A128 128 0 0 1 328 430", "stroke": "#ffd84d", "strokeWidth": 20 },
+    { "path": "M91 430A109 109 0 0 1 309 430", "stroke": "#4fcf83", "strokeWidth": 20 },
+    { "path": "M110 430A90 90 0 0 1 290 430", "stroke": "#45b6f2", "strokeWidth": 20 },
+    { "path": "M129 430A71 71 0 0 1 271 430", "stroke": "#9a6bf0", "strokeWidth": 20 },
+    { "path": "M-60 470Q60 410 200 452T470 440V720H-60Z", "fill": "#8edb7f" },
+    { "path": "M-60 520Q110 460 250 505T470 490V720H-60Z", "fill": "#5fc46e" },
+    {
+      "at": [78, 430],
+      "scale": 1.35,
+      "motion": "bob",
+      "group": [
+        { "circle": [-34, 4, 22], "fill": "#ffffff" },
+        { "circle": [-8, -12, 30], "fill": "#ffffff" },
+        { "circle": [24, -2, 25], "fill": "#ffffff" },
+        { "rect": [-56, 2, 106, 24], "round": 12, "fill": "#ffffff" },
+        { "circle": [-14, 4, 2.8], "fill": "#2b2350" },
+        { "circle": [6, 4, 2.8], "fill": "#2b2350" },
+        { "path": "M-8 10q4 4 8 0", "stroke": "#2b2350", "strokeWidth": 2.4 },
+        { "circle": [-22, 10, 4], "fill": "#ff9ab8", "opacity": 0.7 },
+        { "circle": [14, 10, 4], "fill": "#ff9ab8", "opacity": 0.7 }
+      ]
+    },
+    {
+      "at": [322, 430],
+      "scale": 1.35,
+      "flip": true,
+      "motion": "bob",
+      "group": [
+        { "circle": [-34, 4, 22], "fill": "#ffffff" },
+        { "circle": [-8, -12, 30], "fill": "#ffffff" },
+        { "circle": [24, -2, 25], "fill": "#ffffff" },
+        { "rect": [-56, 2, 106, 24], "round": 12, "fill": "#ffffff" },
+        { "path": "M-19 4q5 5 10 0", "stroke": "#2b2350", "strokeWidth": 2.6 },
+        { "path": "M1 4q5 5 10 0", "stroke": "#2b2350", "strokeWidth": 2.6 },
+        { "path": "M-8 10q4 4 8 0", "stroke": "#2b2350", "strokeWidth": 2.4 },
+        { "circle": [-22, 10, 4], "fill": "#ff9ab8", "opacity": 0.7 },
+        { "circle": [14, 10, 4], "fill": "#ff9ab8", "opacity": 0.7 }
+      ]
+    },
+    { "use": "flower", "at": [40, 520], "motion": "sway" },
+    { "use": "daisy", "at": [84, 548], "motion": "sway" },
+    { "use": "daisy", "at": [318, 520], "motion": "sway" },
+    { "use": "flower", "at": [360, 540], "motion": "sway" },
+    { "use": "flower", "at": [196, 520], "scale": 0.8, "motion": "sway" }
+  ],
+  "floaters": [
+    {
+      "motion": "fall",
+      "count": 12,
+      "size": [12, 22],
+      "shapes": [
+        { "path": "M50 94C-17.2 47.8 12.2 1.6 50 33.1C87.8 1.6 117.2 47.8 50 94Z", "fill": "#ff5f8f" }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 8,
+      "size": [14, 24],
+      "shapes": [
+        { "path": "M50 6L62.9 36.2L95.7 39.2L70.9 60.8L78.2 92.8L50 76L21.8 92.8L29.1 60.8L4.3 39.2L37.1 36.2Z", "fill": "#ffd84d" }
+      ]
+    },
+    {
+      "motion": "rise",
+      "count": 4,
+      "size": [52, 74],
+      "shapes": [
+        { "path": "M50 78Q44 90 52 110", "stroke": "#5c5480", "strokeWidth": 2 },
+        { "ellipse": [50, 38, 30, 37], "fill": "#9a6bf0" },
+        { "path": "M44 80H56L50 72Z", "fill": "#7b4fd0" },
+        { "ellipse": [40, 26, 7, 11], "fill": "#ffffff", "opacity": 0.45 }
+      ]
+    }
+  ]
+}

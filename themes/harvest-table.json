@@ -1,0 +1,102 @@
+{
+  "id": "harvest-table",
+  "name": "Harvest table",
+  "blurb": "Falling leaves, a stack of pumpkins and a big old orange tree.",
+  "author": "rithedotsh",
+  "bestFor": ["holiday", "dinner"],
+  "colors": {
+    "page": "#fcf3e4",
+    "card": "#ffffff",
+    "ink": "#3b2417",
+    "muted": "#735542",
+    "main": "#ad4a14",
+    "onMain": "#ffffff",
+    "soft": "#fae0c3",
+    "accent": "#7a8f45"
+  },
+  "sky": ["#ffe6b5", "#ffd394", "#fbb873", "#f09a5f"],
+  "parts": {
+    "pumpkin": [
+      { "path": "M0 -54C4 -70 14 -72 20 -70L18 -62C12 -62 10 -58 9 -52Z", "fill": "#5d7a35" },
+      { "ellipse": [-34, -24, 24, 27], "fill": "#d9651f" },
+      { "ellipse": [34, -24, 24, 27], "fill": "#d9651f" },
+      { "ellipse": [-18, -25, 24, 30], "fill": "#ea7a2a" },
+      { "ellipse": [18, -25, 24, 30], "fill": "#ea7a2a" },
+      { "ellipse": [0, -26, 18, 31], "fill": "#f5923f" },
+      { "path": "M-7 -46Q-10 -34 -8 -20", "stroke": "#ffc07d", "strokeWidth": 4 }
+    ],
+    "pale-pumpkin": [
+      { "path": "M0 -48C-4 -62 -12 -66 -18 -64L-16 -56C-10 -56 -8 -52 -8 -46Z", "fill": "#5d7a35" },
+      { "ellipse": [-28, -22, 20, 23], "fill": "#e6d2ac" },
+      { "ellipse": [28, -22, 20, 23], "fill": "#e6d2ac" },
+      { "ellipse": [-14, -23, 20, 26], "fill": "#f1e1c0" },
+      { "ellipse": [14, -23, 20, 26], "fill": "#f1e1c0" },
+      { "ellipse": [0, -24, 14, 27], "fill": "#fbf0d8" }
+    ],
+    "wheat": [
+      { "path": "M0 0C2 -40 -2 -70 0 -110", "stroke": "#c99a3a", "strokeWidth": 3.5 },
+      { "path": "M0 -70q-14 -4 -14 -20q13 4 14 20Z", "fill": "#e6b84f" },
+      { "path": "M0 -70q14 -4 14 -20q-13 4 -14 20Z", "fill": "#d9a63e" },
+      { "path": "M0 -83q-14 -4 -14 -20q13 4 14 20Z", "fill": "#e6b84f" },
+      { "path": "M0 -83q14 -4 14 -20q-13 4 -14 20Z", "fill": "#d9a63e" },
+      { "path": "M0 -96q-14 -4 -14 -20q13 4 14 20Z", "fill": "#e6b84f" },
+      { "path": "M0 -96q14 -4 14 -20q-13 4 -14 20Z", "fill": "#d9a63e" },
+      { "path": "M0 -109q-14 -4 -14 -20q13 4 14 20Z", "fill": "#e6b84f" },
+      { "path": "M0 -109q14 -4 14 -20q-13 4 -14 20Z", "fill": "#d9a63e" },
+      { "path": "M0 -118q-7 -12 0 -24q7 12 0 24Z", "fill": "#e6b84f" }
+    ]
+  },
+  "scene": [
+    { "circle": [96, 170, 60], "fill": "#fff2cf" },
+    { "circle": [96, 170, 90], "fill": "#fff2cf", "opacity": 0.35 },
+    { "path": "M-60 400Q60 330 180 380T470 350V720H-60Z", "fill": "#d9a65a", "opacity": 0.8 },
+    { "path": "M-60 440Q100 380 240 424T470 400V720H-60Z", "fill": "#b98f3f" },
+    { "path": "M296 450C300 380 292 330 298 250M298 330C276 306 262 296 246 288M298 310C322 290 336 282 352 274", "stroke": "#7a4a2c", "strokeWidth": 20 },
+    {
+      "at": [298, 214],
+      "motion": "sway",
+      "group": [
+        { "circle": [-74, 20, 52], "fill": "#d9651f" },
+        { "circle": [72, 18, 54], "fill": "#d9651f" },
+        { "circle": [-40, -40, 56], "fill": "#e97b2c" },
+        { "circle": [40, -44, 56], "fill": "#e97b2c" },
+        { "circle": [0, 14, 62], "fill": "#f0913b" },
+        { "circle": [-16, -64, 44], "fill": "#f7ab4e" },
+        { "circle": [52, -20, 30], "fill": "#f7ab4e" },
+        { "circle": [-62, -2, 28], "fill": "#f7ab4e" },
+        { "circle": [12, -14, 30], "fill": "#ffc56e" }
+      ]
+    },
+    { "use": "wheat", "at": [22, 470], "rotate": -8, "motion": "sway" },
+    { "use": "wheat", "at": [44, 476], "motion": "sway" },
+    { "use": "wheat", "at": [66, 470], "rotate": 9, "motion": "sway" },
+    { "path": "M-60 470Q80 432 220 458T470 446V720H-60Z", "fill": "#8d9a4a" },
+    { "ellipse": [170, 470, 120, 12], "fill": "#5f6b31", "opacity": 0.35 },
+    { "use": "pumpkin", "at": [122, 470], "scale": 1.1 },
+    { "use": "pale-pumpkin", "at": [214, 472], "scale": 1.05 },
+    { "use": "pumpkin", "at": [166, 414], "scale": 0.82 },
+    { "use": "pumpkin", "at": [268, 474], "scale": 0.6 },
+    { "path": "M-60 540Q100 495 240 525T470 512V720H-60Z", "fill": "#6f7d3a" },
+    { "path": "M-60 610Q120 575 260 602T470 590V720H-60Z", "fill": "#586530" }
+  ],
+  "floaters": [
+    {
+      "motion": "flutter",
+      "count": 10,
+      "size": [20, 34],
+      "shapes": [
+        { "path": "M50 98C20 78 14 34 50 4C86 34 80 78 50 98Z", "fill": "#e0561f" },
+        { "path": "M50 96V20M50 66L34 52M50 66L66 52M50 46L38 34M50 46L62 34", "stroke": "#a83c12", "strokeWidth": 4 }
+      ]
+    },
+    {
+      "motion": "flutter",
+      "count": 9,
+      "size": [18, 30],
+      "shapes": [
+        { "path": "M50 6L60 30L84 20L76 46L98 56L74 66L78 90L54 78L50 98L46 78L22 90L26 66L2 56L24 46L16 20L40 30Z", "fill": "#f2a72e" },
+        { "path": "M50 98V40", "stroke": "#b8731a", "strokeWidth": 4 }
+      ]
+    }
+  ]
+}

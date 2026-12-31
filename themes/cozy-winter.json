@@ -1,0 +1,102 @@
+{
+  "id": "cozy-winter",
+  "name": "Cozy winter cabin",
+  "blurb": "Snow falling, windows glowing and smoke curling from the chimney.",
+  "author": "rithedotsh",
+  "bestFor": ["holiday", "dinner"],
+  "colors": {
+    "page": "#f1f5fa",
+    "card": "#ffffff",
+    "ink": "#22304a",
+    "muted": "#54637d",
+    "main": "#a83232",
+    "onMain": "#ffffff",
+    "soft": "#f8e1dc",
+    "accent": "#2f6d5a"
+  },
+  "sky": ["#5d7fb3", "#93b2d6", "#d3dff0", "#fbe3d0"],
+  "parts": {
+    "pine": [
+      { "rect": [-6, -14, 12, 18], "fill": "#6b4632" },
+      { "path": "M0 -150L38 -88H22L50 -48H30L60 -8H-60L-30 -48H-50L-22 -88H-38Z", "fill": "#2f6d5a" },
+      { "path": "M0 -150L38 -88Q24 -96 14 -86Q0 -98 -14 -86Q-24 -96 -38 -88ZM-50 -48L-30 -76Q-10 -58 6 -70Q22 -60 30 -76L50 -48Q34 -56 20 -46Q0 -60 -18 -46Q-32 -56 -50 -48ZM-60 -8L-36 -40Q-14 -22 4 -34Q22 -22 38 -38L60 -8Q42 -18 24 -8Q0 -22 -24 -8Q-42 -18 -60 -8Z", "fill": "#ffffff" }
+    ]
+  },
+  "scene": [
+    { "circle": [310, 120, 34], "fill": "#fff6dc" },
+    { "circle": [310, 120, 56], "fill": "#fff6dc", "opacity": 0.25 },
+    { "path": "M-60 420L50 220L110 310L196 170L300 330L352 262L470 420V720H-60Z", "fill": "#8199c4", "opacity": 0.75 },
+    { "path": "M196 170L240 238L218 228L200 248L180 226L156 236ZM50 220L82 268L62 260L44 274L24 268ZM352 262L380 300L360 294L346 306L330 292Z", "fill": "#ffffff" },
+    { "path": "M-60 440Q70 380 210 420T470 400V720H-60Z", "fill": "#e6eef8" },
+    { "use": "pine", "at": [36, 440], "scale": 1.15, "motion": "sway" },
+    { "use": "pine", "at": [92, 452], "scale": 0.8, "motion": "sway" },
+    { "use": "pine", "at": [372, 436], "scale": 1.2, "motion": "sway" },
+    { "use": "pine", "at": [322, 450], "scale": 0.72, "motion": "sway" },
+    {
+      "at": [252, 262],
+      "motion": "bob",
+      "group": [
+        { "circle": [0, 18, 11], "fill": "#ffffff", "opacity": 0.8 },
+        { "circle": [12, -4, 15], "fill": "#ffffff", "opacity": 0.65 },
+        { "circle": [2, -32, 19], "fill": "#ffffff", "opacity": 0.45 }
+      ]
+    },
+    {
+      "at": [206, 446],
+      "group": [
+        { "rect": [34, -158, 24, 50], "fill": "#7d5342" },
+        { "rect": [30, -164, 32, 12], "round": 5, "fill": "#ffffff" },
+        { "rect": [-76, -84, 152, 84], "fill": "#a4623f" },
+        { "path": "M-76 -62H76M-76 -42H76M-76 -22H76", "stroke": "#8a4f32", "strokeWidth": 3 },
+        { "path": "M-98 -78L0 -152L98 -78Z", "fill": "#7d3b2c" },
+        { "path": "M-106 -72Q-104 -84 -92 -90L0 -162L92 -90Q104 -84 106 -72Q92 -64 84 -76Q70 -64 60 -78Q46 -70 38 -90Q20 -98 0 -116Q-20 -98 -38 -90Q-46 -70 -60 -78Q-70 -64 -84 -76Q-92 -64 -106 -72Z", "fill": "#ffffff" },
+        { "rect": [-17, -56, 34, 56], "round": 4, "fill": "#6b2f24" },
+        { "circle": [10, -26, 3], "fill": "#ffd98a" },
+        { "circle": [0, -40, 9], "stroke": "#2f6d5a", "strokeWidth": 5 },
+        { "circle": [0, -31, 3], "fill": "#e0483f" },
+        { "rect": [-62, -60, 34, 32], "round": 3, "fill": "#ffd98a" },
+        { "rect": [28, -60, 34, 32], "round": 3, "fill": "#ffd98a" },
+        { "path": "M-45 -60V-28M-62 -44H-28M45 -60V-28M28 -44H62", "stroke": "#7d3b2c", "strokeWidth": 3.5 },
+        { "rect": [-66, -28, 42, 7], "round": 3, "fill": "#ffffff" },
+        { "rect": [24, -28, 42, 7], "round": 3, "fill": "#ffffff" }
+      ]
+    },
+    { "path": "M-60 470Q60 430 190 452T470 440V720H-60Z", "fill": "#ffffff" },
+    {
+      "at": [318, 490],
+      "group": [
+        { "circle": [0, -14, 26], "fill": "#eef4fb" },
+        { "circle": [0, -50, 18], "fill": "#eef4fb" },
+        { "path": "M-16 -36Q0 -28 18 -36M12 -34L20 -14", "stroke": "#c94040", "strokeWidth": 7 },
+        { "circle": [-6, -54, 2.4], "fill": "#22304a" },
+        { "circle": [6, -54, 2.4], "fill": "#22304a" },
+        { "path": "M0 -50L18 -46L0 -44Z", "fill": "#f08a3c" },
+        { "circle": [0, -18, 2.6], "fill": "#22304a" },
+        { "circle": [0, -6, 2.6], "fill": "#22304a" },
+        { "rect": [-17, -70, 34, 6], "round": 3, "fill": "#22304a" },
+        { "rect": [-11, -88, 22, 20], "round": 3, "fill": "#22304a" },
+        { "path": "M-24 -22L-44 -38M24 -22L42 -36", "stroke": "#6b4632", "strokeWidth": 4 }
+      ]
+    },
+    { "path": "M-60 530Q100 488 250 518T470 505V720H-60Z", "fill": "#e3ecf7" },
+    { "path": "M-60 610Q120 575 260 602T470 590V720H-60Z", "fill": "#d3dfef" }
+  ],
+  "floaters": [
+    {
+      "motion": "fall",
+      "count": 24,
+      "size": [6, 14],
+      "shapes": [
+        { "circle": [50, 50, 48], "fill": "#ffffff" }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 10,
+      "size": [18, 30],
+      "shapes": [
+        { "path": "M50 6V94M12 28L88 72M12 72L88 28M38 14L50 26L62 14M38 86L50 74L62 86", "stroke": "#ffffff", "strokeWidth": 8 }
+      ]
+    }
+  ]
+}

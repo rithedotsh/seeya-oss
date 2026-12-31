@@ -1,0 +1,114 @@
+{
+  "id": "game-night",
+  "name": "Board game night",
+  "blurb": "Rolling dice, a lucky hand of cards and pawns ready to go.",
+  "author": "rithedotsh",
+  "bestFor": ["games", "dinner"],
+  "colors": {
+    "page": "#fbf1e0",
+    "card": "#ffffff",
+    "ink": "#2d2f4a",
+    "muted": "#5e5f7c",
+    "main": "#3f4a9c",
+    "onMain": "#ffffff",
+    "soft": "#e4e6f8",
+    "accent": "#e07a5f"
+  },
+  "sky": ["#2f8f86", "#3aa294", "#54b5a0", "#7cc7ac"],
+  "parts": {
+    "pawn": [
+      { "ellipse": [0, 0, 30, 9], "fill": "#000000", "opacity": 0.16 },
+      { "path": "M-27 -4C-27 -20 -13 -24 -10 -50H10C13 -24 27 -20 27 -4Q0 6 -27 -4Z", "fill": "#e07a5f" },
+      { "ellipse": [0, -52, 17, 6], "fill": "#c9614a" },
+      { "circle": [0, -70, 20], "fill": "#e07a5f" },
+      { "ellipse": [-7, -77, 5, 6], "fill": "#ffffff", "opacity": 0.5 }
+    ],
+    "blue-pawn": [
+      { "ellipse": [0, 0, 30, 9], "fill": "#000000", "opacity": 0.16 },
+      { "path": "M-27 -4C-27 -20 -13 -24 -10 -50H10C13 -24 27 -20 27 -4Q0 6 -27 -4Z", "fill": "#3f4a9c" },
+      { "ellipse": [0, -52, 17, 6], "fill": "#2f387c" },
+      { "circle": [0, -70, 20], "fill": "#3f4a9c" },
+      { "ellipse": [-7, -77, 5, 6], "fill": "#ffffff", "opacity": 0.5 }
+    ]
+  },
+  "scene": [
+    { "path": "M-40 90H440M-40 200H440M-40 310H440", "stroke": "#ffffff", "strokeWidth": 2, "opacity": 0.12 },
+    { "circle": [200, 250, 170], "fill": "#ffffff", "opacity": 0.12 },
+    {
+      "at": [200, 310],
+      "motion": "sway",
+      "group": [
+        { "path": "M-120 -118L-52 -142L-14 -34L-82 -10Z", "fill": "#ffffff", "stroke": "#ffffff", "strokeWidth": 12 },
+        { "path": "M-86 -95C-100.4 -104.9 -94.1 -114.8 -86 -108C-77.9 -114.8 -71.6 -104.9 -86 -95Z", "fill": "#e0483f" },
+        { "path": "M-67 -54C-102.2 -78.2 -86.8 -102.4 -67 -85.9C-47.2 -102.4 -31.8 -78.2 -67 -54Z", "fill": "#e0483f" },
+        { "path": "M-46 -150L26 -158L38 -44L-34 -36Z", "fill": "#fffaf0", "stroke": "#fffaf0", "strokeWidth": 12 },
+        { "path": "M-4 -132C14 -112 26 -98 14 -86C8 -80 0 -82 -3 -88L2 -72H-12L-9 -87C-12 -80 -20 -78 -26 -84C-36 -96 -22 -112 -4 -132Z", "fill": "#2d2f4a" },
+        { "path": "M38 -154L108 -134L78 -24L8 -44Z", "fill": "#ffffff", "stroke": "#ffffff", "strokeWidth": 12 },
+        { "path": "M60 -120L80 -86L52 -58L34 -92Z", "fill": "#e0483f" }
+      ]
+    },
+    { "path": "M-40 470L90 366H310L440 470V720H-40Z", "fill": "#f3d9ae" },
+    { "path": "M117.5 366L145 366L131.3 388L96.9 388ZM172.5 366L200 366L200 388L165.6 388ZM227.5 366L255 366L268.8 388L234.4 388ZM282.5 366L310 366L337.5 388L303.1 388Z", "fill": "#c98b5a" },
+    { "path": "M62.5 388L96.9 388L72.5 414L30 414ZM131.3 388L165.6 388L157.5 414L115 414ZM200 388L234.4 388L242.5 414L200 414ZM268.8 388L303.1 388L327.5 414L285 414Z", "fill": "#c98b5a" },
+    { "path": "M72.5 414L115 414L95 446L42.5 446ZM157.5 414L200 414L200 446L147.5 446ZM242.5 414L285 414L305 446L252.5 446ZM327.5 414L370 414L410 446L357.5 446Z", "fill": "#c98b5a" },
+    { "path": "M-10 446L42.5 446L5 486L-60 486ZM95 446L147.5 446L135 486L70 486ZM200 446L252.5 446L265 486L200 486ZM305 446L357.5 446L395 486L330 486Z", "fill": "#c98b5a" },
+    {
+      "at": [276, 352],
+      "motion": "bob",
+      "group": [
+        { "path": "M-6 -58L44 -44L52 8L6 28L-44 14L-52 -38Z", "fill": "#ffffff", "stroke": "#ffffff", "strokeWidth": 12 },
+        { "path": "M-52 -38L-2 -24L6 28L-44 14Z", "fill": "#f3efe6", "stroke": "#f3efe6", "strokeWidth": 8 },
+        { "path": "M-2 -24L44 -44L52 8L6 28Z", "fill": "#ddd6c8", "stroke": "#ddd6c8", "strokeWidth": 8 },
+        { "path": "M-40 -20a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM-29 -4a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM-18 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#2d2f4a" },
+        { "path": "M9 -20a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM28 -4a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#2d2f4a" },
+        { "path": "M-10 -41a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#e0483f" }
+      ]
+    },
+    {
+      "at": [92, 376],
+      "motion": "bob",
+      "group": [
+        { "path": "M-4 -44L34 -34L40 6L4 20L-34 10L-40 -30Z", "fill": "#ffd166", "stroke": "#ffd166", "strokeWidth": 10 },
+        { "path": "M-40 -30L-2 -20L4 20L-34 10Z", "fill": "#f7c04a", "stroke": "#f7c04a", "strokeWidth": 7 },
+        { "path": "M-2 -20L34 -34L40 6L4 20Z", "fill": "#e0a52e", "stroke": "#e0a52e", "strokeWidth": 7 },
+        { "path": "M-34 -14a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM-14 4a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM-18 -12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM-30 2a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#2d2f4a" },
+        { "path": "M14 -6a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#2d2f4a" },
+        { "path": "M-16 -34a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM0 -30a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", "fill": "#2d2f4a" }
+      ]
+    },
+    { "use": "pawn", "at": [156, 448], "scale": 1.1 },
+    { "use": "blue-pawn", "at": [232, 456], "scale": 1.15 },
+    { "use": "pawn", "at": [330, 470], "scale": 0.9 },
+    { "use": "blue-pawn", "at": [52, 476], "scale": 0.95 },
+    { "path": "M-40 486H440V720H-40Z", "fill": "#a5673f" },
+    { "path": "M-40 486H440V500H-40Z", "fill": "#c98b5a" },
+    { "path": "M-40 548H440M-40 610H440", "stroke": "#8f5733", "strokeWidth": 3 }
+  ],
+  "floaters": [
+    {
+      "motion": "float",
+      "count": 6,
+      "size": [20, 32],
+      "shapes": [
+        { "rect": [6, 6, 88, 88], "round": 20, "fill": "#ffffff" },
+        { "path": "M22 32a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM58 68a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM40 50a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z", "fill": "#2d2f4a" }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 8,
+      "size": [14, 24],
+      "shapes": [
+        { "path": "M50 94C-17.2 47.8 12.2 1.6 50 33.1C87.8 1.6 117.2 47.8 50 94Z", "fill": "#ff7a6b" }
+      ]
+    },
+    {
+      "motion": "fall",
+      "count": 8,
+      "size": [14, 24],
+      "shapes": [
+        { "path": "M50 2L88 50L50 98L12 50Z", "fill": "#ffd166" }
+      ]
+    }
+  ]
+}

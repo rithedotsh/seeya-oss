@@ -4,13 +4,15 @@ import { useActionState, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
 import { updateEvent, type SaveState } from '@/app/actions/events'
 import { PlaceFields } from '@/components/place-fields'
+import { ThemePicker } from '@/components/themes/theme-picker'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { Question } from '@/lib/db/schema'
 import { ACCENTS, EVENT_KINDS, newQuestion } from '@/lib/event-utils'
-import { THEMES } from '@/lib/invite'
+import { isNight } from '@/lib/invite'
+import type { ThemeChoice } from '@/lib/themes'
 import { checkboxClass, selectClass } from '@/lib/ui'
 import { cn } from '@/lib/utils'
 
@@ -43,7 +45,7 @@ type EditorEvent = {
   questions: Question[]
 }
 
-export function EventEditor({ event }: { event: EditorEvent }) {
+export function EventEditor({ event, themes }: { event: EditorEvent; themes: ThemeChoice[] }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(
     updateEvent.bind(null, event.id),
     null,
@@ -51,6 +53,8 @@ export function EventEditor({ event }: { event: EditorEvent }) {
   const [questions, setQuestions] = useState<Question[]>(event.questions)
   const [accent, setAccent] = useState(event.accent)
   const [theme, setTheme] = useState(event.theme)
+  // Drawn themes and fireworks night bring their own colors, so there is nothing to pick.
+  const ownColors = isNight(theme) || themes.some((t) => t.key === theme && t.picture)
 
   const updateQ = (i: number, patch: Partial<Question>) =>
     setQuestions((qs) => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)))
@@ -131,55 +135,36 @@ export function EventEditor({ event }: { event: EditorEvent }) {
         >
           <Input id="announcement" name="announcement" defaultValue={event.announcement} />
         </Field>
-        <fieldset className="flex flex-col gap-2 md:col-span-2">
-          <legend className="mb-2 text-sm font-medium">Color</legend>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(ACCENTS).map(([k, a]) => (
-              <label
-                key={k}
-                className={cn(
-                  'flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm sticker',
-                  accent === k && 'ring-2 ring-foreground',
-                )}
-              >
-                <input
-                  type="radio"
-                  name="accent"
-                  value={k}
-                  checked={accent === k}
-                  onChange={() => setAccent(k)}
-                  className="sr-only"
-                />
-                <span className="size-4 rounded-full" style={{ backgroundColor: a.color }} aria-hidden="true" />
-                {a.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col gap-2 md:col-span-2">
-          <legend className="mb-2 text-sm font-medium">Invite animation</legend>
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(THEMES).map(([k, t]) => (
-              <label
-                key={k}
-                className={cn(
-                  'flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm sticker',
-                  theme === k && 'bg-foreground text-background',
-                )}
-              >
-                <input
-                  type="radio"
-                  name="theme"
-                  value={k}
-                  checked={theme === k}
-                  onChange={() => setTheme(k)}
-                  className="sr-only"
-                />
-                {t.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ThemePicker themes={themes} kind={event.kind} color={ACCENTS[accent as keyof typeof ACCENTS]?.color} theme={theme} onPick={setTheme} />
+        {ownColors ? (
+          <input type="hidden" name="accent" value={accent} />
+        ) : (
+          <fieldset className="flex flex-col gap-2 md:col-span-2">
+            <legend className="mb-2 text-sm font-medium">Color</legend>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(ACCENTS).map(([k, a]) => (
+                <label
+                  key={k}
+                  className={cn(
+                    'flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm sticker',
+                    accent === k && 'ring-2 ring-foreground',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="accent"
+                    value={k}
+                    checked={accent === k}
+                    onChange={() => setAccent(k)}
+                    className="sr-only"
+                  />
+                  <span className="size-4 rounded-full" style={{ backgroundColor: a.color }} aria-hidden="true" />
+                  {a.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
       </Fieldset>
 
       <Fieldset legend="Replies">

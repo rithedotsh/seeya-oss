@@ -544,6 +544,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <span className="text-muted-foreground">Open source party invites</span>
           </div>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link href="/themes" className="underline-offset-4 hover:underline">
+              Themes
+            </Link>
             {features.games && (
               <Link href="/games" className="underline-offset-4 hover:underline">
                 Games

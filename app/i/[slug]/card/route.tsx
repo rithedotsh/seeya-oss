@@ -3,10 +3,11 @@ import { ImageResponse } from 'next/og'
 import QRCode from 'qrcode'
 import { db } from '@/lib/db'
 import { events } from '@/lib/db/schema'
-import { accentOf, formatTimeRange } from '@/lib/event-utils'
-import { NIGHT, isNight } from '@/lib/invite'
+import { formatTimeRange } from '@/lib/event-utils'
+import { isNight } from '@/lib/invite'
 import { INK, PAPER, SUN, clip, dateParts, deadlineLabel, imageFonts, loadCover, toJpeg } from '@/lib/invite-image'
 import { siteUrl } from '@/lib/site-url'
+import { artTheme, inviteColors } from '@/lib/themes'
 
 export const runtime = 'nodejs'
 
@@ -43,7 +44,8 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const story = format === 'story'
   const night = isNight(event.theme)
   const sky = night && event.photos.length === 0
-  const accent = night ? NIGHT : accentOf(event.accent)
+  const art = artTheme(event.theme)
+  const accent = inviteColors(event)
   const link = `${siteUrl() ?? url.origin}/i/${event.slug}`
   const [fonts, coverUrl, qr] = await Promise.all([
     imageFonts(),
@@ -57,7 +59,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const host = event.hostName ? clip(event.hostName, 30) : null
   const place = event.locationName ? clip(event.locationName, 36) : null
   const replyBy = deadlineLabel(event.rsvpDeadline, event.country)
-  const fg = night ? PAPER : INK
+  const fg = night ? PAPER : (art?.colors.ink ?? INK)
   const photoW = story ? 760 : 360
   const photoH = story ? 640 : 300
 
@@ -133,7 +135,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
         flexDirection: 'column',
         alignItems: 'center',
         backgroundColor: accent.color,
-        color: night ? INK : PAPER,
+        color: night ? INK : (art?.colors.onMain ?? PAPER),
         border: `5px solid ${INK}`,
         borderRadius: 28,
         padding: story ? '22px 34px' : '16px 26px',

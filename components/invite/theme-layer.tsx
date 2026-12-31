@@ -1,4 +1,3 @@
-import type { ThemeKey } from '@/lib/invite'
 import { Fireworks } from '@/components/invite/night-sky'
 
 // Deterministic pseudo-random so server and client render the same pieces.
@@ -7,7 +6,7 @@ function rand(seed: number) {
   return x - Math.floor(x)
 }
 
-export function ThemeLayer({ theme, color }: { theme: ThemeKey; color: string }) {
+export function ThemeLayer({ theme, color }: { theme: string; color: string }) {
   const palette = [color, 'var(--pop)', 'var(--aqua)', '#ffd84d', 'var(--card)']
 
   if (theme === 'fireworks') return <Fireworks />
