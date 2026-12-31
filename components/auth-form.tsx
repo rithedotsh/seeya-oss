@@ -22,7 +22,7 @@ function describeAuthError(code: string | undefined, isSignUp: boolean) {
     : 'That email and password combination did not work.'
 }
 
-export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
+export function AuthForm({ mode, next }: { mode: 'sign-in' | 'sign-up'; next?: string }) {
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -53,7 +53,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       setError(describeAuthError(result.error.code, isSignUp))
       return
     }
-    router.push('/events')
+    router.push(next ?? '/events')
     router.refresh()
   }
 
@@ -98,7 +98,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
       <p className="text-center text-sm text-muted-foreground">
         {isSignUp ? 'Already hosting with us? ' : 'New here? '}
         <Link
-          href={isSignUp ? '/sign-in' : '/sign-up'}
+          href={`${isSignUp ? '/sign-in' : '/sign-up'}${next ? `?next=${encodeURIComponent(next)}` : ''}`}
           className="font-medium text-foreground underline underline-offset-4"
         >
           {isSignUp ? 'Sign in' : 'Create an account'}

@@ -31,6 +31,7 @@ import {
   TvSlideshow,
 } from '@/components/home/mockups'
 import { features } from '@/lib/features'
+import { GAME_KINDS, GAMES } from '@/lib/games/engine'
 import { getSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
@@ -103,6 +104,11 @@ export default async function HomePage() {
               >
                 Features
               </a>
+              {features.games && (
+                <Link href="/games" className="hidden text-sm font-bold underline-offset-4 hover:underline sm:inline">
+                  Games
+                </Link>
+              )}
               <a
                 href="#open-source"
                 className="hidden text-sm font-bold underline-offset-4 hover:underline sm:inline"
@@ -206,6 +212,62 @@ export default async function HomePage() {
           </ol>
         </div>
       </section>
+
+      {features.games && (
+        <>
+      {/* ---------- Games ---------- */}
+      <section aria-labelledby="games" className="relative overflow-hidden border-b-2 border-foreground bg-foreground text-primary-foreground">
+        <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-40 size-[36rem] rounded-full bg-[#4f8bff] opacity-25 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -bottom-60 size-[36rem] rounded-full bg-pop opacity-20 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:grid-cols-[1fr_1.1fr] md:py-28">
+          <div className="flex flex-col items-start gap-5">
+            <p className="rounded-full border-2 border-primary-foreground px-3 py-1 text-sm font-bold">New · Seeya Games</p>
+            <h2 id="games" className="font-display text-4xl leading-[0.95] font-extrabold tracking-tight text-balance md:text-6xl">
+              Game night on the TV. Everyone plays on their phone.
+            </h2>
+            <p className="max-w-lg text-lg leading-relaxed opacity-90">
+              Five party games built in: trivia, a write-the-funniest-answer game, Most Likely To, a one-clue guessing
+              game and live drawing. Guests scan a code. No app, no accounts, up to 24 players.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" className="bg-pop" data-track="home_games" render={<Link href="/games" />}>
+                See the games
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Button>
+              <Button size="lg" variant="outline" data-track="home_play" render={<Link href="/play" />}>
+                <Smartphone data-icon="inline-start" aria-hidden="true" /> I have a code
+              </Button>
+            </div>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {GAME_KINDS.map((k, i) => (
+              <li
+                key={k}
+                className={cn(
+                  'flex flex-col gap-2 rounded-3xl border-2 border-primary-foreground p-4 shadow-[4px_4px_0_0_var(--primary-foreground)]',
+                  i % 2 ? 'rotate-1' : '-rotate-1',
+                )}
+                style={{ background: GAMES[k].color }}
+              >
+                <span className="text-4xl" aria-hidden="true">
+                  {GAMES[k].emoji}
+                </span>
+                <span className="font-display text-xl leading-tight font-extrabold">{GAMES[k].title}</span>
+                <span className="text-xs leading-snug font-semibold opacity-90">{GAMES[k].tagline.split('.')[0]}.</span>
+              </li>
+            ))}
+            <li className="flex flex-col justify-center gap-2 rounded-3xl border-2 border-dashed border-primary-foreground/60 p-4 text-sm font-semibold">
+              <span className="text-4xl" aria-hidden="true">
+                👶
+              </span>
+              Plus Guess Who&apos;s the Baby with your guests&apos; photos
+            </li>
+          </ul>
+        </div>
+      </section>
+
+        </>
+      )}
 
       {/* ---------- Features ---------- */}
       <div id="features" className="mx-auto flex max-w-6xl scroll-mt-6 flex-col gap-24 px-5 py-20 md:gap-32 md:py-28">
@@ -461,6 +523,11 @@ export default async function HomePage() {
             <span className="text-muted-foreground">Open source party invites</span>
           </div>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {features.games && (
+              <Link href="/games" className="underline-offset-4 hover:underline">
+                Games
+              </Link>
+            )}
             <a href={REPO_URL} className="underline-offset-4 hover:underline">
               GitHub
             </a>

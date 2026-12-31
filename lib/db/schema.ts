@@ -338,3 +338,43 @@ export const albumSlideshows = pgTable('album_slideshows', {
 
 export type AlbumRow = typeof albums.$inferSelect
 export type AlbumItemRow = typeof albumItems.$inferSelect
+
+// --- Party games -------------------------------------------------------------
+// Rooms guests join with a four-letter code at /play. Created by db/migrations/0005_party_games.sql.
+// lib/games/rooms.ts reads and writes these with plain SQL, inside row locks.
+
+export const gameRooms = pgTable('game_rooms', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  code: text('code').notNull().unique(),
+  hostId: text('hostId').notNull(),
+  eventId: uuid('eventId'),
+  title: text('title'),
+  state: jsonb('state').notNull().default({}),
+  version: integer('version').notNull().default(0),
+  createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const gamePlayers = pgTable('game_players', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  roomId: uuid('roomId').notNull(),
+  name: text('name').notNull(),
+  nameKey: text('nameKey').notNull(),
+  avatar: integer('avatar').notNull().default(0),
+  tokenHash: text('tokenHash').notNull().unique(),
+  score: integer('score').notNull().default(0),
+  active: boolean('active').notNull().default(true),
+  joinedAt: timestamp('joinedAt', { withTimezone: true }).notNull().defaultNow(),
+  seenAt: timestamp('seenAt', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const gameMoves = pgTable('game_moves', {
+  roomId: uuid('roomId').notNull(),
+  game: integer('game').notNull(),
+  round: integer('round').notNull(),
+  stage: text('stage').notNull(),
+  playerId: uuid('playerId').notNull(),
+  value: jsonb('value').notNull(),
+  createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
+})

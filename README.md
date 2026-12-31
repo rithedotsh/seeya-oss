@@ -51,6 +51,34 @@ New Year's, baby showers, game nights.
 or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
 and we'll fix it.</sub>
 
+## 🎮 Seeya Games
+
+**Game night on the TV, played on everyone's phones.** Open `/games` on a laptop or smart TV, guests
+scan the code (or type it at `/play`), and you're playing. No app, no guest accounts, up to 24 players a
+room. Try it at [seeya.events/games](https://seeya.events/games).
+
+<img src="docs/media/games-tv-quiz.png" alt="A Quiz Rush question on the TV with four coloured answers" width="640">
+<p>
+  <img src="docs/media/games-phone-quiz.png" alt="The same question on a phone, as four big buttons" width="200">
+  <img src="docs/media/games-phone-doodle.png" alt="Drawing on a phone in Doodle Dash" width="200">
+  <img src="docs/media/games-tv-doodle.png" alt="The drawing appearing live on the TV" width="380">
+</p>
+
+| Game | How it plays | Players |
+| --- | --- | --- |
+| ⚡ **Quiz Rush** | Trivia in five packs. Tap the answer on your phone; faster right answers score more. | 1+ |
+| 🎤 **Zingers** | Everyone writes the funniest answer to the same prompt, then votes. Names stay hidden until the reveal. | 3+ |
+| 👉 **Most Likely To** | "Who's most likely to…" Point at a player. Score by agreeing with the room. | 3+ |
+| 🎯 **Dial It In** | One player secretly sees a spot on a scale (Cold ↔ Hot) and gives a clue. Everyone slides to guess. | 2+ |
+| ✏️ **Doodle Dash** | One phone draws, the TV shows it live, everyone races to type the answer. | 2+ |
+| 👶 **Guess Who's the Baby** | Guests upload childhood photos before the party, then guess on the night. Lives on each party's Games tab. | Your guest list |
+
+Under the hood, the rules are pure functions in [`lib/games/engine.ts`](lib/games/engine.ts) (tested in
+`tests/party-games.test.ts`), rooms are three Postgres tables, every move runs inside a row lock so taps can't
+race, and screens stay in sync by polling a tiny endpoint that answers "nothing changed" in a few
+milliseconds. No extra services to run. Every question, prompt and drawing word is in
+[`lib/games/content.ts`](lib/games/content.ts), so adding a pack is a one-file pull request.
+
 ## Features
 
 <table>
@@ -90,8 +118,8 @@ zip, or play it on the TV.
 <td valign="top">
 <img src="docs/media/tv-baby-game.jpg" alt="Eight illustrated baby photos on a TV under the title Meet the babies">
 <h4>Party games on the TV</h4>
-Guess Who's the Baby: guests upload childhood photos, everyone guesses on their phone,
-and the TV does the big reveal.
+Five <a href="#-seeya-games">Seeya Games</a> played on phones, plus Guess Who's the Baby:
+guests upload childhood photos and the TV does the big reveal.
 </td>
 </tr>
 </table>
@@ -283,7 +311,8 @@ the free edition will never need anything in `/ee` to work.
 - [x] Local disk and S3-compatible storage for every upload
 - [x] Password reset by email
 - [x] A published Docker image and a health check endpoint
-- [ ] More TV games (trivia, "who said it", photo bingo)
+- [x] Seeya Games: trivia, a write-and-vote game, Most Likely To, a clue game and live drawing
+- [ ] More games and question packs ("who said it", photo bingo)
 - [ ] More invite themes, including ones from the community
 - [ ] Translations
 - [ ] One-click deploys for Railway, Render and Fly.io

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
+import { features } from '@/lib/features'
 import { SignOutButton } from '@/components/sign-out-button'
 
 export function AppHeader({ name, admin }: { name: string; admin?: boolean }) {
@@ -10,6 +11,11 @@ export function AppHeader({ name, admin }: { name: string; admin?: boolean }) {
           <Logo className="text-lg" />
         </Link>
         <div className="flex items-center gap-3 text-sm font-semibold">
+          {features.games && (
+            <Link href="/games" className="underline underline-offset-4">
+              Games
+            </Link>
+          )}
           {admin && (
             <Link href="/admin" className="underline underline-offset-4">
               Admin

@@ -1,5 +1,5 @@
 import { asc, eq } from 'drizzle-orm'
-import { Check, Download, Monitor, Printer, Trash2, Undo2, X } from 'lucide-react'
+import { Check, Download, Gamepad2, Monitor, Printer, Trash2, Undo2, X } from 'lucide-react'
 import {
   addName,
   deletePhoto,
@@ -10,7 +10,9 @@ import {
   saveGuestNote,
   setGameFlag,
 } from '@/app/actions/baby'
+import { startRoom } from '@/app/games/actions'
 import { ConfirmAction } from '@/components/confirm-action'
+import { SubmitButton } from '@/components/submit-button'
 import { CopyButton } from '@/components/share-panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,7 +23,7 @@ import { partsInZone, shiftDay } from '@/lib/event-utils'
 import { getOrigin, getOwnedEvent, requireUser } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: "Guess Who's the Baby" }
+export const metadata = { title: "Games" }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -128,6 +130,22 @@ export default async function GamePage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 rounded-2xl bg-foreground p-5 text-primary-foreground sticker sm:flex-row sm:items-center">
+        <div className="flex flex-1 flex-col gap-1">
+          <h2 className="font-display text-2xl font-extrabold">Party games on the TV 🎮</h2>
+          <p className="text-sm leading-relaxed opacity-90">
+            Quiz Rush, Zingers, Most Likely To, Dial It In and Doodle Dash. Open the TV screen, guests scan the code
+            and play on their phones. No sign-up for them.
+          </p>
+        </div>
+        <form action={startRoom}>
+          <input type="hidden" name="eventId" value={event.id} />
+          <SubmitButton pendingLabel="Opening…" className="bg-pop text-primary-foreground" data-track="event_games_start">
+            <Gamepad2 data-icon="inline-start" aria-hidden="true" /> Open game room
+          </SubmitButton>
+        </form>
+      </section>
+      <h2 className="-mb-2 font-display text-xl font-extrabold">Guess Who&apos;s the Baby</h2>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Section
           title="1. Photo upload link"
