@@ -354,8 +354,8 @@ all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues l
 [`good first issue`](https://github.com/rithedotsh/seeya-oss/labels/good%20first%20issue).
 
 Pull requests need the [Contributor License Agreement](CLA.md) box ticked. You keep the
-copyright to your work. The CLA also lets the project offer the code under other
-licenses.
+copyright to your work. The CLA lets the project use it in the hosted version at seeya.events
+and offer the code under other licenses, while this repository stays AGPL.
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem,
 see [SECURITY.md](SECURITY.md).

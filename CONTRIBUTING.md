@@ -30,7 +30,8 @@ the same checks.
 - Never commit secrets. Put them in `.env` (it's gitignored) and add the name, with
   no value, to `.env.example`.
 - All of Seeya is licensed under the AGPL-3.0.
-- Every pull request needs the [CLA](CLA.md) box ticked.
+- Every pull request needs the [CLA](CLA.md) box ticked. You keep your copyright, and the
+  project can also use your work in the hosted version and under other licenses.
 
 ## Reporting a security problem
 
