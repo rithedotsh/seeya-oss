@@ -1,0 +1,306 @@
+'use server'
+
+import { and, desc, eq } from 'drizzle-orm'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { db } from '@/lib/db'
+import {
+  budgetItems,
+  events,
+  guests,
+  menuItems,
+  rsvps,
+  tasks,
+  type Question,
+} from '@/lib/db/schema'
+import { getOwnedEvent, getUserId } from '@/lib/session'
+import {
+  ACCENTS,
+  EVENT_KINDS,
+  TIMEZONES,
+  partsInZone,
+  shiftDay,
+  zonedToUtc,
+  type EventKind,
+} from '@/lib/event-utils'
+import { TEMPLATES } from '@/lib/templates'
+import { makeToken, str } from '@/lib/form'
+import { themeOf } from '@/lib/invite'
+import { safeUrl } from '@/lib/messages'
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const TIME = /^\d{2}:\d{2}$/
+
+export async function createEvent(formData: FormData) {
+  const userId = await getUserId()
+  const title = str(formData, 'title', 120) || 'Untitled party'
+  const kindRaw = str(formData, 'kind')
+  const kind = (kindRaw in EVENT_KINDS ? kindRaw : 'other') as EventKind
+  const day = str(formData, 'date')
+  const time = str(formData, 'time') || '14:00'
+  const timezone = str(formData, 'timezone')
+  const copyFrom = str(formData, 'copyFrom')
+  if (!DAY.test(day) || !TIME.test(time)) throw new Error('Please pick a date and time')
+  if (!TIMEZONES.includes(timezone)) throw new Error('Please pick a time zone')
+
+  const source = copyFrom ? await getOwnedEvent(copyFrom, userId) : null
+  const startsAt = zonedToUtc(day, time, timezone)
+  const durationMs =
+    source?.endsAt ? source.endsAt.getTime() - source.startsAt.getTime() : 3 * 3_600_000
+  const template = TEMPLATES[kind]
+
+  const [event] = await db
+    .insert(events)
+    .values({
+      userId,
+      slug: makeToken(9),
+      title,
+      kind,
+      startsAt,
+      endsAt: new Date(startsAt.getTime() + durationMs),
+      timezone,
+      hostName: source?.hostName ?? null,
+      locationName: source?.locationName ?? null,
+      address: source?.address ?? null,
+      hideAddress: source?.hideAddress ?? true,
+      description: source?.description ?? template.description,
+      rsvpDeadline: shiftDay(day, -9),
+      kidsCap: source?.kidsCap ?? null,
+      accent: source?.accent ?? template.accent,
+      theme: source?.theme ?? (kind === 'dinner' || kind === 'holiday' ? 'sparkle' : kind === 'birthday' || kind === 'shower' ? 'balloons' : 'confetti'),
+      questions: source?.questions ?? template.questions,
+      status: 'open',
+    })
+    .returning()
+
+  if (source) {
+    const sourceDay = partsInZone(source.startsAt, source.timezone).day
+    const [srcTasks, srcBudget, srcMenu] = await Promise.all([
+      db.select().from(tasks).where(and(eq(tasks.eventId, source.id), eq(tasks.userId, userId))),
+      db
+        .select()
+        .from(budgetItems)
+        .where(and(eq(budgetItems.eventId, source.id), eq(budgetItems.userId, userId))),
+      db
+        .select()
+        .from(menuItems)
+        .where(and(eq(menuItems.eventId, source.id), eq(menuItems.userId, userId))),
+    ])
+    const shift = (d: string | null) => {
+      if (!d) return null
+      const offset = Math.round((Date.parse(d) - Date.parse(sourceDay)) / 86_400_000)
+      return shiftDay(day, offset)
+    }
+    if (srcTasks.length)
+      await db.insert(tasks).values(
+        srcTasks.map((t) => ({
+          userId,
+          eventId: event.id,
+          title: t.title,
+          owner: t.owner,
+          dueDate: shift(t.dueDate),
+        })),
+      )
+    if (srcBudget.length)
+      await db.insert(budgetItems).values(
+        srcBudget.map((b) => ({
+          userId,
+          eventId: event.id,
+          category: b.category,
+          label: b.label,
+          plannedCents: b.plannedCents,
+        })),
+      )
+    if (srcMenu.length)
+      await db.insert(menuItems).values(
+        srcMenu.map((m) => ({
+          userId,
+          eventId: event.id,
+          name: m.name,
+          unit: m.unit,
+          perAdult: m.perAdult,
+          perKid: m.perKid,
+          source: m.source,
+        })),
+      )
+  } else {
+    if (template.tasks.length)
+      await db.insert(tasks).values(
+        template.tasks.map((t) => ({
+          userId,
+          eventId: event.id,
+          title: t.title,
+          dueDate: shiftDay(day, t.offset),
+        })),
+      )
+    if (template.budget.length)
+      await db.insert(budgetItems).values(
+        template.budget.map((b) => ({
+          userId,
+          eventId: event.id,
+          category: b.category,
+          label: b.label,
+          plannedCents: b.planned,
+        })),
+      )
+    if (template.menu.length)
+      await db
+        .insert(menuItems)
+        .values(template.menu.map((m) => ({ userId, eventId: event.id, ...m })))
+  }
+
+  revalidatePath('/events')
+  redirect(`/events/${event.id}/edit`)
+}
+
+function parseQuestions(raw: string): Question[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw || '[]')
+  } catch {
+    return []
+  }
+  if (!Array.isArray(parsed)) return []
+  return parsed
+    .slice(0, 12)
+    .map((q): Question | null => {
+      if (!q || typeof q !== 'object') return null
+      const o = q as Record<string, unknown>
+      const label = typeof o.label === 'string' ? o.label.trim().slice(0, 160) : ''
+      if (!label) return null
+      const type = o.type === 'choice' || o.type === 'yesno' ? o.type : 'text'
+      const options =
+        type === 'choice' && Array.isArray(o.options)
+          ? o.options
+              .filter((x): x is string => typeof x === 'string')
+              .map((x) => x.trim().slice(0, 60))
+              .filter(Boolean)
+              .slice(0, 10)
+          : undefined
+      return {
+        id: typeof o.id === 'string' && o.id ? o.id.slice(0, 20) : makeToken(4),
+        label,
+        type,
+        options,
+        required: Boolean(o.required),
+      }
+    })
+    .filter((q): q is Question => q !== null)
+}
+
+export type SaveState = { ok: boolean; message: string } | null
+
+export async function updateEvent(
+  eventId: string,
+  _prev: SaveState,
+  formData: FormData,
+): Promise<SaveState> {
+  const userId = await getUserId()
+  const current = await getOwnedEvent(eventId, userId)
+  const announcement = str(formData, 'announcement', 600) || null
+  const announcementAt =
+    announcement === current.announcement ? current.announcementAt : announcement ? new Date() : null
+
+  const timezoneRaw = str(formData, 'timezone')
+  const timezone = TIMEZONES.includes(timezoneRaw) ? timezoneRaw : 'America/New_York'
+  const day = str(formData, 'date')
+  const start = str(formData, 'startTime')
+  const end = str(formData, 'endTime')
+  if (!DAY.test(day) || !TIME.test(start)) return { ok: false, message: 'Pick a date and start time.' }
+  const startsAt = zonedToUtc(day, start, timezone)
+  let endsAt = TIME.test(end) ? zonedToUtc(day, end, timezone) : null
+  if (endsAt && endsAt <= startsAt) endsAt = null
+
+  const deadline = str(formData, 'rsvpDeadline')
+  const capRaw = Number(str(formData, 'kidsCap'))
+  const accentRaw = str(formData, 'accent')
+  const statusRaw = str(formData, 'status')
+  const kindRaw = str(formData, 'kind')
+  const title = str(formData, 'title', 120)
+  if (!title) return { ok: false, message: 'Give the event a name.' }
+
+  await db
+    .update(events)
+    .set({
+      title,
+      kind: kindRaw in EVENT_KINDS ? kindRaw : 'other',
+      hostName: str(formData, 'hostName', 120) || null,
+      startsAt,
+      endsAt,
+      timezone,
+      locationName: str(formData, 'locationName', 120) || null,
+      address: str(formData, 'address', 1000) || null,
+      hideAddress: formData.get('hideAddress') === 'on',
+      photoAlbumUrl: safeUrl(str(formData, 'photoAlbumUrl', 1000)),
+      description: str(formData, 'description', 2000) || null,
+      announcement,
+      announcementAt,
+      rsvpDeadline: DAY.test(deadline) ? deadline : null,
+      kidsCap: Number.isInteger(capRaw) && capRaw > 0 ? Math.min(capRaw, 500) : null,
+      accent: accentRaw in ACCENTS ? accentRaw : 'tangerine',
+      theme: themeOf(str(formData, 'theme')),
+      status: ['open', 'closed', 'archived'].includes(statusRaw) ? statusRaw : 'open',
+      questions: parseQuestions(str(formData, 'questions', 20000)),
+      updatedAt: new Date(),
+    })
+    .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+
+  revalidatePath(`/events/${eventId}`, 'layout')
+  revalidatePath('/events')
+  return { ok: true, message: 'Saved' }
+}
+
+export async function rotateLink(eventId: string) {
+  const userId = await getUserId()
+  await db
+    .update(events)
+    .set({ slug: makeToken(9), updatedAt: new Date() })
+    .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  revalidatePath(`/events/${eventId}`, 'layout')
+}
+
+export async function deleteEvent(eventId: string) {
+  const userId = await getUserId()
+  await getOwnedEvent(eventId, userId)
+  await Promise.all([
+    db.delete(rsvps).where(and(eq(rsvps.eventId, eventId), eq(rsvps.userId, userId))),
+    db.delete(guests).where(and(eq(guests.eventId, eventId), eq(guests.userId, userId))),
+    db.delete(tasks).where(and(eq(tasks.eventId, eventId), eq(tasks.userId, userId))),
+    db
+      .delete(budgetItems)
+      .where(and(eq(budgetItems.eventId, eventId), eq(budgetItems.userId, userId))),
+    db.delete(menuItems).where(and(eq(menuItems.eventId, eventId), eq(menuItems.userId, userId))),
+  ])
+  await db.delete(events).where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  revalidatePath('/events')
+  redirect('/events')
+}
+
+export async function listEvents() {
+  const userId = await getUserId()
+  return db.select().from(events).where(eq(events.userId, userId)).orderBy(desc(events.startsAt))
+}
+
+export type LinkState = { ok: boolean; message: string } | null
+
+// Lets the host swap the random invite code for a readable one, e.g. /i/sams-30th.
+export async function setCustomLink(eventId: string, _prev: LinkState, formData: FormData): Promise<LinkState> {
+  const userId = await getUserId()
+  const current = await getOwnedEvent(eventId, userId)
+  const slug = str(formData, 'slug', 60)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+  if (slug.length < 3 || slug.length > 40)
+    return { ok: false, message: 'Use 3 to 40 letters, numbers or dashes.' }
+  if (slug === current.slug) return { ok: true, message: 'That’s already your link.' }
+  const [taken] = await db.select({ id: events.id }).from(events).where(eq(events.slug, slug)).limit(1)
+  if (taken) return { ok: false, message: 'That link is taken. Try adding a word or the year.' }
+  await db
+    .update(events)
+    .set({ slug, updatedAt: new Date() })
+    .where(and(eq(events.id, eventId), eq(events.userId, userId)))
+  revalidatePath(`/events/${eventId}`, 'layout')
+  return { ok: true, message: 'Link updated. The old link no longer works.' }
+}

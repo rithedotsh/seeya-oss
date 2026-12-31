@@ -1,0 +1,7 @@
+pmOnFail: ignore
+
+dedupePeers: true
+
+minimumReleaseAgeExclude:
+  - '@next/*'
+  - next

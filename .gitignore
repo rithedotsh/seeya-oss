@@ -1,0 +1,21 @@
+.vercel/
+
+# Environment variables
+.env*.local
+
+# Common ignores
+node_modules
+.next/
+.DS_Store
+.vercel
+.env*
+*.tsbuildinfo
+next-env.d.ts
+
+# Database backups hold guest details; never commit them
+backups/
+
+# Local album files when running without a Blob token
+.album-local/
+
+!.env.example

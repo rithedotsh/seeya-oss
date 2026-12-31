@@ -1,0 +1,826 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-pop: var(--pop);
+  --color-pop-soft: var(--pop-soft);
+  --color-event: var(--event, var(--pop));
+  --color-event-soft: var(--event-soft, var(--pop-soft));
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+:root {
+  color-scheme: light;
+  --background: #fff1c7;
+  --foreground: #24143d;
+  --card: #ffffff;
+  --card-foreground: #24143d;
+  --popover: #ffffff;
+  --popover-foreground: #24143d;
+  --primary: #24143d;
+  --primary-foreground: #ffffff;
+  --secondary: #fde3a0;
+  --secondary-foreground: #24143d;
+  --muted: #fbe6ad;
+  --muted-foreground: #5f5270;
+  --accent: #fde3a0;
+  --accent-foreground: #24143d;
+  --destructive: #d12f3f;
+  --border: #ead9a8;
+  --input: #24143d;
+  --ring: #ff4f8b;
+  --pop: #ff6b2c;
+  --pop-soft: #ffdcc8;
+  --aqua: #3dccc7;
+  --radius: 0.875rem;
+}
+
+@theme inline {
+  --color-aqua: var(--aqua);
+}
+
+/* The signature: chunky ink outline + hard offset shadow, like a vinyl sticker. */
+@utility sticker {
+  border: 2px solid var(--foreground);
+  box-shadow: 4px 4px 0 0 var(--foreground);
+}
+
+@utility sticker-sm {
+  border: 2px solid var(--foreground);
+  box-shadow: 2px 2px 0 0 var(--foreground);
+}
+
+@utility press {
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--foreground);
+  }
+}
+
+@utility sprinkles {
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--pop) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 78% 12%, var(--aqua) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 88% 64%, var(--pop) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 30% 82%, var(--aqua) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 55% 40%, var(--foreground) 0 1.5px, transparent 2px);
+  background-size: 180px 180px;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-pop-in {
+  animation: pop-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+/* The TV photo slideshow fades each photo in over the last one. */
+@keyframes slide-fade {
+  0% {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-slide-fade {
+  animation: slide-fade 1.2s ease-out both;
+}
+
+/* --- Invite motion -------------------------------------------------------- */
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1.18) translate3d(0, 2%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes word-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(6deg) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-0.08em) rotate(-2deg) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-2.5deg);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), 110vh, 0) rotate(var(--spin, 540deg));
+  }
+}
+
+@keyframes balloon-rise {
+  0% {
+    transform: translate3d(0, 20vh, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 18px), -40vh, 0) rotate(5deg);
+  }
+  100% {
+    transform: translate3d(0, -110vh, 0) rotate(-3deg);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.5) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes nudge-down {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes flip-in {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0.2;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@utility animate-ken-burns {
+  animation: ken-burns 14s ease-out both;
+}
+@utility animate-word-rise {
+  animation: word-rise 700ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@utility animate-slap {
+  animation: slap 650ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@utility animate-marquee {
+  animation: marquee 22s linear infinite;
+}
+@utility animate-nudge-down {
+  animation: nudge-down 1.6s ease-in-out infinite;
+}
+@utility animate-flip-in {
+  animation: flip-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@utility animate-wobble {
+  animation: wobble 2.4s ease-in-out infinite;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition:
+    opacity 600ms ease,
+    transform 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.reveal[data-shown='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Envelope: flap folds back in 3D, letter slides out. */
+.envelope {
+  perspective: 900px;
+}
+.envelope-flap {
+  transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1);
+  backface-visibility: hidden;
+}
+.envelope[data-open='true'] .envelope-flap {
+  transform: rotateX(180deg);
+}
+.envelope-letter {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) 450ms;
+}
+.envelope[data-open='true'] .envelope-letter {
+  transform: translateY(calc(-100% - 0.75rem));
+}
+.envelope-seal {
+  transition:
+    transform 400ms ease,
+    opacity 300ms ease;
+}
+.envelope[data-open='true'] .envelope-seal {
+  transform: scale(0) rotate(90deg);
+  opacity: 0;
+}
+
+/* Reply ticket: the ticket prints, then each answer gets its own physical gesture. */
+@keyframes ticket-print {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) rotate(-4deg) scale(0.92);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(1deg) scale(1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-24deg);
+  }
+  55% {
+    opacity: 0.95;
+    transform: scale(0.92) rotate(-10deg);
+  }
+  75% {
+    transform: scale(1.04) rotate(-13deg);
+  }
+  100% {
+    opacity: 0.9;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) rotate(-4deg);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 0.85;
+    transform: rotate(-6deg);
+    filter: none;
+  }
+}
+@keyframes ticket-thud {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(3px) scale(0.985);
+  }
+}
+@keyframes stub-tear {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  100% {
+    transform: translate(10px, 6px) rotate(9deg);
+  }
+}
+@keyframes stub-drop {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translateX(4px) rotate(6deg);
+  }
+  100% {
+    transform: translate(18px, 34px) rotate(28deg);
+    opacity: 0.55;
+  }
+}
+@keyframes pencil-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-2.5deg);
+  }
+  65% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes choice-going {
+  50% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+}
+@keyframes choice-maybe {
+  25% {
+    transform: rotate(-6deg);
+  }
+  60% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes choice-no {
+  25% {
+    transform: translateX(-3px) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(3px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(-2px) rotate(-2deg);
+  }
+}
+
+.ticket[data-animate] {
+  animation: ticket-print 520ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.ticket .ticket-stamp {
+  transform: rotate(-12deg);
+}
+.ticket-maybe .ticket-stamp {
+  transform: rotate(-6deg);
+}
+.ticket-go .ticket-stamp {
+  animation: stamp-slam 480ms cubic-bezier(0.3, 0.7, 0.4, 1) 480ms both;
+}
+.ticket-go .ticket-main {
+  animation: ticket-thud 260ms ease-out 740ms;
+}
+.ticket-go .ticket-stub {
+  transform-origin: top left;
+  animation: stub-tear 600ms cubic-bezier(0.3, 0.8, 0.3, 1) 1050ms both;
+}
+.ticket-maybe .ticket-stamp {
+  animation: stamp-press 700ms ease-out 480ms both;
+}
+.ticket-maybe .ticket-main {
+  transform-origin: bottom left;
+  animation: pencil-tilt 900ms ease-in-out 600ms;
+}
+.ticket-no .ticket-stamp {
+  animation: stamp-press 600ms ease-out 480ms both;
+}
+.ticket-no .ticket-stub {
+  transform-origin: top left;
+  animation: stub-drop 900ms cubic-bezier(0.5, 0, 0.7, 0.4) 900ms both;
+}
+.pencil-circle path {
+  stroke-dasharray: 1;
+}
+.pencil-draw path {
+  animation: pencil-draw 900ms ease-in-out 900ms both;
+}
+@keyframes pencil-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.float-heart {
+  opacity: 0;
+  animation: float-heart 2.4s ease-out both;
+}
+@keyframes float-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.6);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.15) rotate(12deg);
+  }
+}
+.live-ping {
+  animation: live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.choice-going {
+  animation: choice-going 360ms ease-out;
+}
+.choice-maybe {
+  animation: choice-maybe 420ms ease-in-out;
+}
+.choice-no {
+  animation: choice-no 320ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket[data-animate],
+  .ticket .ticket-stamp,
+  .ticket .ticket-main,
+  .ticket .ticket-stub,
+  .live-ping,
+  .choice-going,
+  .choice-maybe,
+  .choice-no {
+    animation: none;
+  }
+  .animate-pop-in,
+  .animate-ken-burns,
+  .animate-word-rise,
+  .animate-slap,
+  .animate-marquee,
+  .animate-nudge-down,
+  .animate-flip-in,
+  .animate-wobble {
+    animation: none;
+  }
+  .motion-layer {
+    display: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .envelope-flap,
+  .envelope-letter,
+  .envelope-seal {
+    transition: none;
+  }
+  .pencil-draw path {
+    animation: none;
+  }
+  .float-heart {
+    display: none;
+  }
+}
+
+@utility pt-safe-* {
+  padding-top: calc(env(safe-area-inset-top) + --spacing(--value(integer)));
+}
+
+@utility pb-safe-* {
+  padding-bottom: calc(env(safe-area-inset-bottom) + --spacing(--value(integer)));
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  /* Keep focused fields clear of the sticky submit bar and bottom tab bar. */
+  scroll-padding-bottom: 7rem;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    overscroll-behavior-y: none;
+  }
+  /* iOS zooms into inputs under 16px; keep form controls at 16px on small screens. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer components {
+  .ticket-edge {
+    background-image: radial-gradient(circle at 0 50%, var(--background) 0.5rem, transparent 0.55rem),
+      radial-gradient(circle at 100% 50%, var(--background) 0.5rem, transparent 0.55rem);
+  }
+}
+
+/* --- Fireworks night ------------------------------------------------------ */
+
+.theme-midnight {
+  color-scheme: dark;
+  --background: #0d0b26;
+  --foreground: #f6efdc;
+  --card: #17143f;
+  --card-foreground: #f6efdc;
+  --popover: #17143f;
+  --popover-foreground: #f6efdc;
+  --primary: #f5c95c;
+  --primary-foreground: #120f33;
+  --secondary: #241f5a;
+  --secondary-foreground: #f6efdc;
+  --muted: #241f5a;
+  --muted-foreground: #b9b0d6;
+  --accent: #241f5a;
+  --accent-foreground: #f6efdc;
+  --border: #302a6e;
+  --input: #8f86c4;
+  --ring: #f5c95c;
+  --pop: #ff5fa2;
+  --pop-soft: #3a1d4f;
+  --aqua: #5fe3ff;
+  color: var(--foreground);
+  background-color: #0d0b26;
+  background-image:
+    radial-gradient(1px 1px at 12% 8%, #ffffffaa 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 22%, #ffffff88 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 46%, #f5c95c99 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 64%, #ffffff77 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 78%, #ffffff66 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 56% 92%, #ff5fa288 50%, transparent 51%),
+    linear-gradient(#0d0b26, #0d0b26);
+  background-size:
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    260px 260px,
+    100% 100%;
+  background-attachment: scroll, scroll, scroll, scroll, scroll, scroll, fixed;
+}
+
+/* Cards glow gold on the dark sky instead of the ink sticker shadow. */
+.theme-midnight .sticker {
+  border: 1.5px solid #f5c95c66;
+  box-shadow:
+    0 0 0 1px #f5c95c14,
+    0 14px 40px -16px #f5c95c80,
+    inset 0 1px 0 0 #ffffff12;
+}
+.theme-midnight .sticker-sm {
+  border: 1.5px solid #f5c95c55;
+  box-shadow: 0 6px 18px -8px #f5c95c70;
+}
+.theme-midnight .bg-card {
+  background-image: linear-gradient(160deg, #ffffff0d, transparent 40%);
+}
+
+.theme-midnight .countdown {
+  background: linear-gradient(135deg, #d9a441 0%, #f5c95c 35%, #ffeab0 55%, #e2b04c 100%);
+  color: #120f33;
+}
+
+.night-sky {
+  background:
+    radial-gradient(ellipse 55% 35% at 85% 30%, #ff3d9a2e 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 10% 45%, #2ee6d624 0%, transparent 70%),
+    radial-gradient(ellipse 80% 45% at 50% 108%, #ff3d9a55 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 15% 0%, #3d2b9a 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 90% 10%, #20206e 0%, transparent 70%),
+    linear-gradient(180deg, #06051a 0%, #120d45 52%, #2b1460 100%);
+}
+
+@keyframes night-twinkle {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(0.4);
+    filter: brightness(0.5);
+  }
+}
+.night-star {
+  animation: night-twinkle 3s ease-in-out infinite;
+}
+
+/* One rocket: a trail climbs, a flash, then sparks fly out and fade with a little gravity. */
+@keyframes fw-trail {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 260px) scaleY(1);
+  }
+  4% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, 0) scaleY(0.6);
+  }
+  24%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) scaleY(0.2);
+  }
+}
+@keyframes fw-glow {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  27% {
+    opacity: 0.55;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes fw-spark {
+  0%,
+  22% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scaleY(0.3);
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.9;
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -0.92)) scaleY(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) translateX(0) scaleY(0.4);
+  }
+}
+@keyframes fw-fall {
+  0%,
+  40% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 0 26px;
+  }
+}
+
+.fw-trail {
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 46px;
+  border-radius: 2px;
+  background: linear-gradient(to top, transparent, var(--fw));
+  animation: fw-trail var(--cycle) cubic-bezier(0.3, 0.6, 0.4, 1) var(--delay) infinite;
+  opacity: 0;
+}
+.fw-glow {
+  left: 0;
+  top: 0;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 9999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--fw) 60%, transparent) 0%, transparent 65%);
+  animation: fw-glow var(--cycle) ease-out var(--delay) infinite;
+  opacity: 0;
+}
+.fw-spark,
+.fw-dot {
+  left: -1.5px;
+  top: -9px;
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, transparent, var(--fw) 60%, #fff);
+  box-shadow: 0 0 6px var(--fw);
+  animation:
+    fw-spark var(--cycle) cubic-bezier(0.1, 0.8, 0.3, 1) var(--delay) infinite,
+    fw-fall var(--cycle) ease-in var(--delay) infinite;
+  opacity: 0;
+}
+.fw-dot {
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  transform-origin: 50% 50%;
+  background: var(--fw2, #fff);
+  box-shadow: 0 0 8px var(--fw2, #fff);
+}
+
+/* Gold foil lettering for the title. */
+.gold-text {
+  background: linear-gradient(100deg, #b8862b 0%, #f5c95c 22%, #fff4c9 34%, #f5c95c 46%, #b8862b 70%, #f5c95c 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.year-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #f5c95c55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-star {
+    animation: none;
+  }
+}
+
+/* Overscroll and the area behind iOS toolbars stay night-dark on a fireworks invite. */
+html:has(.theme-midnight) {
+  background-color: #0d0b26;
+}
+
+/* The RSVP button: a soft gold glow, and a calm muted state until an answer is picked. */
+.theme-midnight button[type='submit'] {
+  border-color: transparent;
+  box-shadow: 0 10px 30px -10px #f5c95caa;
+}
+.theme-midnight button[type='submit']:disabled {
+  opacity: 1;
+  background: #241f5a;
+  color: #8f86c4;
+  box-shadow: none;
+}

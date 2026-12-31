@@ -1,0 +1,31 @@
+Seeya Enterprise Edition (EE) License
+
+Copyright (c) 2026 the Seeya project owner. All rights reserved.
+
+This license applies to every file inside the /ee folder of this repository and to
+any file elsewhere that says it is licensed under the Seeya Enterprise Edition
+License. Everything outside /ee is licensed under the GNU Affero General Public
+License v3.0 (see /LICENSE).
+
+1. Development and testing. You may copy, run and modify the EE code only to
+   develop, test and evaluate it, for example on your own computer or on a
+   non-production server. You may not use it to serve real events, real hosts or
+   real guests.
+
+2. Production use needs a commercial agreement. Using the EE code in production,
+   including offering it to others as a hosted service, requires a valid
+   commercial license from the Seeya project owner. Contact: flowstateworks@gmail.com.
+
+3. Contributions. Changes you contribute to the EE code are covered by the Seeya
+   Contributor License Agreement (see /CLA.md).
+
+4. No other rights. You may not sell, sublicense, redistribute on its own or
+   remove the licensing notices from the EE code, except as a commercial
+   agreement allows. Third-party components keep their own licenses.
+
+5. No warranty. THE EE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+   EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+   OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE EE CODE OR
+   ITS USE.

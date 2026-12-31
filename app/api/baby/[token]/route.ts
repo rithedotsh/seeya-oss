@@ -1,0 +1,52 @@
+import { put } from '@vercel/blob'
+import { count, eq } from 'drizzle-orm'
+import { type NextRequest, NextResponse } from 'next/server'
+import { cleanName, findGame, MAX_BABY_PHOTO_BYTES, MAX_BABY_PHOTOS } from '@/lib/baby'
+import { db } from '@/lib/db'
+import { babyPhotos } from '@/lib/db/schema'
+import { makeToken } from '@/lib/form'
+
+const TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+// Guests post their baby photo here from the upload link. No login: the link's token is the key.
+export async function POST(request: NextRequest, ctx: { params: Promise<{ token: string }> }) {
+  const { token } = await ctx.params
+  const game = await findGame('upload', token)
+  if (!game) return NextResponse.json({ error: 'This link is not valid.' }, { status: 404 })
+  if (!game.uploadsOpen)
+    return NextResponse.json({ error: 'Photo collection is closed. Thank you!' }, { status: 400 })
+
+  const form = await request.formData()
+  const name = cleanName(typeof form.get('name') === 'string' ? (form.get('name') as string) : '')
+  const file = form.get('file')
+  if (!name) return NextResponse.json({ error: 'Add your name first.' }, { status: 400 })
+  if (!(file instanceof File) || !TYPES[file.type])
+    return NextResponse.json({ error: 'Use a JPG, PNG or WebP photo.' }, { status: 400 })
+  if (file.size > MAX_BABY_PHOTO_BYTES)
+    return NextResponse.json({ error: 'That photo is too large.' }, { status: 400 })
+
+  const [{ n }] = await db.select({ n: count() }).from(babyPhotos).where(eq(babyPhotos.gameId, game.id))
+  if (n >= MAX_BABY_PHOTOS)
+    return NextResponse.json({ error: 'We have all the photos we can take. Thank you!' }, { status: 400 })
+
+  const w = Math.min(Math.max(Number(form.get('w')) || 1200, 1), 10000)
+  const h = Math.min(Math.max(Number(form.get('h')) || 1200, 1), 10000)
+  try {
+    // The file name is random so the stored path says nothing about who is in the photo.
+    const blob = await put(`baby/${game.id}/${makeToken(12)}.${TYPES[file.type]}`, file, {
+      access: 'private',
+      contentType: file.type,
+    })
+    await db
+      .insert(babyPhotos)
+      .values({ gameId: game.id, name, pathname: blob.pathname, w, h, sortKey: Math.random() })
+    return NextResponse.json({ ok: true })
+  } catch (error) {
+    console.error('Baby photo upload failed:', error)
+    return NextResponse.json({ error: 'Upload failed. Try again.' }, { status: 500 })
+  }
+}
