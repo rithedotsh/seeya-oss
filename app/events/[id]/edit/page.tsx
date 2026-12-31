@@ -46,6 +46,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
           showGuests: event.showGuests,
           comments: event.comments,
           emailGuests: event.emailGuests,
+          guestChat: event.guestChat,
           photoAlbumUrl: event.photoAlbumUrl ?? '',
           description: event.description ?? '',
           announcement: event.announcement ?? '',

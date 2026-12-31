@@ -4,6 +4,14 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 ## [Unreleased]
 
+### Added
+
+- Private messages: guests who replied can chat with the host on the invite, without an account. On for new parties, off for existing ones until the host turns it on under Invite, More options.
+
+### Fixed
+
+- Deleting a party now also deletes the comments on its invite.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

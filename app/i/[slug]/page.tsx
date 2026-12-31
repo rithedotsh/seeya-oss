@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from 'next'
 import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { CalendarPlus, Camera, ChevronDown, Clock, MapPin, Megaphone, PartyPopper } from 'lucide-react'
+import { CalendarPlus, Camera, ChevronDown, Clock, MapPin, Megaphone, MessageCircle, PartyPopper } from 'lucide-react'
 import { Countdown } from '@/components/invite/countdown'
 import { EnvelopeIntro } from '@/components/invite/envelope-intro'
 import { Comments } from '@/components/invite/comments'
 import { FindReply } from '@/components/invite/find-reply'
+import { HostChat } from '@/components/invite/host-chat'
 import { GiftSection } from '@/components/invite/gift-section'
 import { GuestList, shortName } from '@/components/invite/guest-list'
 import { PhotoReel } from '@/components/invite/photo-reel'
@@ -16,6 +17,7 @@ import { ThemeLayer } from '@/components/invite/theme-layer'
 import { RsvpForm } from '@/components/rsvp-form'
 import { db } from '@/lib/db'
 import { events, gifts, guests, inviteComments, rsvps } from '@/lib/db/schema'
+import { guestCanChat, listChat, MAX_CHAT_LENGTH } from '@/lib/chat'
 import { MAX_COMMENT_LENGTH, myCommentKey } from '@/lib/comments'
 import { isDemo } from '@/lib/demo'
 import {
@@ -152,6 +154,8 @@ export default async function InvitePage({ params, searchParams }: Props) {
     createdAt: c.createdAt.toISOString(),
   }))
   const emailOn = guestEmailOn(event)
+  const chat = existing && guestCanChat(event, existing) ? await listChat(event.id, existing.id) : null
+  const newFromHost = chat?.filter((m) => m.fromHost && !m.seen).length ?? 0
 
   const theme = themeOf(event.theme)
   const night = isNight(theme)
@@ -307,6 +311,15 @@ export default async function InvitePage({ params, searchParams }: Props) {
         </header>
 
         <div id="details" className="flex scroll-mt-4 flex-col gap-4 px-4 pt-6">
+          {newFromHost > 0 && (
+            <a href="#chat" className="press flex items-center gap-3 rounded-2xl bg-event p-4 font-bold text-primary-foreground sticker-sm">
+              <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
+              <span className="flex-1">
+                {newFromHost === 1 ? 'New private message' : `${newFromHost} new private messages`} from {event.hostName || 'the host'}
+              </span>
+              <ChevronDown className="size-5 shrink-0" aria-hidden="true" />
+            </a>
+          )}
           {event.announcement && (
             <Reveal>
               <aside
@@ -499,6 +512,18 @@ export default async function InvitePage({ params, searchParams }: Props) {
               </section>
             )}
           </Reveal>
+
+          {existing && chat && (
+            <Reveal>
+              <HostChat
+                slug={event.slug}
+                host={event.hostName || 'the host'}
+                items={chat}
+                maxLength={MAX_CHAT_LENGTH}
+                emailed={emailOn && Boolean(existing.email) && !existing.emailOptOut}
+              />
+            </Reveal>
+          )}
 
           {!existing && !isDemo(event.slug) && (
             <details className="rounded-2xl bg-card px-5 py-3 sticker-sm">

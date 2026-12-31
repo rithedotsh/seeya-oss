@@ -13,7 +13,7 @@ import { siteUrl } from '@/lib/site-url'
 // Emails to guests who chose to leave their address when they replied. Each guest gets at most
 // one reminder and one "album is up" email per party, from the daily guest cron
 // (app/api/cron/guests). They also get a copy of their reply when they add their address, and
-// their reply links when they ask for them. Every email can unsubscribe them.
+// their reply links when they ask for them, and a note when the host writes to them. Every email can unsubscribe them.
 
 const HOUR = 3_600_000
 // Caps per run, so a party with thousands of scripted replies can't turn Seeya into a mailer.
@@ -84,6 +84,24 @@ export async function sendReplyCopy(event: EventRow, r: Recipient & Pick<RsvpRow
         'Keep this email. The button opens your reply on any phone or computer, so you can check the details or change it.',
       ],
       button: { label: 'See or change my reply', url: `${origin()}/r/${r.editToken}` },
+      footer: `This link is only for you. You're getting this because this email was added to a reply to ${event.title}.`,
+      unsubscribeUrl,
+    }),
+  }))
+}
+
+/**
+ * "The host wrote to you". It never quotes the message, so a stranger can't use a made-up party
+ * to put their own words in someone's inbox.
+ */
+export async function sendChatNote(event: EventRow, r: Recipient) {
+  const host = event.hostName || 'The host'
+  return deliver(event, [r], (_, unsubscribeUrl) => ({
+    subject: `New message about ${event.title}`,
+    ...simpleEmail({
+      greeting: `Hi ${firstNameOf(r.name)},`,
+      lines: [`${host} sent you a private message about ${event.title}.`],
+      button: { label: 'Read and answer', url: `${origin()}/r/${r.editToken}` },
       footer: `This link is only for you. You're getting this because this email was added to a reply to ${event.title}.`,
       unsubscribeUrl,
     }),

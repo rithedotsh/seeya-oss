@@ -125,8 +125,8 @@ guests upload childhood photos and the TV does the big reveal.
 </table>
 
 There's also party planning (tasks, a menu sized to your headcount, a budget, theme ideas
-and an optional AI planner on the host's own Claude key), push
-notifications when someone replies, one-tap WhatsApp reminders, and animated themes
+and an optional AI planner on the host's own Claude key), private messages between
+a guest and the host, push notifications when someone replies, one-tap WhatsApp reminders, and animated themes
 in your choice of colors.
 
 ## Quick start
@@ -303,8 +303,8 @@ and Canadian numbers for now.
 
 Guests can leave an email when they reply. With email set up, they get a copy of their reply with
 a private link to change it, and they can ask for that link again with "Find my reply". The daily
-guest job above adds a reminder the day before and a link once the shared album has photos. Every
-email has an unsubscribe link, and hosts can switch these off per party. Without email, guests can
+guest job above adds a reminder the day before and a link once the shared album has photos. They also get a
+note when the host answers their private message. Every email has an unsubscribe link, and hosts can switch these off per party. Without email, guests can
 still text, WhatsApp or copy their link, and `/replies` lists every reply made on that device.
 
 `/demo` opens a sample party anyone can try without an account. It is created on the first visit.

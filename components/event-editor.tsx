@@ -28,6 +28,7 @@ type EditorEvent = {
   showGuests: boolean
   comments: boolean
   emailGuests: boolean
+  guestChat: boolean
   photoAlbumUrl: string
   description: string
   announcement: string
@@ -207,7 +208,7 @@ export function EventEditor({ event }: { event: EditorEvent }) {
           <span className="flex flex-col">
             <span className="text-lg font-semibold">More options</span>
             <span className="text-sm text-muted-foreground">
-              Who&rsquo;s coming list, comments, reminder emails, photo album link and extra questions
+              Who&rsquo;s coming list, comments, private messages, reminder emails, photo album link and extra questions
             </span>
           </span>
           <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -226,6 +227,13 @@ export function EventEditor({ event }: { event: EditorEvent }) {
               <span className="leading-relaxed">
                 <span className="font-medium">Let guests comment on the invite.</span>{' '}
                 <span className="text-muted-foreground">You can delete any comment from the invite page.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 text-sm md:col-span-2">
+              <input type="checkbox" name="guestChat" defaultChecked={event.guestChat} className={cn(checkboxClass, 'mt-0.5')} />
+              <span className="leading-relaxed">
+                <span className="font-medium">Let guests message you privately.</span>{' '}
+                <span className="text-muted-foreground">Guests who replied get a private chat with you on the invite. Other guests can&rsquo;t see it.</span>
               </span>
             </label>
             <label className="flex items-start gap-3 text-sm md:col-span-2">

@@ -88,6 +88,7 @@ export async function resetDemo(now = new Date()) {
     showGuests: true,
     comments: true,
     emailGuests: false,
+    guestChat: false,
     updatedAt: now,
   }
 

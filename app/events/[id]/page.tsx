@@ -1,10 +1,12 @@
 import { desc, and, eq, isNull } from 'drizzle-orm'
-import { Download } from 'lucide-react'
+import Link from 'next/link'
+import { ChevronRight, Download, MessagesSquare } from 'lucide-react'
 import { addReplyByHost } from '@/app/actions/rsvp'
 import { hideCommentByHost } from '@/app/actions/comments'
 import { AddGuestDialog } from '@/components/add-guest-dialog'
 import { RsvpTable } from '@/components/rsvp-list'
 import { Button } from '@/components/ui/button'
+import { chatOn, unreadForHost } from '@/lib/chat'
 import { db } from '@/lib/db'
 import { guests, inviteComments, rsvps } from '@/lib/db/schema'
 import { timeAgo } from '@/lib/messages'
@@ -18,7 +20,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
   const { id } = await params
   const user = await requireUser()
   const event = await getOwnedEvent(id, user.id)
-  const [replies, guestList, origin, commentRows] = await Promise.all([
+  const [replies, guestList, origin, commentRows, unread] = await Promise.all([
     db
       .select()
       .from(rsvps)
@@ -35,12 +37,14 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
       .where(and(eq(inviteComments.eventId, id), isNull(inviteComments.hiddenAt)))
       .orderBy(desc(inviteComments.createdAt))
       .limit(20),
+    unreadForHost(id),
   ])
 
   const s = summarize(replies)
   const repliedGuestIds = new Set(replies.map((r) => r.guestId).filter(Boolean))
   const waitingOn = guestList.filter((g) => !repliedGuestIds.has(g.id)).length
   const open = isRsvpOpen(event)
+  const newMessages = Object.values(unread).reduce((n, c) => n + c, 0)
 
   const stats = [
     { label: 'Adults coming', value: s.goingAdults },
@@ -82,6 +86,17 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
         ))}
       </section>
 
+      {(chatOn(event) || newMessages > 0) && (
+        <Link href={`/events/${event.id}/chat`} className="press flex items-center gap-3 rounded-xl bg-card p-4 sticker">
+          <MessagesSquare className="size-5 shrink-0 text-event" aria-hidden="true" />
+          <span className="flex-1 font-semibold">Private messages</span>
+          {newMessages > 0 && (
+            <span className="rounded-full bg-event px-2.5 py-0.5 text-sm font-bold text-primary-foreground">{newMessages} new</span>
+          )}
+          <ChevronRight className="size-5 shrink-0" aria-hidden="true" />
+        </Link>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-3 lg:col-span-2">
           <div className="flex items-center justify-between gap-2">
@@ -103,7 +118,7 @@ export default async function EventOverviewPage({ params }: { params: Promise<{ 
               <AddGuestDialog action={addReplyByHost.bind(null, event.id)} />
             </div>
           </div>
-          <RsvpTable eventId={event.id} rsvps={replies} questions={event.questions} origin={origin} title={event.title} />
+          <RsvpTable eventId={event.id} rsvps={replies} questions={event.questions} origin={origin} title={event.title} chat={chatOn(event)} unread={unread} />
         </section>
 
         <aside className="flex flex-col gap-6">

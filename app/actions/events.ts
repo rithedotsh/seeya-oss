@@ -9,8 +9,10 @@ import { onEventCreated } from '@/lib/watch'
 import { db } from '@/lib/db'
 import {
   budgetItems,
+  chatMessages,
   events,
   guests,
+  inviteComments,
   menuItems,
   rsvps,
   tasks,
@@ -91,6 +93,7 @@ export async function createEvent(formData: FormData) {
       showGuests: source?.showGuests ?? true,
       comments: source?.comments ?? true,
       emailGuests: source?.emailGuests ?? true,
+      guestChat: source?.guestChat ?? true,
       description: source?.description ?? template.description,
       rsvpDeadline: shiftDay(day, -9),
       kidsCap: source?.kidsCap ?? null,
@@ -264,6 +267,7 @@ export async function updateEvent(
       showGuests: formData.get('showGuests') === 'on',
       comments: formData.get('comments') === 'on',
       emailGuests: formData.get('emailGuests') === 'on',
+      guestChat: formData.get('guestChat') === 'on',
       photoAlbumUrl: safeUrl(str(formData, 'photoAlbumUrl', 1000)),
       description: str(formData, 'description', 2000) || null,
       announcement,
@@ -298,6 +302,8 @@ export async function deleteEvent(eventId: string) {
   // Photos, videos and the album go too, so nothing stays reachable after the party is deleted.
   await deleteEventMedia(event)
   await Promise.all([
+    db.delete(chatMessages).where(eq(chatMessages.eventId, event.id)),
+    db.delete(inviteComments).where(eq(inviteComments.eventId, event.id)),
     db.delete(rsvps).where(and(eq(rsvps.eventId, eventId), eq(rsvps.userId, userId))),
     db.delete(guests).where(and(eq(guests.eventId, eventId), eq(guests.userId, userId))),
     db.delete(tasks).where(and(eq(tasks.eventId, eventId), eq(tasks.userId, userId))),

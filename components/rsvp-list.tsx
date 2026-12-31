@@ -1,8 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Check, Copy, CopyX as DuplicateIcon, EyeOff, MessageCircle, MessageSquareText, RotateCcw } from 'lucide-react'
+import { Check, Copy, CopyX as DuplicateIcon, EyeOff, MessageCircle, MessageSquareText, MessagesSquare, RotateCcw } from 'lucide-react'
 import { hideRsvp, restoreRsvp } from '@/app/actions/rsvp'
 import { ConfirmAction } from '@/components/confirm-action'
 import { Button } from '@/components/ui/button'
@@ -42,12 +43,18 @@ export function RsvpTable({
   questions,
   origin,
   title,
+  chat,
+  unread,
 }: {
   eventId: string
   rsvps: RsvpRow[]
   questions: Question[]
   origin: string
   title: string
+  /** Private messages are on for this party. */
+  chat: boolean
+  /** Unread messages by reply id. */
+  unread: Record<string, number>
 }) {
   const [filter, setFilter] = useState<FilterKey>('all')
 
@@ -104,6 +111,8 @@ export function RsvpTable({
               questions={questions}
               origin={origin}
               title={title}
+              chat={chat}
+              unread={unread[r.id] ?? 0}
               duplicateOfName={r.duplicateOf ? (nameOf.get(r.duplicateOf) ?? 'another reply') : null}
               others={visible.filter((o) => o.id !== r.id)}
             />
@@ -120,6 +129,8 @@ function ReplyCard({
   questions,
   origin,
   title,
+  chat,
+  unread,
   duplicateOfName,
   others,
 }: {
@@ -128,6 +139,8 @@ function ReplyCard({
   questions: Question[]
   origin: string
   title: string
+  chat: boolean
+  unread: number
   duplicateOfName: string | null
   others: RsvpRow[]
 }) {
@@ -141,7 +154,7 @@ function ReplyCard({
 
   return (
     <li className={cn('relative flex flex-col gap-3 p-4 pr-14', r.hiddenAt && 'bg-muted/40')}>
-      <ReplyMenu eventId={eventId} r={r} others={others} replyLink={replyLink} title={title} />
+      <ReplyMenu eventId={eventId} r={r} others={others} replyLink={replyLink} title={title} chat={chat} />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-bold">{r.name}</span>
@@ -152,6 +165,14 @@ function ReplyCard({
             <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-semibold">
               {duplicateOfName ? `Duplicate of ${duplicateOfName}` : 'Hidden'}
             </span>
+          )}
+          {unread > 0 && (
+            <Link
+              href={`/events/${eventId}/chat/${r.id}`}
+              className="rounded-full bg-event px-2 py-0.5 text-xs font-bold text-primary-foreground"
+            >
+              {plural(unread, 'new message', 'new messages')}
+            </Link>
           )}
         </div>
         {coming && (
@@ -211,12 +232,14 @@ function ReplyMenu({
   others,
   replyLink,
   title,
+  chat,
 }: {
   eventId: string
   r: RsvpRow
   others: RsvpRow[]
   replyLink: string
   title: string
+  chat: boolean
 }) {
   const hideDialog = useRef<HTMLDialogElement>(null)
   const dupDialog = useRef<HTMLDialogElement>(null)
@@ -233,6 +256,12 @@ function ReplyMenu({
         </span>
       )}
       <Menu label={`More for ${r.name}`}>
+        {chat && !r.hiddenAt && (
+          <MenuLink href={`/events/${eventId}/chat/${r.id}`}>
+            <MessagesSquare aria-hidden="true" />
+            Message {firstName}
+          </MenuLink>
+        )}
         <MenuItem
           onClick={async () => {
             await navigator.clipboard.writeText(replyLink)

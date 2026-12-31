@@ -108,6 +108,7 @@ export const events = pgTable('events', {
   showGuests: boolean('showGuests').notNull().default(false),
   comments: boolean('comments').notNull().default(false),
   emailGuests: boolean('emailGuests').notNull().default(true),
+  guestChat: boolean('guestChat').notNull().default(false),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updatedAt', { withTimezone: true }).notNull().defaultNow(),
 })
@@ -162,6 +163,18 @@ export const inviteComments = pgTable('invite_comments', {
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
 })
 export type InviteCommentRow = typeof inviteComments.$inferSelect
+
+// Private messages between one guest (their reply) and the host.
+export const chatMessages = pgTable('chat_messages', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  eventId: uuid('eventId').notNull(),
+  rsvpId: uuid('rsvpId').notNull(),
+  fromHost: boolean('fromHost').notNull().default(false),
+  body: text('body').notNull(),
+  seenAt: timestamp('seenAt', { withTimezone: true }),
+  createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
+})
+export type ChatMessageRow = typeof chatMessages.$inferSelect
 
 export const guests = pgTable('guests', {
   id: uuid('id').primaryKey().defaultRandom(),

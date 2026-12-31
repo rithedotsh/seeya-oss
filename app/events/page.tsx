@@ -3,13 +3,15 @@ import { listEvents } from '@/app/actions/events'
 import { InstallHint } from '@/components/install-hint'
 import { NewEventForm } from '@/components/new-event-form'
 import { PushToggle } from '@/components/push-toggle'
+import { unreadByEvent } from '@/lib/chat'
+import { getUserId } from '@/lib/session'
 import { vapidPublicKey } from '@/lib/push'
 import { accentOf, formatDay, formatTime } from '@/lib/event-utils'
 
 export const metadata = { title: 'Your events' }
 
 export default async function EventsPage() {
-  const all = await listEvents()
+  const [all, unread] = await Promise.all([listEvents(), getUserId().then(unreadByEvent)])
   const now = Date.now()
   const upcoming = all
     .filter((e) => e.startsAt.getTime() >= now - 86_400_000 && e.status !== 'archived')
@@ -34,9 +36,10 @@ export default async function EventsPage() {
       <EventList
         title="Coming up"
         items={upcoming}
+        unread={unread}
         empty="Nothing on the calendar yet. Your first party starts above."
       />
-      {past.length > 0 && <EventList title="Past and archived" items={past} />}
+      {past.length > 0 && <EventList title="Past and archived" items={past} unread={unread} />}
     </main>
   )
 }
@@ -44,10 +47,13 @@ export default async function EventsPage() {
 function EventList({
   title,
   items,
+  unread,
   empty,
 }: {
   title: string
   items: Awaited<ReturnType<typeof listEvents>>
+  /** Unread private messages by party id. */
+  unread: Map<string, number>
   empty?: string
 }) {
   return (
@@ -87,6 +93,11 @@ function EventList({
                     <span className="text-sm text-muted-foreground">
                       {formatDay(e.startsAt, e.timezone)} · {formatTime(e.startsAt, e.timezone)}
                     </span>
+                    {unread.has(e.id) && (
+                      <span className="self-start rounded-full bg-pop px-2.5 py-0.5 text-xs font-bold">
+                        {unread.get(e.id)} new {unread.get(e.id) === 1 ? 'message' : 'messages'}
+                      </span>
+                    )}
                     {e.status !== 'open' && (
                       <span className="text-xs font-medium text-muted-foreground uppercase">
                         {e.status === 'closed' ? 'RSVPs closed' : 'Archived'}
