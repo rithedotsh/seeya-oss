@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { CopyText } from '@/components/pages/copy-text'
 import { Heading } from '@/components/pages/heading'
 import { SiteFooter, SiteHeader } from '@/components/pages/site-shell'
@@ -32,7 +33,7 @@ export default async function AssistantsPage() {
 
         <section aria-labelledby="connect" className="flex flex-col gap-5">
           <Heading id="connect" title="Connect it">
-            In your assistant’s settings, add a custom connector and paste this address. It needs no sign-in. Some plans don’t allow custom connectors.
+            In your assistant’s settings, add a custom connector or MCP server and paste this address. It needs no sign-in. Some plans don’t allow this.
           </Heading>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-pop-soft p-5 sticker">
             <code className="text-lg font-bold break-all">{address}</code>
@@ -69,6 +70,9 @@ export default async function AssistantsPage() {
             It can’t see your account, your parties, your guests or their photos, and it can’t send anything. An invite is only
             made when you open the link, sign in and save. Seeya doesn’t store what your assistant sends to these tools. Your
             assistant’s own privacy rules still apply to the chat.
+          </p>
+          <p className="text-lg">
+            Something not working? <Link href="/support" className="font-semibold underline underline-offset-4">Get help</Link>.
           </p>
         </section>
       </div>

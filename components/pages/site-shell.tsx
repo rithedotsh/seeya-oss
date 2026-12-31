@@ -67,6 +67,7 @@ export function SiteFooter() {
             { href: '/tools', name: 'Free party tools' },
             { href: '/assistants', name: 'Use it with ChatGPT or Claude' },
             ...(features.games ? [{ href: '/play', name: 'Join a game' }] : []),
+            { href: '/support', name: 'Get help' },
             { href: '/privacy', name: 'Privacy' },
             { href: '/terms', name: 'Terms' },
           ]}

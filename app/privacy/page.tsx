@@ -73,6 +73,23 @@ export default function PrivacyPage() {
         </p>
       </section>
       <section className="flex flex-col gap-2">
+        <h2>Seeya in ChatGPT, Claude and other assistants</h2>
+        <p>
+          If you connect Seeya to an AI assistant, it sends us only what it fills in for a party tool, such as the
+          number of guests, the party name, the date and the words on the invite. We use it to answer that request
+          and don&apos;t save it. The assistant can&apos;t see your account, parties, guests or photos. If you open an
+          invite link it made, those details are in the link, and they&apos;re saved to your account only when you save
+          the party. Your assistant&apos;s own privacy policy covers the chat.
+        </p>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2>How long we keep it</h2>
+        <p>
+          Parties, replies, messages and photos stay until the host deletes them or the party. Host accounts stay until you ask
+          us to delete them.
+        </p>
+      </section>
+      <section className="flex flex-col gap-2">
         <h2>Deleting your information</h2>
         <p>
           Ask the host to remove your reply, or email us at <ContactLink /> and we’ll delete it.

@@ -19,6 +19,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 - Free party tools at `/tools`, with no account: a food calculator, an invitation wording maker and a to-do list with dates.
 - Connect ChatGPT, Claude or another assistant to your server at `/mcp`. It can work out food, write wording, make a checklist and hand over a link to a filled-in invite. It can't see accounts, parties or guests. `/assistants` explains how.
 - Links to a new party can carry its name, date, time and words.
+- A help page at `/support`, and what's needed to list your own copy in the ChatGPT and Claude directories: `OPENAI_APPS_CHALLENGE` answers OpenAI's domain check, and the privacy page covers AI assistants and how long data is kept.
 - With usage insights on, `/admin` shows how many visitors and hosts each search engine and AI assistant sent.
 
 ### Changed

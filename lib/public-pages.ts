@@ -23,6 +23,7 @@ export function publicPaths(): string[] {
     '/assistants',
     '/play',
     '/sign-up',
+    '/support',
     '/privacy',
     '/terms',
   ].filter((path) => !featurePaths.some((f) => !features[f.feature] && f.pattern.test(path)))

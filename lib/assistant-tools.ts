@@ -26,7 +26,7 @@ const text = (value: string) => [{ type: 'text' as const, text: value }]
 export function assistantServer(base: string) {
   const server = new McpServer(
     { name: 'seeya', title: 'Seeya', version: '1.0.0', websiteUrl: base },
-    { instructions: 'Seeya is a free web app for party invitations and RSVPs. Use these tools to help someone plan a party at home. party_invite_link only prepares a link: nothing is created or sent until the person opens it, signs in and saves.' },
+    { instructions: 'Seeya is a web app for party invitations and RSVPs. These tools help someone plan a party at home. party_invite_link only prepares a link: nothing is created or sent until the person opens it, signs in and saves.' },
   )
   const [food, wording, checklist, invite] = ASSISTANT_TOOLS
 
@@ -43,23 +43,26 @@ export function assistantServer(base: string) {
       }),
       annotations: SAFE,
     },
-    async (size) => ({
-      content: text(`${foodText(size)}\n\nAmounts follow ${FOOD_SOURCES.map((s) => s.name).join(', ')}. Calculator: ${base}/tools/party-food-calculator?${new URLSearchParams(Object.entries(size).map(([k, v]) => [k, String(v)]))}`),
-      structuredContent: { items: partyFood(size) },
-    }),
+    async (size) => {
+      if (size.adults + size.kids === 0) return { content: text('Give at least one adult or kid.'), isError: true }
+      return {
+        content: text(`${foodText(size)}\n\nAmounts follow ${FOOD_SOURCES.map((s) => s.name).join(', ')}. Calculator: ${base}/tools/party-food-calculator?${new URLSearchParams(Object.entries(size).map(([k, v]) => [k, String(v)]))}`),
+        structuredContent: { items: partyFood(size) },
+      }
+    },
   )
 
   server.registerTool(
     wording.name,
     {
       title: wording.title,
-      description: 'Writes party invitation wording in three tones for one kind of party. Leave out anything the person has not told you, and it stays as a blank in brackets.',
+      description: 'Writes party invitation wording in three tones for one kind of party. Use it when someone wants words for an invitation. Details that are left out stay as blanks in brackets.',
       inputSchema: z.object({
         occasion: keys<(typeof WORDING_KEYS)[number]>(WORDING_KEYS),
         who: z.string().max(80).optional().describe('Who it is for, or who is hosting'),
         when: z.string().max(80).optional().describe('Written out, like "Saturday, June 12 at 2 PM"'),
-        where: z.string().max(80).optional(),
-        reply_by: z.string().max(80).optional(),
+        where: z.string().max(80).optional().describe('The kind of place, like "our place" or "the park", not a street address'),
+        reply_by: z.string().max(80).optional().describe('Written out, like "June 1"'),
         extras: z.array(keys<ExtraKey>(Object.keys(EXTRAS))).max(7).optional().describe('Lines to add, like no gifts or siblings welcome'),
       }),
       annotations: SAFE,
@@ -74,14 +77,14 @@ export function assistantServer(base: string) {
     checklist.name,
     {
       title: checklist.title,
-      description: 'Makes a party planning to-do list. With the party date, every step gets its own date.',
+      description: 'Makes a party planning to-do list for one kind of party. Use it when someone asks what to do before a party, or when. With the party date, every step gets its own date.',
       inputSchema: z.object({ party: keys<(typeof CHECKLIST_KEYS)[number]>(CHECKLIST_KEYS), date: day.optional().describe('Party day as YYYY-MM-DD') }),
       annotations: SAFE,
     },
     async ({ party, date }) => {
-      const items = checklistFor(party, date).map(({ title, when, day }) => ({ title, when, day }))
+      const items = checklistFor(party, date, new Date().toISOString().slice(0, 10))
       return {
-        content: text(`${CHECKLISTS[party].name} to-do list:\n${items.map((i) => `- ${i.day ?? i.when}: ${i.title}`).join('\n')}`),
+        content: text(`${CHECKLISTS[party].name} to-do list:\n${items.map((i) => `- ${i.day ?? i.when}: ${i.title}${i.late ? ' (this date has passed)' : ''}`).join('\n')}`),
         structuredContent: { items },
       }
     },
@@ -92,7 +95,7 @@ export function assistantServer(base: string) {
     {
       title: invite.title,
       description:
-        'Prepares a link that opens a new Seeya invite with the name, date, time and words filled in. Give the person the link. Nothing is created or sent until they open it, sign in to a free account and save. Do not put a home address or phone number in any field.',
+        'Prepares a link that opens a new Seeya invite with the name, date, time and words filled in. Use it when someone wants to make an online party invite. Nothing is created or sent until they open the link, sign in to Seeya and save. The fields are not for street addresses or phone numbers.',
       inputSchema: z.object({
         title: z.string().min(1).max(MAX_LINK_TITLE).describe('Party name, like "Maya turns 5"'),
         kind: keys<EventKind>(Object.keys(EVENT_KINDS)).default('other'),
@@ -105,7 +108,7 @@ export function assistantServer(base: string) {
     },
     async ({ title, kind, ready_made, date, time, words }) => {
       const url = base + newPartyHref({ title, ...(ready_made ? { start: ready_made } : { kind }), date, time, description: words, from: 'assistant' })
-      return { content: text(`Open this to finish the invite: ${url}\n\nNothing has been created yet. It's free, and they can change everything before sharing it.`), structuredContent: { url } }
+      return { content: text(`Open this to finish the invite: ${url}\n\nNothing has been created yet. They sign in to Seeya to save it, and can change everything before sharing it.`), structuredContent: { url } }
     },
   )
   return server

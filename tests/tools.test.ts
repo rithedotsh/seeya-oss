@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { GET as challenge } from '@/app/.well-known/openai-apps-challenge/route'
 import { POST } from '@/app/mcp/route'
 import { ASSISTANT_TOOLS } from '@/lib/assistant-tools'
 import { channelOf } from '@/lib/channels'
@@ -83,6 +84,16 @@ describe('search and AI channels', () => {
   })
 })
 
+describe('OpenAI domain check', () => {
+  it('answers with only the code, and 404 without one', async () => {
+    vi.stubEnv('OPENAI_APPS_CHALLENGE', '')
+    expect(challenge().status).toBe(404)
+    vi.stubEnv('OPENAI_APPS_CHALLENGE', ' abc123\n')
+    expect(await challenge().text()).toBe('abc123')
+    vi.unstubAllEnvs()
+  })
+})
+
 describe('AI assistant tools', () => {
   let id = 0
   const rpc = async (method: string, params: object = {}) => {
@@ -113,5 +124,7 @@ describe('AI assistant tools', () => {
     expect((await call('invitation_wording', { occasion: 'potluck' })).structuredContent.versions).toHaveLength(3)
     expect((await call('party_checklist', { party: 'potluck', date: '2027-06-12' })).structuredContent.items[0].day).toBe('2027-05-29')
     expect((await call('party_checklist', { party: 'potluck', date: '2027-02-31' })).isError).toBe(true)
+    expect((await call('party_food', { adults: 0 })).isError).toBe(true)
+    expect((await call('party_checklist', { party: 'potluck', date: '2020-06-12' })).content[0].text).toContain('(this date has passed)')
   })
 })
