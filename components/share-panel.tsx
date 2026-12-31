@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Check, Copy, MessageCircle, Share2, Smartphone } from 'lucide-react'
+import { InviteCard } from '@/components/invite-card'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { smsHref, whatsappHref } from '@/lib/event-utils'
@@ -38,7 +39,7 @@ export function CopyButton({
   )
 }
 
-// The invite's link, ready-made message, WhatsApp, text and QR code, in one place. Opened from
+// The invite's link, ready-made message, WhatsApp, text, card image and QR code, in one place. Opened from
 // the Share button in every party's header so it's never more than a tap away.
 export function ShareDialog({
   link,
@@ -80,6 +81,12 @@ export function ShareDialog({
               Text
             </Button>
           </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium">Invitation card image</summary>
+            <div className="mt-3">
+              <InviteCard link={link} message={message} />
+            </div>
+          </details>
           <details className="text-sm">
             <summary className="cursor-pointer font-medium">QR code for printed invites</summary>
             <div className="mt-3 flex flex-col items-start gap-2">

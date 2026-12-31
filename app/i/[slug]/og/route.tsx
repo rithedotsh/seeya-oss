@@ -1,98 +1,26 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import { eq } from 'drizzle-orm'
-import { encode as jpegEncode } from 'jpeg-js'
 import { ImageResponse } from 'next/og'
-import { PNG } from 'pngjs'
 import { db } from '@/lib/db'
 import { events } from '@/lib/db/schema'
 import { accentOf, formatTimeRange } from '@/lib/event-utils'
 import { NIGHT, isNight } from '@/lib/invite'
-import { openStoredFile } from '@/lib/storage'
+import { INK, PAPER, SUN, clip, dateParts, deadlineLabel, imageFonts, loadCover, toJpeg } from '@/lib/invite-image'
 
 export const runtime = 'nodejs'
 
 const WIDTH = 1200
 const HEIGHT = 630
-const INK = '#1d1a16'
-const SUN = '#ffc93c'
-const PAPER = '#fffdf8'
 
 const TICKET_WIDTH = 700
 const TICKET_HEIGHT = 470
 const STUB_WIDTH = 190
 const NOTCH = 46
 
-const DEFAULT_COVERS: Record<string, string> = {
-  birthday: 'birthday.png',
-  dinner: 'dinner.png',
-  shower: 'shower.png',
-  holiday: 'holiday.png',
-  games: 'games.png',
-}
-
-const fontDir = path.join(process.cwd(), 'assets/fonts')
-const fonts = Promise.all([
-  readFile(path.join(fontDir, 'bricolage-800.ttf')),
-  readFile(path.join(fontDir, 'figtree-600.ttf')),
-])
-
-async function streamToBuffer(stream: ReadableStream<Uint8Array>) {
-  return Buffer.from(await new Response(stream).arrayBuffer())
-}
-
-// The preview renderer can only decode JPEG and PNG, so other formats fall back to the default cover.
-function imageType(data: Buffer) {
-  if (data[0] === 0xff && data[1] === 0xd8) return 'image/jpeg'
-  if (data[0] === 0x89 && data[1] === 0x50) return 'image/png'
-  return null
-}
-
-async function loadCover(event: { kind: string; photos: { pathname: string }[] }) {
-  const first = event.photos[0]
-  if (first) {
-    try {
-      const stream = await openStoredFile(first.pathname)
-      if (stream) {
-        const data = await streamToBuffer(stream)
-        const type = imageType(data)
-        if (type) return { data, type }
-      }
-    } catch (error) {
-      console.error('Preview cover fetch failed:', error)
-    }
-  }
-  const file = DEFAULT_COVERS[event.kind] ?? 'birthday.png'
-  const data = await readFile(path.join(process.cwd(), 'public/covers', file))
-  return { data, type: 'image/png' }
-}
-
 function titleSize(title: string) {
   if (title.length <= 12) return 78
   if (title.length <= 20) return 66
   if (title.length <= 30) return 54
   return 44
-}
-
-function dateParts(date: Date, timeZone: string) {
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('en-US', { timeZone, ...options }).format(date)
-  return {
-    weekday: part({ weekday: 'short' }).toUpperCase(),
-    day: part({ day: 'numeric' }),
-    month: part({ month: 'short' }).toUpperCase(),
-  }
-}
-
-function deadlineLabel(deadline: string | null) {
-  if (!deadline) return null
-  const date = new Date(`${deadline}T12:00:00Z`)
-  if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(date)
-}
-
-function clip(text: string, max: number) {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
 export async function GET(request: Request, ctx: { params: Promise<{ slug: string }> }) {
@@ -110,12 +38,11 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
   const night = isNight(event.theme)
   const sky = night && event.photos.length === 0
   const accent = night ? NIGHT : accentOf(event.accent)
-  const year = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: event.timezone }).format(event.startsAt)
-  const [[display, body], cover] = await Promise.all([fonts, loadCover(event)])
-  const coverUrl = `data:${cover.type};base64,${cover.data.toString('base64')}`
+  const [fonts, coverUrl] = await Promise.all([imageFonts(), loadCover(event)])
 
   const title = clip(event.title, 48)
   const when = dateParts(event.startsAt, event.timezone)
+  const year = when.year
   const time = formatTimeRange(event)
   const host = event.hostName ? clip(event.hostName, 28) : null
   const place = event.locationName ? clip(event.locationName, 34) : null
@@ -353,17 +280,12 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
     {
       width: WIDTH,
       height: HEIGHT,
-      fonts: [
-        { name: 'Bricolage', data: display, weight: 800, style: 'normal' },
-        { name: 'Figtree', data: body, weight: 600, style: 'normal' },
-      ],
+      fonts,
     },
   )
 
   // WhatsApp drops preview images over ~300 KB, so the PNG card is re-encoded as JPEG.
-  // pngjs and jpeg-js are pure JavaScript, so there is no native install that can fail on deploy.
-  const decoded = PNG.sync.read(Buffer.from(await png.arrayBuffer()))
-  const jpeg = jpegEncode({ data: decoded.data, width: decoded.width, height: decoded.height }, 82).data
+  const jpeg = await toJpeg(png)
 
   return new Response(new Uint8Array(jpeg), {
     headers: {
