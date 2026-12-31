@@ -231,7 +231,8 @@ export default async function AlbumHostPage({ params }: { params: Promise<{ id: 
         <GifMaker
           defaultCaption={event.title}
           photos={items
-            .filter((i) => i.kind === 'photo')
+            // Browsers can't draw HEIC originals, so those need their resized JPEG copy.
+            .filter((i) => i.kind === 'photo' && (i.viewPath || /^image\/(jpeg|png|webp|gif)$/.test(i.contentType)))
             .map((i) => ({
               id: i.id,
               thumb: thumb(i),
