@@ -1,7 +1,7 @@
 'use server'
 
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { after } from 'next/server'
 import { sendPushToUser } from '@/lib/push'
@@ -12,6 +12,8 @@ import { isRsvpOpen } from '@/lib/event-utils'
 import { int, makeToken, phoneKey, rsvpCookieName, rsvpCookieOptions, str } from '@/lib/form'
 import { ALLERGENS, DIETS, formatKids, parseKids } from '@/lib/guest-details'
 import { getOrigin, getUserId } from '@/lib/session'
+import { track } from '@/lib/insights'
+import { onRsvp } from '@/lib/watch'
 
 export type RsvpState = {
   ok: boolean
@@ -26,7 +28,12 @@ export async function submitRsvp(
   _prev: RsvpState,
   formData: FormData,
 ): Promise<RsvpState> {
-  if (str(formData, 'website')) return { ok: true, message: 'Thanks!' }
+  if (str(formData, 'website')) {
+    // The hidden "website" field is only ever filled in by bots.
+    const h = await headers()
+    after(() => track('honeypot', { headers: h, path: `/i/${slug}`, props: { form: 'rsvp' } }))
+    return { ok: true, message: 'Thanks!' }
+  }
 
   const [event] = await db.select().from(events).where(eq(events.slug, slug)).limit(1)
   if (!event) return { ok: false, message: 'This invite link is no longer active.' }
@@ -151,6 +158,8 @@ export async function submitRsvp(
     cookieStore.set(cookieName, editToken, rsvpCookieOptions(await getOrigin()))
 
   revalidatePath(`/i/${slug}`)
+  const requestHeaders = await headers()
+  after(() => onRsvp(event.id, { headers: requestHeaders, status, isNew: !existing }))
   revalidatePath(`/events/${event.id}`, 'layout')
 
   const changed = !existing || existing.status !== status || existing.adults + existing.kids !== adults + kids

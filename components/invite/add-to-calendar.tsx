@@ -70,6 +70,7 @@ function CalendarButton({
   return (
     <a
       href={href}
+      data-track={`calendar_${label.split(' ')[0].toLowerCase()}`}
       {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
       className={
         (strong

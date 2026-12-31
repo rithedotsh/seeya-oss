@@ -3,6 +3,9 @@
 import { and, desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
+import { after } from 'next/server'
+import { onEventCreated } from '@/lib/watch'
 import { db } from '@/lib/db'
 import {
   budgetItems,
@@ -150,6 +153,8 @@ export async function createEvent(formData: FormData) {
   }
 
   revalidatePath('/events')
+  const requestHeaders = await headers()
+  after(() => onEventCreated(userId, event.id, { headers: requestHeaders }))
   redirect(`/events/${event.id}/edit`)
 }
 

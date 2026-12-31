@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm'
-import type { NextRequest } from 'next/server'
+import { after, type NextRequest } from 'next/server'
+import { onUpload } from '@/lib/watch'
 import { itemPaths, json, maxBytesFor, openAlbum, removeFiles, storedSize, toMedia } from '@/lib/album'
 import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
@@ -54,5 +55,6 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     .where(eq(albumItems.id, item.id))
     .returning()
   if (view === null && item.viewPath) await removeFiles([item.viewPath])
+  after(() => onUpload('album_upload', album.eventId, { headers: request.headers, bytes: orig, props: { kind: item.kind, host: viewer.isHost } }))
   return json({ item: toMedia(album, saved, viewer) })
 }

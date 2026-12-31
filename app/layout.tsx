@@ -2,6 +2,8 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { connection } from 'next/server'
 import { Bricolage_Grotesque, Figtree } from 'next/font/google'
+import { InsightsBeacon } from '@/components/insights-beacon'
+import { insightsEnabled } from '@/lib/insights'
 import './globals.css'
 import { siteUrl } from '@/lib/site-url'
 
@@ -58,6 +60,8 @@ export default function RootLayout({
         {children}
         {/* Vercel Web Analytics (cookieless) only runs on Vercel deployments; self-hosted installs have no analytics. */}
         {process.env.NODE_ENV === 'production' && process.env.VERCEL && <Analytics />}
+        {/* Seeya's own cookieless page and click counts. Off unless SEEYA_INSIGHTS=1. */}
+        {insightsEnabled() && <InsightsBeacon />}
       </body>
     </html>
   )

@@ -60,7 +60,7 @@ export function NewEventForm({ pastEvents }: { pastEvents: { id: string; title: 
         </div>
       )}
       <div className={pastEvents.length > 0 ? 'md:col-span-2' : 'md:col-span-4'}>
-        <SubmitButton className="w-full md:w-auto">Create event</SubmitButton>
+        <SubmitButton className="w-full md:w-auto" data-track="create_event">Create event</SubmitButton>
       </div>
     </form>
   )

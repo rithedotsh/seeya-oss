@@ -10,11 +10,13 @@ export function CopyButton({
   label,
   variant = 'outline',
   size = 'sm',
+  track,
 }: {
   text: string
   label: string
   variant?: 'outline' | 'default' | 'ghost'
   size?: 'sm' | 'default' | 'lg'
+  track?: string
 }) {
   const [copied, setCopied] = useState(false)
   return (
@@ -22,6 +24,7 @@ export function CopyButton({
       type="button"
       variant={variant}
       size={size}
+      data-track={track}
       onClick={async () => {
         await navigator.clipboard.writeText(text)
         setCopied(true)
@@ -51,17 +54,18 @@ export function SharePanel({
       </p>
       <div className="truncate rounded-lg bg-muted px-3 py-2 font-mono text-xs">{link}</div>
       <div className="flex flex-wrap gap-2">
-        <CopyButton text={link} label="Copy link" variant="default" />
-        <CopyButton text={message} label="Copy message" />
+        <CopyButton text={link} label="Copy link" variant="default" track="share_copy_link" />
+        <CopyButton text={message} label="Copy message" track="share_copy_message" />
         <Button
           variant="outline"
           size="sm"
+          data-track="share_whatsapp"
           render={<a href={whatsappHref(null, message)} target="_blank" rel="noreferrer" />}
         >
           <MessageCircle aria-hidden="true" />
           WhatsApp
         </Button>
-        <Button variant="outline" size="sm" render={<a href={smsHref(null, message)} />}>
+        <Button variant="outline" size="sm" data-track="share_text" render={<a href={smsHref(null, message)} />}>
           <Smartphone aria-hidden="true" />
           Text
         </Button>
@@ -71,7 +75,7 @@ export function SharePanel({
         <div className="mt-3 flex flex-col items-start gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt="QR code that opens the invite" className="size-40 rounded-lg" />
-          <a href={qr} download="invite-qr.png" className="underline underline-offset-4">
+          <a href={qr} download="invite-qr.png" data-track="share_qr" className="underline underline-offset-4">
             Download PNG
           </a>
         </div>

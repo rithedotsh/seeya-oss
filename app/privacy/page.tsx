@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { ContactLink, LegalPage } from '@/components/legal/legal-page'
+import { insightsEnabled } from '@/lib/insights'
 
 // Read CONTACT_EMAIL when the page is served, so a self-hosted image can set it at run time.
 export const dynamic = 'force-dynamic'
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: 'Privacy Policy · seeya' }
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="November 10, 2026">
+    <LegalPage title="Privacy Policy" updated="December 31, 2026">
       <p>
         Seeya helps hosts send party invitations and collect replies. This page explains what we collect from
         guests and hosts, and how we use it.
@@ -21,6 +22,21 @@ export default function PrivacyPage() {
           <li>A small cookie on your device so the invite remembers your reply.</li>
         </ul>
       </section>
+      {/* Only shown when this install turns on usage insights (SEEYA_INSIGHTS=1). */}
+      {insightsEnabled() && (
+        <section className="flex flex-col gap-2">
+          <h2>How we measure Seeya</h2>
+          <p>
+            To see whether Seeya is working and to stop abuse, we count page visits, clicks on a few buttons, sign-ups,
+            parties and replies. We do this ourselves, without cookies, ads or third-party trackers. We record the
+            kind of page (never the private link itself), your country and the type of device. Your IP address is
+            never stored: we keep only a scrambled code made from it, for 30 days, to spot things like password
+            guessing. Visitor counts use a code that changes every day, so you can’t be followed from one day to the
+            next. We delete these records after 180 days. If your browser sends Global Privacy Control or Do Not
+            Track, we don’t count your visits at all.
+          </p>
+        </section>
+      )}
       <section className="flex flex-col gap-2">
         <h2>How we use it</h2>
         <ul>

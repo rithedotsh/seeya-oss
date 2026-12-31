@@ -1,5 +1,6 @@
 import { count, eq } from 'drizzle-orm'
-import { type NextRequest, NextResponse } from 'next/server'
+import { after, type NextRequest, NextResponse } from 'next/server'
+import { onUpload } from '@/lib/watch'
 import { cleanName, findGame, MAX_BABY_PHOTO_BYTES, MAX_BABY_PHOTOS } from '@/lib/baby'
 import { db } from '@/lib/db'
 import { babyPhotos } from '@/lib/db/schema'
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     await db
       .insert(babyPhotos)
       .values({ gameId: game.id, name, pathname, w, h, sortKey: Math.random() })
+    after(() => onUpload('baby_upload', game.eventId, { headers: request.headers, bytes: file.size }))
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error('Baby photo upload failed:', error)

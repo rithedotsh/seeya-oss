@@ -111,12 +111,13 @@ export default async function HomePage() {
               </a>
               <a
                 href={REPO_URL}
+                data-track="home_github_header"
                 className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-card px-3 py-1.5 text-sm font-bold sticker-sm press"
               >
                 <GitHubMark className="size-4" />
                 <span className="hidden sm:inline">GitHub</span>
               </a>
-              <Button variant="outline" size="sm" render={<Link href="/sign-in" />}>
+              <Button variant="outline" size="sm" data-track="home_header_signin" render={<Link href="/sign-in" />}>
                 Sign in
               </Button>
             </nav>
@@ -143,11 +144,11 @@ export default async function HomePage() {
                 <strong>Free, private, and no ads.</strong>
               </p>
               <div className="flex flex-wrap gap-3">
-                <Button size="lg" render={<Link href={startHref} />}>
+                <Button size="lg" data-track="home_signup" render={<Link href={startHref} />}>
                   Throw a party, it&apos;s free
                   <ArrowRight data-icon="inline-end" aria-hidden="true" />
                 </Button>
-                <Button size="lg" variant="outline" render={<a href={REPO_URL} />}>
+                <Button size="lg" variant="outline" data-track="home_github_hero" render={<a href={REPO_URL} />}>
                   <GitHubMark className="size-4" data-icon="inline-start" />
                   View the code
                 </Button>
@@ -342,6 +343,7 @@ export default async function HomePage() {
             <div className="flex flex-wrap gap-3">
               <a
                 href={REPO_URL}
+                data-track="home_github_star"
                 className="inline-flex h-13 items-center gap-2 rounded-full border-2 border-background bg-background px-6 font-bold text-foreground shadow-[3px_3px_0_0_var(--pop)] press"
               >
                 <GitHubMark className="size-5" /> Star on GitHub
@@ -437,11 +439,11 @@ export default async function HomePage() {
           </h2>
           <p className="max-w-md text-lg font-semibold">Free for hosts. Free for guests. Takes two minutes.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button size="lg" render={<Link href={startHref} />}>
+            <Button size="lg" data-track="home_signup_bottom" render={<Link href={startHref} />}>
               Throw a party
               <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </Button>
-            <Button size="lg" variant="outline" render={<a href={REPO_URL} />}>
+            <Button size="lg" variant="outline" data-track="home_selfhost" render={<a href={REPO_URL} />}>
               <GitHubMark className="size-4" data-icon="inline-start" />
               Self-host it
             </Button>
@@ -468,7 +470,7 @@ export default async function HomePage() {
             <Link href="/terms" className="underline-offset-4 hover:underline">
               Terms
             </Link>
-            <Link href="/sign-in" className="underline-offset-4 hover:underline">
+            <Link href="/sign-in" data-track="home_signin" className="underline-offset-4 hover:underline">
               Sign in
             </Link>
           </nav>

@@ -217,9 +217,26 @@ Database changes are applied when the app starts.
 None. A self-hosted Seeya has no analytics and makes no calls home. It talks to the
 services you set up, like S3, Vercel Blob, SMTP or push notifications. The only other
 request it makes is for emoji images when it draws a link preview with an emoji in the
-party name, from the jsDelivr CDN.
+party name, from the jsDelivr CDN. Usage insights are off unless you set `SEEYA_INSIGHTS=1`,
+and even then they stay in your own database (see below).
 
 All settings are listed in [`.env.example`](.env.example).
+
+### Usage insights (optional)
+
+Set `SEEYA_INSIGHTS=1` to see how your install is used. Seeya then keeps a small log in your
+own database: sign-ups, page views by route (never the secret part of invite or album links),
+clicks on marked buttons, parties made, replies and uploads. There are no cookies or
+third-party scripts, browsers that send Global Privacy Control or Do Not Track are skipped,
+IP addresses are only stored as a keyed hash that is wiped after 30 days, and everything is
+deleted after 180 days. The Privacy page explains this to visitors only while it's on.
+
+Accounts listed in `SEEYA_ADMIN_EMAILS` get a dashboard at `/admin`, a push notification for
+each new host, and a warning when something looks like abuse: lots of wrong passwords, many
+accounts from one network, reply floods or bulk uploads. Set `SEEYA_ALERT_WEBHOOK` to an
+[ntfy](https://ntfy.sh) topic or a Slack or Discord webhook to get them there too. For a daily
+summary, set `CRON_SECRET` and have a scheduler (Vercel Cron, systemd, cron + curl) call
+`GET /api/cron/digest` once a day with `Authorization: Bearer $CRON_SECRET`.
 
 ## Development
 

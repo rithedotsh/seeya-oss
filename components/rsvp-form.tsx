@@ -364,6 +364,7 @@ export function RsvpForm({
       <div className="sticky bottom-0 -mx-4 px-4 pt-2 pb-safe-3">
         <button
           type="submit"
+          data-track="rsvp_submit"
           disabled={!status || pending}
           className="press h-14 w-full rounded-full border-2 border-foreground bg-primary font-display text-lg font-extrabold text-primary-foreground shadow-[4px_4px_0_0_var(--event)] active:shadow-none disabled:opacity-40"
         >
