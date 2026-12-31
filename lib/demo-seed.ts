@@ -11,7 +11,7 @@ import { makeToken } from '@/lib/form'
 const DAY = 24 * 3_600_000
 
 const GUESTS: { name: string; status: 'going' | 'maybe' | 'no'; adults: number; kids: number; diet?: string; note?: string }[] = [
-  { name: 'Priya Raman', status: 'going', adults: 2, kids: 1, diet: 'Vegetarian' },
+  { name: 'Nina Patel', status: 'going', adults: 2, kids: 1, diet: 'Vegetarian' },
   { name: 'Marcus Lee', status: 'going', adults: 1, kids: 0, note: 'Bringing my speaker!' },
   { name: 'The Okafor Family', status: 'going', adults: 2, kids: 2 },
   { name: 'Sofia Alvarez', status: 'going', adults: 2, kids: 0, diet: 'Vegan' },
@@ -28,7 +28,7 @@ const GUESTS: { name: string; status: 'going' | 'maybe' | 'no'; adults: number; 
 const COMMENTS: { name: string; body: string; byHost?: boolean; hoursAgo: number }[] = [
   { name: 'Maya', body: 'So happy so many of you can make it! Dress code is "whatever makes you dance".', byHost: true, hoursAgo: 30 },
   { name: 'Marcus Lee', body: 'Bringing the speaker and a very questionable playlist.', hoursAgo: 26 },
-  { name: 'Priya Raman', body: 'Is there parking nearby? Coming with a stroller.', hoursAgo: 20 },
+  { name: 'Nina Patel', body: 'Is there parking nearby? Coming with a stroller.', hoursAgo: 20 },
   { name: 'Maya', body: 'Yes! Street parking on Elm, and the building has an elevator.', byHost: true, hoursAgo: 19 },
   { name: 'Sofia Alvarez', body: "Can't wait! I'll bring my famous guac.", hoursAgo: 6 },
 ]
