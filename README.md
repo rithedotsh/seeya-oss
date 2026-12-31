@@ -161,14 +161,19 @@ reach its database.
 
 ### Photo storage
 
-| Setting                                | What it does                                                                 |
-| -------------------------------------- | ---------------------------------------------------------------------------- |
-| `ALBUM_LOCAL_FILES=1` (Docker default) | Keeps album photos and videos on the server's disk, in the `uploads` volume. |
-| `BLOB_READ_WRITE_TOKEN`                | Uses Vercel Blob instead. Works from any host, not only Vercel.              |
+Every upload (album photos and videos, invite cover photos, baby game photos) goes to one
+place. Pick it with environment variables:
 
-Right now, uploading invite cover photos and baby game photos needs Vercel Blob. Local
-disk and S3-compatible storage for everything is [on the roadmap](#roadmap) and in
-progress.
+| Storage | Set | Good for |
+| --- | --- | --- |
+| Server disk (default) | nothing, or `STORAGE_DIR` | One server. Docker keeps files in the `uploads` volume. |
+| S3-compatible | `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, plus `S3_ENDPOINT` for R2, MinIO or B2 | Keeping files off the server. Videos upload straight to the bucket. |
+| Vercel Blob | `BLOB_READ_WRITE_TOKEN` | Deploying on Vercel. Works from any host. |
+
+Files stay private in every option: Seeya checks who's asking and streams each file itself,
+with seeking for videos. S3 needs one CORS rule on the bucket. See
+[docs/storage.md](docs/storage.md) for that, provider examples, and how to move between
+options.
 
 ### Feature flags
 
@@ -204,7 +209,7 @@ Database changes are applied when the app starts.
 ### Telemetry
 
 None. A self-hosted Seeya makes no calls home and has no analytics. The only outside
-services it talks to are the ones you set up, like Vercel Blob or push notifications.
+services it talks to are the ones you set up, like S3, Vercel Blob or push notifications.
 
 All settings are listed in [`.env.example`](.env.example).
 
@@ -236,7 +241,7 @@ the free edition will never need anything in `/ee` to work.
 
 ## Roadmap
 
-- [ ] Local disk and S3-compatible storage for every upload
+- [x] Local disk and S3-compatible storage for every upload
 - [ ] Password reset by email
 - [x] A published Docker image and a health check endpoint
 - [ ] More TV games (trivia, "who said it", photo bingo)
