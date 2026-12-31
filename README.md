@@ -250,6 +250,10 @@ request it makes is for emoji images when it draws a link preview with an emoji 
 party name, from the jsDelivr CDN. Usage insights are off unless you set `SEEYA_INSIGHTS=1`,
 and even then they stay in your own database (see below).
 
+The optional AI planner is the one feature that talks to an AI company. It does nothing until a
+host adds their own key, and then the host's browser calls Anthropic or OpenAI directly. Your
+server never sees the key.
+
 All settings are listed in [`.env.example`](.env.example).
 
 ### Usage insights (optional)

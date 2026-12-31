@@ -8,6 +8,11 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 - Optional usage insights, an `/admin` dashboard and abuse alerts, all off unless `SEEYA_INSIGHTS=1`.
 - The Seeya logo in the README.
+- Seeya Games: five party games for the TV, played on phones.
+- A "who's coming" list, comments on invites, reminder and "album is up" emails, and a demo party at `/demo`.
+- A downloadable invitation card with a QR code, in story and square shapes.
+- A GIF maker on the host's album page.
+- Party theme ideas with mood boards, and an optional AI party planner that runs on the host's own key.
 - Guests can report an invite or an album photo. Accounts in `SEEYA_ADMIN_EMAILS` review reports at `/admin/reports` and can take a party down or remove a photo.
 
 ### Security
