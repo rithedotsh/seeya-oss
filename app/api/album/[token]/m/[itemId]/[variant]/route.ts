@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm'
 import { type NextRequest, NextResponse } from 'next/server'
-import { openAlbum, safeFileName, sendFile } from '@/lib/album'
+import { downloadName, openAlbum, sendFile } from '@/lib/album'
 import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { UUID } from '@/lib/form'
@@ -27,6 +27,10 @@ export async function GET(
   const pathname = variant === 'thumb' ? item.thumbPath : variant === 'view' ? item.viewPath : item.origPath
   if (!pathname) return new NextResponse('Not found', { status: 404 })
   const download =
-    variant === 'orig' && request.nextUrl.searchParams.has('dl') ? safeFileName(item.fileName, 'party-photo') : undefined
-  return sendFile(pathname, request, { download, type: variant === 'orig' ? item.contentType : 'image/jpeg' })
+    variant === 'orig' && request.nextUrl.searchParams.has('dl') ? downloadName(item, 'party-photo') : undefined
+  return sendFile(pathname, request, {
+    download,
+    type: variant === 'orig' ? item.contentType : 'image/jpeg',
+    etag: item.etags?.[pathname] ?? null,
+  })
 }

@@ -13,6 +13,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
   const open = await openAlbum(token)
   if ('error' in open) return open.error
   const { album, viewer } = open
+  if (!album.uploadsOpen && !viewer.isHost) return json({ error: 'The host has closed uploads.' }, 403)
   const body = (await request.json()) as HandleUploadBody
   try {
     const result = await handleUpload({
@@ -34,6 +35,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
           maximumSizeInBytes: maxBytesFor(item, pathname),
           addRandomSuffix: false,
           allowOverwrite: true,
+          // Long enough for a big video on slow signal. A file swapped in later with this token
+          // no longer matches the ETag saved at finish, so it is never served.
           validUntil: Date.now() + 2 * 60 * 60 * 1000,
         }
       },

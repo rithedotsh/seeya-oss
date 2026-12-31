@@ -3,17 +3,20 @@ import { and, desc, eq, ne, or } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { db, pool } from '@/lib/db'
-import { albumItems, albums, albumSlideshows, type AlbumItemRow, type AlbumRow } from '@/lib/db/schema'
+import { albumItems, albums, albumSlideshows, events, type AlbumItemRow, type AlbumRow } from '@/lib/db/schema'
 import { fileKey } from '@/lib/album-media'
 import { makeToken } from '@/lib/form'
-import { features } from '@/lib/features'
 import { getSession } from '@/lib/session'
-import { openStoredFile, removeStoredFiles, sendStoredFile, storageDriver, storedFileSize } from '@/lib/storage'
+import { clientIp } from '@/lib/client-ip'
+import { features } from '@/lib/features'
+import { openStoredFile, removeStoredFiles, sendStoredFile, storageDriver, storedFileInfo, storedFileSize, storedFileStart } from '@/lib/storage'
 
 export const MAX_ALBUM_ITEMS = 3000
 export const MAX_PHOTO_BYTES = 60 * 1024 * 1024
 export const MAX_VIDEO_BYTES = 2 * 1024 * 1024 * 1024
 export const MAX_PREVIEW_BYTES = 8 * 1024 * 1024
+/** Total storage one album may use, so a single link can't run up an unbounded storage bill. */
+export const MAX_ALBUM_BYTES = 60 * 1024 * 1024 * 1024
 
 // This repo has no migration step, so the album tables create themselves the
 // first time any album code runs. Every statement is idempotent.
@@ -51,6 +54,7 @@ create table if not exists album_items (
   "createdAt" timestamptz not null default now()
 );
 create index if not exists album_items_album on album_items ("albumId", "createdAt");
+alter table album_items add column if not exists "etags" jsonb;
 create table if not exists album_tries (
   "albumId" uuid not null,
   "ipKey" text not null,
@@ -226,13 +230,8 @@ export function safeFileName(name: string, fallback: string) {
 const TRY_WINDOW_MIN = 15
 const MAX_FAILS = 8
 
-// Which client IP to count failed tries against. On Vercel the platform sets X-Forwarded-For.
-// Elsewhere, a reverse proxy (Caddy, nginx) appends the real client IP as the last entry, so we
-// use the right-most value: anything earlier in the header could be typed by the client.
 export function ipKeyOf(request: Request) {
-  const hops = (request.headers.get('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
-  const ip = (process.env.VERCEL ? hops[0] : hops.at(-1)) || request.headers.get('x-real-ip') || 'unknown'
-  return hashKey(ip)
+  return hashKey(clientIp(request.headers))
 }
 
 /** True when this device has typed a wrong password too many times lately. */
@@ -264,13 +263,40 @@ export async function clearFails(albumId: string, ipKey: string) {
 /** How the browser uploads: straight to Vercel Blob, to a signed S3 URL, or through this server. */
 export const uploadMode = () => storageDriver()
 
+/** Size and ETag of a stored file, or null when it is not there. */
+export const storedInfo = storedFileInfo
+/** The first bytes of a stored file, to check what it really is. */
+export const fileStart = storedFileStart
+
+const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.subarray(from, to))
+// ISO media (mp4, mov, m4v, 3gp, heic, heif, avif) starts with a box whose type sits at bytes 4-7.
+const ISO_BOXES = ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip', 'pnot']
+
+/** True when the bytes look like a photo (or video) format we accept. Blocks programs, archives and web pages. */
+export function looksLikeMedia(b: Uint8Array, kind: 'photo' | 'video' | 'jpeg') {
+  if (b.length < 12) return false
+  const jpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+  if (kind === 'jpeg') return jpeg
+  const iso = ISO_BOXES.includes(ascii(b, 4, 8))
+  if (kind === 'video') return iso || (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3)
+  const png = b[0] === 0x89 && ascii(b, 1, 4) === 'PNG'
+  const gif = ascii(b, 0, 4) === 'GIF8'
+  const webp = ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP'
+  return jpeg || png || gif || webp || iso
+}
+
+
 export const storedSize = storedFileSize
 export const removeFiles = removeStoredFiles
 /** Opens a stored file as a web stream, for the zip download. */
 export const openFile = openStoredFile
 
 /** Streams a file to the browser, with Range support for video. */
-export function sendFile(pathname: string, request: Request, opts: { download?: string; type?: string } = {}) {
+export function sendFile(
+  pathname: string,
+  request: Request,
+  opts: { download?: string; type?: string; etag?: string | null } = {},
+) {
   // Paths are random and never reused, so the browser can keep files for a while.
   return sendStoredFile(pathname, request, { ...opts, cache: 'private, max-age=86400, immutable' })
 }
@@ -283,6 +309,9 @@ export const json = (body: unknown, status = 200) => NextResponse.json(body, { s
 export async function openAlbum(token: string) {
   const album = await findAlbum(token)
   if (!album) return { error: json({ error: 'This album link is not valid.' }, 404) } as const
+  // An album whose party was deleted stays shut, so its links can't keep serving or taking files.
+  const [party] = await db.select({ id: events.id }).from(events).where(eq(events.id, album.eventId)).limit(1)
+  if (!party) return { error: json({ error: 'This album link is not valid.' }, 404) } as const
   const viewer = await viewerOf(album)
   if (!album.enabled && !viewer.isHost) return { error: json({ error: 'This album is closed.' }, 404) } as const
   if (!viewer.canView) return { error: json({ error: 'Type the album password first.', locked: true }, 401) } as const
@@ -312,6 +341,21 @@ export function mediaType(contentType: string, fileName: string) {
   const type = TYPES[contentType] ? contentType : BY_EXT[ext]
   return type ? { contentType: type, ...TYPES[type] } : null
 }
+
+/** A download name that always ends in the file's real type, whatever name it was uploaded with. */
+export function downloadName(item: Pick<AlbumItemRow, 'fileName' | 'contentType'>, fallback: string) {
+  const ext = TYPES[item.contentType]?.ext ?? 'bin'
+  const base = safeFileName(item.fileName, fallback).replace(/\.[^.]*$/, '').slice(0, 100) || fallback
+  return `${base}.${ext}`
+}
+
+/** Extensions of files that must never be taken as album media, whatever type the browser claims. */
+const BLOCKED_EXT = new Set([
+  'exe', 'msi', 'apk', 'app', 'bat', 'cmd', 'com', 'scr', 'pif', 'cpl', 'jar', 'js', 'mjs', 'vbs', 'ps1', 'sh',
+  'html', 'htm', 'xhtml', 'svg', 'xml', 'php', 'zip', 'rar', '7z', 'gz', 'tar', 'dmg', 'pkg', 'iso', 'img', 'lnk',
+  'pdf', 'doc', 'docx', 'xls', 'xlsx', 'swf', 'dll', 'deb', 'rpm', 'ipa',
+])
+export const blockedFileName = (name: string) => BLOCKED_EXT.has(name.split('.').pop()?.toLowerCase() ?? '')
 
 export const itemPaths = (item: Pick<AlbumItemRow, 'origPath' | 'viewPath' | 'thumbPath'>) =>
   [item.origPath, item.viewPath, item.thumbPath].filter((p): p is string => !!p)

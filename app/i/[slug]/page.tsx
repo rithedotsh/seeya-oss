@@ -376,7 +376,7 @@ export default async function InvitePage({ params, searchParams }: Props) {
                   <a
                     href={event.photoAlbumUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noreferrer nofollow ugc"
                     className="press flex items-center gap-3 rounded-2xl bg-card p-4 sticker-sm"
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-event text-primary-foreground">

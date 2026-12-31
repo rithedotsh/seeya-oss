@@ -1,4 +1,4 @@
-import { and, count, eq, lt } from 'drizzle-orm'
+import { and, count, eq, lt, sql } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import type { NextRequest } from 'next/server'
 import {
@@ -6,6 +6,8 @@ import {
   deviceCookie,
   hashKey,
   json,
+  blockedFileName,
+  MAX_ALBUM_BYTES,
   MAX_ALBUM_ITEMS,
   MAX_PHOTO_BYTES,
   MAX_VIDEO_BYTES,
@@ -20,6 +22,7 @@ import { db } from '@/lib/db'
 import { albumItems } from '@/lib/db/schema'
 import { makeToken, rsvpCookieOptions } from '@/lib/form'
 import { getOrigin } from '@/lib/session'
+import { allow, currentIpKey } from '@/lib/rate-limit'
 import { presignedPut } from '@/lib/storage'
 
 // Step 1 of an upload: reserve a spot and get the file names to upload to.
@@ -32,14 +35,18 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
 
   const body = await request.json().catch(() => ({}))
   const fileName = safeFileName(cleanText(body.fileName, 200), 'file')
-  const type = mediaType(cleanText(body.contentType, 100), fileName)
+  const type = blockedFileName(fileName) ? null : mediaType(cleanText(body.contentType, 100), fileName)
   if (!type) return json({ error: `${fileName} isn't a photo or video we can take.` }, 400)
   const bytes = Number(body.bytes) || 0
   if (bytes > (type.kind === 'video' ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES))
     return json({ error: `${fileName} is too big.` }, 400)
 
-  const [{ n }] = await db.select({ n: count() }).from(albumItems).where(eq(albumItems.albumId, album.id))
+  const [{ n, used }] = await db
+    .select({ n: count(), used: sql<number>`coalesce(sum(${albumItems.bytes}), 0)::float8` })
+    .from(albumItems)
+    .where(eq(albumItems.albumId, album.id))
   if (n >= MAX_ALBUM_ITEMS) return json({ error: 'The album is full.' }, 400)
+  if (Number(used) + bytes > MAX_ALBUM_BYTES) return json({ error: 'The album is out of space.' }, 400)
 
   let ownerKey = viewer.ownerKey
   if (!ownerKey) {
@@ -48,6 +55,13 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ token:
     const device = makeToken(18)
     jar.set(deviceCookie, device, rsvpCookieOptions(await getOrigin()))
     ownerKey = hashKey(device)
+  }
+
+  // Everyone at a party may share one Wi-Fi, so the per-network cap is high; the per-phone cap
+  // is what stops one script from filling the album.
+  if (!viewer.isHost) {
+    const ok = await allow([`album:dev:${ownerKey}`, 600, 3600], [`album:ip:${album.id}:${await currentIpKey(request.headers)}`, 3000, 3600])
+    if (!ok) return json({ error: 'Too many uploads at once. Wait a few minutes and try again.' }, 429)
   }
 
   // Tidy up this phone's uploads that never finished (closed tab, lost signal).

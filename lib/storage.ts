@@ -107,6 +107,9 @@ function parseRange(range: string | null, size: number) {
   return { start, end }
 }
 
+const localEtag = (info: { size: number; mtimeMs: number }) =>
+  `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`
+
 async function localRead(pathname: string, opts: ReadOpts): Promise<StoredFile | 'range' | null> {
   const file = localFile(pathname)
   let info
@@ -116,7 +119,7 @@ async function localRead(pathname: string, opts: ReadOpts): Promise<StoredFile |
     return null
   }
   const contentType = await localType(file)
-  const etag = `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}"`
+  const etag = localEtag(info)
   if (!opts.range && opts.ifNoneMatch === etag) return { status: 304, stream: null, contentType, etag, headers: {} }
   const r = parseRange(opts.range ?? null, info.size)
   if (r === 'unsatisfiable') return 'range'
@@ -258,18 +261,50 @@ export async function openStoredFile(pathname: string): Promise<ReadableStream<U
   }
 }
 
-/** Size of a stored file, or null when it is not there. */
-export async function storedFileSize(pathname: string): Promise<number | null> {
+/** Size and ETag of a stored file, or null when it is not there. */
+export async function storedFileInfo(pathname: string): Promise<{ size: number; etag: string | null } | null> {
   const driver = storageDriver()
   try {
-    if (driver === 'local') return (await stat(localFile(pathname))).size
+    if (driver === 'local') {
+      const info = await stat(localFile(pathname))
+      return { size: info.size, etag: localEtag(info) }
+    }
     if (driver === 's3') {
       const res = await s3().fetch(s3Url(pathname), { method: 'HEAD' })
       if (!res.ok) return null
-      return Number(res.headers.get('content-length') ?? 'NaN') || 0
+      return { size: Number(res.headers.get('content-length') ?? 'NaN') || 0, etag: res.headers.get('etag') }
     }
-    return (await blobHead(pathname)).size
+    const info = await blobHead(pathname)
+    return { size: info.size, etag: info.etag ?? null }
   } catch {
+    return null
+  }
+}
+
+/** Size of a stored file, or null when it is not there. */
+export async function storedFileSize(pathname: string): Promise<number | null> {
+  return (await storedFileInfo(pathname))?.size ?? null
+}
+
+/** The first bytes of a stored file, to check what it really is. */
+export async function storedFileStart(pathname: string, bytes = 32): Promise<Uint8Array | null> {
+  try {
+    const file = await readStoredFile(pathname, { range: `bytes=0-${bytes - 1}` })
+    if (!file || file === 'range' || !file.stream) return null
+    const reader = file.stream.getReader()
+    const out = new Uint8Array(bytes)
+    let at = 0
+    while (at < bytes) {
+      const { done, value } = await reader.read()
+      if (done || !value) break
+      const take = value.subarray(0, bytes - at)
+      out.set(take, at)
+      at += take.length
+    }
+    reader.cancel().catch(() => {})
+    return out.subarray(0, at)
+  } catch (error) {
+    console.error('Storage file check failed:', pathname, error)
     return null
   }
 }
@@ -309,7 +344,7 @@ export async function removeStoredFiles(paths: (string | null | undefined)[]) {
 export async function sendStoredFile(
   pathname: string,
   request: Request,
-  opts: { cache: string; type?: string; download?: string },
+  opts: { cache: string; type?: string; download?: string; etag?: string | null },
 ) {
   const range = request.headers.get('range')
   const base: Record<string, string> = { 'Cache-Control': opts.cache, 'Accept-Ranges': 'bytes' }
@@ -318,6 +353,11 @@ export async function sendStoredFile(
     const file = await readStoredFile(pathname, { range, ifNoneMatch: request.headers.get('if-none-match') })
     if (!file) return new NextResponse('Not found', { status: 404 })
     if (file === 'range') return new NextResponse(null, { status: 416, headers: base })
+    // Replaced after the upload finished (e.g. after the host approved it): don't serve the swap.
+    if (opts.etag && file.etag && file.etag !== opts.etag) {
+      file.stream?.cancel().catch(() => {})
+      return new NextResponse('Not found', { status: 404 })
+    }
     const headers = { ...base, ...file.headers, ...(file.etag ? { ETag: file.etag } : {}) }
     if (file.status === 304) return new NextResponse(null, { status: 304, headers })
     return new NextResponse(file.stream, {

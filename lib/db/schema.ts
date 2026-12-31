@@ -303,6 +303,9 @@ export const albumItems = pgTable('album_items', {
   w: integer('w').notNull().default(1200),
   h: integer('h').notNull().default(1200),
   duration: real('duration'),
+  // Blob ETag of each file when the upload finished. A file replaced later (with a leftover
+  // upload token) no longer matches and is not served. Null for items from before this check.
+  etags: jsonb('etags').$type<Record<string, string>>(),
   createdAt: timestamp('createdAt', { withTimezone: true }).notNull().defaultNow(),
 })
 
