@@ -8,10 +8,10 @@ Animated invites, one-link RSVPs, a shared photo album and party games for the T
 Self-host it for free, or use it free at **[seeya.events](https://seeya.events)**.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![Build](https://img.shields.io/github/actions/workflow/status/rithesh-commits/seeya-oss/ci.yml?branch=main&label=build)](https://github.com/rithesh-commits/seeya-oss/actions/workflows/ci.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/rithedotsh/seeya-oss/ci.yml?branch=main&label=build)](https://github.com/rithedotsh/seeya-oss/actions/workflows/ci.yml)
 [![Self-host with Docker](https://img.shields.io/badge/self--host-Docker-2496ED?logo=docker&logoColor=white)](#quick-start)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
-[![GitHub stars](https://img.shields.io/github/stars/rithesh-commits/seeya-oss?style=flat&logo=github)](https://github.com/rithesh-commits/seeya-oss/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/rithedotsh/seeya-oss?style=flat&logo=github)](https://github.com/rithedotsh/seeya-oss/stargazers)
 
 [Try it](https://seeya.events) · [Watch the 1-minute demo](docs/media/demo.mp4) · [Self-host](#quick-start) · [Roadmap](#roadmap) · [Contribute](CONTRIBUTING.md)
 
@@ -48,7 +48,7 @@ New Year's, baby showers, game nights.
 | Kids' ages, food and allergies per family | ✅      | ❌           | ❌             | ❌       | ❌     |
 
 <sub>Based on each product's public pages in December 2026. If something here is wrong
-or out of date, please [open an issue](https://github.com/rithesh-commits/seeya-oss/issues/new/choose)
+or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
 and we'll fix it.</sub>
 
 ## Features
@@ -105,7 +105,7 @@ in your choice of colors.
 You need Docker and about 1 GB of memory.
 
 ```bash
-git clone https://github.com/rithesh-commits/seeya-oss.git
+git clone https://github.com/rithedotsh/seeya-oss.git
 cd seeya-oss
 cp .env.example .env
 # In .env, set BETTER_AUTH_SECRET (run: openssl rand -base64 32) and SITE_URL
@@ -113,7 +113,7 @@ docker compose up -d
 ```
 
 Open http://localhost:3000 and create your host account. This pulls the prebuilt image
-(`ghcr.io/rithesh-commits/seeya`, for amd64 and arm64, so a Raspberry Pi works too). Postgres
+(`ghcr.io/rithedotsh/seeya`, for amd64 and arm64, so a Raspberry Pi works too). Postgres
 runs next to the app, and the tables are created on first start. To build from source
 instead, run `docker compose up -d --build`.
 
@@ -129,7 +129,7 @@ photo in it is invented.
 
 ### Or deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frithesh-commits%2Fseeya-oss&env=DATABASE_URL,BETTER_AUTH_SECRET,CONTACT_EMAIL&envDescription=A%20Postgres%20URL%20(Neon%20works%20well)%2C%20a%20random%20secret%2C%20and%20the%20email%20shown%20on%20your%20privacy%20page&envLink=https%3A%2F%2Fgithub.com%2Frithesh-commits%2Fseeya-oss%2Fblob%2Fmain%2F.env.example&project-name=seeya&repository-name=seeya)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frithedotsh%2Fseeya-oss&env=DATABASE_URL,BETTER_AUTH_SECRET,CONTACT_EMAIL&envDescription=A%20Postgres%20URL%20(Neon%20works%20well)%2C%20a%20random%20secret%2C%20and%20the%20email%20shown%20on%20your%20privacy%20page&envLink=https%3A%2F%2Fgithub.com%2Frithedotsh%2Fseeya-oss%2Fblob%2Fmain%2F.env.example&project-name=seeya&repository-name=seeya)
 
 You'll need a Postgres database (a free [Neon](https://neon.tech) one is fine) and a
 [Vercel Blob](https://vercel.com/docs/vercel-blob) store for photos. The tables are
@@ -278,13 +278,13 @@ the free edition will never need anything in `/ee` to work.
 - [ ] Translations
 - [ ] One-click deploys for Railway, Render and Fly.io
 
-Have an idea? [Open a feature request](https://github.com/rithesh-commits/seeya-oss/issues/new/choose).
+Have an idea? [Open a feature request](https://github.com/rithedotsh/seeya-oss/issues/new/choose).
 
 ## Contributing
 
 New invite themes, party games, translations, accessibility fixes and bug reports are
 all welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and look for issues labeled
-[`good first issue`](https://github.com/rithesh-commits/seeya-oss/labels/good%20first%20issue).
+[`good first issue`](https://github.com/rithedotsh/seeya-oss/labels/good%20first%20issue).
 
 Pull requests need the [Contributor License Agreement](CLA.md) box ticked. You keep the
 copyright to your work. The CLA only lets the project also offer the code under the
@@ -295,7 +295,7 @@ see [SECURITY.md](SECURITY.md).
 
 ## Star history
 
-[![Star history chart](https://api.star-history.com/svg?repos=rithesh-commits/seeya-oss&type=Date)](https://star-history.com/#rithesh-commits/seeya-oss&Date)
+[![Star history chart](https://api.star-history.com/svg?repos=rithedotsh/seeya-oss&type=Date)](https://star-history.com/#rithedotsh/seeya-oss&Date)
 
 ## License
 

@@ -6,7 +6,7 @@
 services:
   app:
     # The prebuilt image. To build from this folder instead: docker compose up -d --build
-    image: ghcr.io/rithesh-commits/seeya:${SEEYA_VERSION:-latest}
+    image: ghcr.io/rithedotsh/seeya:${SEEYA_VERSION:-latest}
     build: .
     restart: unless-stopped
     ports:

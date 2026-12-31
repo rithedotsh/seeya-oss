@@ -1,4 +1,4 @@
-# Seeya self-hosted image. Prebuilt: ghcr.io/rithesh-commits/seeya. Build: docker build -t seeya .
+# Seeya self-hosted image. Prebuilt: ghcr.io/rithedotsh/seeya. Build: docker build -t seeya .
 # Easiest way to run it is docker compose (see docker-compose.yml and README).
 # Nothing about your install is baked in: SITE_URL and every other setting are read when
 # the container starts, so the same image works for any domain.

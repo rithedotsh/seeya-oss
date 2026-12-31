@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to report this. Please don't include real guest names, phone numbers or photos.
-        Found a security problem? Don't open an issue. See [SECURITY.md](https://github.com/rithesh-commits/seeya-oss/blob/main/SECURITY.md).
+        Found a security problem? Don't open an issue. See [SECURITY.md](https://github.com/rithedotsh/seeya-oss/blob/main/SECURITY.md).
   - type: textarea
     id: what
     attributes:

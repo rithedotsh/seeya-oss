@@ -34,7 +34,7 @@ import { features } from '@/lib/features'
 import { getSession } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
-const REPO_URL = 'https://github.com/rithesh-commits/seeya-oss'
+const REPO_URL = 'https://github.com/rithedotsh/seeya-oss'
 
 const steps = [
   {

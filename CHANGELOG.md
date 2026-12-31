@@ -41,4 +41,4 @@ The first open source release.
 - A demo party seed (`pnpm db:seed`) with made-up guests and generated photos.
 - Open core split: text-message confirmations live in `/ee` under a commercial license.
 
-[1.0.0]: https://github.com/rithesh-commits/seeya-oss/releases/tag/v1.0.0
+[1.0.0]: https://github.com/rithedotsh/seeya-oss/releases/tag/v1.0.0
