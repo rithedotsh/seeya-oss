@@ -109,7 +109,6 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
             {when.year}
           </div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={coverUrl} width={photoW} height={photoH} style={{ borderRadius: 10, objectFit: 'cover' }} alt="" />
         )}
       </div>
@@ -171,7 +170,6 @@ export async function GET(request: Request, ctx: { params: Promise<{ slug: strin
         boxShadow: `8px 8px 0 ${INK}`,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={qr} width={story ? 220 : 160} height={story ? 220 : 160} alt="" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', fontFamily: 'Bricolage', fontSize: story ? 52 : 40 }}>Scan to RSVP</div>

@@ -103,7 +103,6 @@ export function GifMaker({ photos, defaultCaption }: { photos: Photo[]; defaultC
   if (gif) {
     return (
       <div className="flex flex-col gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={gif.url} alt="Your party GIF" className="max-h-80 self-start rounded-lg sticker-sm" />
         <p className="text-sm text-muted-foreground">{(gif.blob.size / 1024 / 1024).toFixed(1)} MB</p>
         <div className="flex flex-wrap gap-2">
@@ -141,7 +140,6 @@ export function GifMaker({ photos, defaultCaption }: { photos: Photo[]; defaultC
                   n >= 0 && 'ring-4 ring-event',
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.thumb} alt="" loading="lazy" className="size-full object-cover" />
                 {n >= 0 && (
                   <span className="absolute top-1 left-1 flex size-6 items-center justify-center rounded-full bg-event text-xs font-bold text-primary-foreground">

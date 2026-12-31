@@ -60,7 +60,6 @@ export function InviteCard({ link, message }: { link: string; message: string })
           </button>
         ))}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         key={src}
         src={src}
