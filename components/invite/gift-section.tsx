@@ -46,7 +46,7 @@ export function GiftSection({
         <a
           href={fundUrl}
           target="_blank"
-          rel="noreferrer"
+          rel="noreferrer nofollow ugc"
           className="press flex h-11 items-center justify-center gap-2 self-start rounded-full bg-event px-5 font-bold text-primary-foreground sticker-sm"
         >
           Chip in
@@ -82,7 +82,7 @@ export function GiftSection({
                   <a
                     href={g.url}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noreferrer nofollow ugc"
                     className="text-xs font-semibold text-event underline underline-offset-2"
                   >
                     See it

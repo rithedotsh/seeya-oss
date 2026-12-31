@@ -12,7 +12,8 @@ function stamp(date: Date) {
 }
 
 function escapeIcs(value: string) {
-  return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1')
+  // \r too: a bare carriage return can start a new line in some calendar apps.
+  return value.replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n').replace(/([,;])/g, '\\$1')
 }
 
 function foldLine(line: string) {

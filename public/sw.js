@@ -22,7 +22,9 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = new URL(event.notification.data?.url || '/events', self.location.origin).href
+  let url = new URL(event.notification.data?.url || '/events', self.location.origin).href
+  // Only ever open Seeya's own pages from a notification.
+  if (new URL(url).origin !== self.location.origin) url = new URL('/events', self.location.origin).href
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       for (const win of windows) {
