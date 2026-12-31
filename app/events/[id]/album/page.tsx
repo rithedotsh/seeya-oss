@@ -7,6 +7,7 @@ import { SlideshowPicker } from '@/components/album/slideshow-picker'
 import { ConfirmAction } from '@/components/confirm-action'
 import { CopyButton } from '@/components/share-panel'
 import { Button } from '@/components/ui/button'
+import { CopyMenuItem, Menu, MenuLink } from '@/components/ui/menu'
 import { getOrCreateAlbum, slideshowIds, zipParts } from '@/lib/album'
 import { formatBytes } from '@/lib/album-media'
 import { db } from '@/lib/db'
@@ -97,14 +98,16 @@ export default async function AlbumHostPage({ params }: { params: Promise<{ id: 
         >
           <div className="truncate rounded-lg bg-muted px-3 py-2 font-mono text-xs">{link}</div>
           <div className="flex flex-wrap items-center gap-2">
-            <CopyButton text={link} label="Copy link" variant="default" />
-            <CopyButton text={message} label="Copy message" />
-            <Button variant="outline" size="sm" render={<a href={whatsappHref(null, message)} target="_blank" rel="noreferrer" />}>
-              <MessageCircle aria-hidden="true" /> WhatsApp
-            </Button>
+            <CopyButton text={message} label="Copy link and password" variant="default" />
             <Button variant="outline" size="sm" render={<a href={`/a/${album.token}`} target="_blank" rel="noreferrer" />}>
               <ExternalLink aria-hidden="true" /> Open album
             </Button>
+            <Menu label="More ways to share the album">
+              <MenuLink newTab href={whatsappHref(null, message)}>
+                <MessageCircle aria-hidden="true" /> Send on WhatsApp
+              </MenuLink>
+              <CopyMenuItem text={link}>Copy just the link</CopyMenuItem>
+            </Menu>
           </div>
           <PinForm eventId={event.id} pin={album.pin} />
           <details className="text-sm">

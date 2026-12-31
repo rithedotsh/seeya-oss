@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Baby, Camera, PenLine, Users } from 'lucide-react'
+import { Camera, Gamepad2, PenLine, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type Shown = { album: boolean; games: boolean }
@@ -12,12 +12,12 @@ function useTabs(id: string, shown: Shown) {
   const base = `/events/${id}`
   return [
     { href: base, label: 'Replies', icon: Users },
-    shown.games && { href: `${base}/game`, label: 'Game', icon: Baby },
+    shown.games && { href: `${base}/game`, label: 'Games', icon: Gamepad2 },
     shown.album && { href: `${base}/album`, label: 'Album', icon: Camera },
     { href: `${base}/edit`, label: 'Invite', icon: PenLine },
   ]
     .filter((t) => !!t)
-    .map((t) => ({ ...t, active: pathname === t.href }))
+    .map((t) => ({ ...t, active: pathname === t.href || (t.href !== base && pathname.startsWith(`${t.href}/`)) }))
 }
 
 export function EventTabs({ id, shown }: { id: string; shown: Shown }) {

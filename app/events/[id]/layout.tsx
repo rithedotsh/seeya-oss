@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import QRCode from 'qrcode'
 import { ChevronLeft, ExternalLink } from 'lucide-react'
 import { EventTabs } from '@/components/event-tabs'
+import { ShareDialog } from '@/components/share-panel'
 import { Button } from '@/components/ui/button'
 import { features } from '@/lib/features'
-import { accentOf, formatDay, formatTimeRange } from '@/lib/event-utils'
-import { getOwnedEvent, requireUser } from '@/lib/session'
+import { accentOf, formatDay, formatTimeRange, inviteMessage } from '@/lib/event-utils'
+import { getOrigin, getOwnedEvent, requireUser } from '@/lib/session'
 
 export default async function EventLayout({
   children,
@@ -17,6 +19,8 @@ export default async function EventLayout({
   const user = await requireUser()
   const event = await getOwnedEvent(id, user.id)
   const accent = accentOf(event.accent)
+  const link = `${await getOrigin()}/i/${event.slug}`
+  const qr = await QRCode.toDataURL(link, { margin: 1, width: 320 })
 
   return (
     <div
@@ -49,14 +53,13 @@ export default async function EventLayout({
             )}
           </p>
         </div>
-        <Button
-          variant="outline"
-          className="self-start sm:self-auto"
-          render={<a href={`/i/${event.slug}`} target="_blank" rel="noreferrer" />}
-        >
-          <ExternalLink aria-hidden="true" />
-          View invite
-        </Button>
+        <div className="flex gap-2 self-start sm:self-auto">
+          <ShareDialog link={link} qr={qr} message={inviteMessage(event, link)} />
+          <Button variant="outline" render={<a href={`/i/${event.slug}`} target="_blank" rel="noreferrer" />}>
+            <ExternalLink aria-hidden="true" />
+            View invite
+          </Button>
+        </div>
       </div>
       <EventTabs id={event.id} shown={{ album: features.album, games: features.games }} />
       {children}

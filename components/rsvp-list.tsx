@@ -2,11 +2,11 @@
 
 import { useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { Copy as DuplicateIcon, EyeOff, MessageCircle, RotateCcw } from 'lucide-react'
+import { Check, Copy, CopyX as DuplicateIcon, EyeOff, MessageCircle, RotateCcw } from 'lucide-react'
 import { hideRsvp, restoreRsvp } from '@/app/actions/rsvp'
 import { ConfirmAction } from '@/components/confirm-action'
-import { CopyButton } from '@/components/share-panel'
 import { Button } from '@/components/ui/button'
+import { Menu, MenuItem, MenuLink, MenuSeparator } from '@/components/ui/menu'
 import { whatsappHref } from '@/lib/event-utils'
 import type { Question, RsvpRow } from '@/lib/db/schema'
 import { cn } from '@/lib/utils'
@@ -68,7 +68,8 @@ export function RsvpTable({
       <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter replies">
         {(Object.keys(FILTERS) as FilterKey[]).map((key) => {
           const count = rsvps.filter(FILTERS[key].test).length
-          if (key === 'hidden' && count === 0) return null
+          // Empty filters are noise; All, Going and whichever is selected always show.
+          if (count === 0 && key !== 'all' && key !== 'going' && key !== filter) return null
           return (
             <button
               key={key}
@@ -134,13 +135,13 @@ function ReplyCard({
   const answered = questions.filter((q) => r.answers[q.id])
   // The guest's private link back to their own reply, for when they lose it.
   const replyLink = `${origin}/r/${r.editToken}`
-  const firstName = r.name.split(/\s/)[0]
   const coming = r.status !== 'no'
   const kids = (r.kidsDetails ?? []).filter((k) => k.age !== null || k.gender)
   const editedSinceHidden = r.hiddenAt && new Date(r.updatedAt) > new Date(r.hiddenAt)
 
   return (
-    <li className={cn('flex flex-col gap-3 p-4', r.hiddenAt && 'bg-muted/40')}>
+    <li className={cn('relative flex flex-col gap-3 p-4 pr-14', r.hiddenAt && 'bg-muted/40')}>
+      <ReplyMenu eventId={eventId} r={r} others={others} replyLink={replyLink} title={title} />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-bold">{r.name}</span>
@@ -194,51 +195,94 @@ function ReplyCard({
         </dl>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <CopyButton text={replyLink} label="Copy reply link" size="sm" />
+      {r.hiddenAt && (
+        <form action={restoreRsvp.bind(null, eventId, r.id)} className="self-start">
+          <PendingButton icon={<RotateCcw aria-hidden="true" />} label="Restore" pending="Restoring…" />
+        </form>
+      )}
+    </li>
+  )
+}
+
+// Everything a host rarely needs for one reply sits behind a single ⋯ button.
+function ReplyMenu({
+  eventId,
+  r,
+  others,
+  replyLink,
+  title,
+}: {
+  eventId: string
+  r: RsvpRow
+  others: RsvpRow[]
+  replyLink: string
+  title: string
+}) {
+  const hideDialog = useRef<HTMLDialogElement>(null)
+  const dupDialog = useRef<HTMLDialogElement>(null)
+  const [copied, setCopied] = useState(false)
+  const firstName = r.name.split(/\s/)[0]
+
+  return (
+    <div className="absolute top-3 right-3 flex items-center gap-1">
+      {copied && (
+        <span role="status" className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+          <Check className="size-3.5" aria-hidden="true" />
+          Link copied
+        </span>
+      )}
+      <Menu label={`More for ${r.name}`}>
+        <MenuItem
+          onClick={async () => {
+            await navigator.clipboard.writeText(replyLink)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1800)
+          }}
+        >
+          <Copy aria-hidden="true" />
+          Copy their reply link
+        </MenuItem>
         {r.phone && (
-          <Button
-            variant="outline"
-            size="sm"
-            render={
-              <a
-                href={whatsappHref(
-                  r.phone,
-                  `Hi ${firstName}! Here's your link to see or change your reply for ${title}: ${replyLink}`,
-                )}
-                target="_blank"
-                rel="noreferrer"
-              />
-            }
+          <MenuLink
+            newTab
+            href={whatsappHref(
+              r.phone,
+              `Hi ${firstName}! Here's your link to see or change your reply for ${title}: ${replyLink}`,
+            )}
           >
             <MessageCircle aria-hidden="true" />
-            WhatsApp link
-          </Button>
+            Send it on WhatsApp
+          </MenuLink>
         )}
-        <div className="ml-auto flex items-center gap-1">
-          {r.hiddenAt ? (
-            <form action={restoreRsvp.bind(null, eventId, r.id)}>
-              <PendingButton icon={<RotateCcw aria-hidden="true" />} label="Restore" pending="Restoring…" />
-            </form>
-          ) : (
-            <>
-              {others.length > 0 && <MarkDuplicate eventId={eventId} r={r} others={others} />}
-              <ConfirmAction
-                action={hideRsvp.bind(null, eventId, r.id, null)}
-                title={`Hide ${r.name}'s reply?`}
-                body={`It comes off this list and out of every count. Nothing is deleted: find it under the Hidden filter and restore it anytime. ${firstName} can still open their reply link.`}
-                confirmLabel="Hide reply"
-                variant="ghost"
-                size="sm"
-              >
-                <EyeOff aria-hidden="true" />
-                Hide
-              </ConfirmAction>
-            </>
-          )}
-        </div>
-      </div>
-    </li>
+        {!r.hiddenAt && (
+          <>
+            <MenuSeparator />
+            {others.length > 0 && (
+              <MenuItem onClick={() => dupDialog.current?.showModal()}>
+                <DuplicateIcon aria-hidden="true" />
+                Mark as duplicate
+              </MenuItem>
+            )}
+            <MenuItem destructive onClick={() => hideDialog.current?.showModal()}>
+              <EyeOff aria-hidden="true" />
+              Hide reply
+            </MenuItem>
+          </>
+        )}
+      </Menu>
+      {!r.hiddenAt && (
+        <>
+          {others.length > 0 && <MarkDuplicate eventId={eventId} r={r} others={others} dialog={dupDialog} />}
+          <ConfirmAction
+            dialogRef={hideDialog}
+            action={hideRsvp.bind(null, eventId, r.id, null)}
+            title={`Hide ${r.name}'s reply?`}
+            body={`It comes off this list and out of every count. Nothing is deleted: find it under the Hidden filter and restore it anytime. ${firstName} can still open their reply link.`}
+            confirmLabel="Hide reply"
+          />
+        </>
+      )}
+    </div>
   )
 }
 
@@ -252,17 +296,22 @@ function PendingButton({ icon, label, pending }: { icon: React.ReactNode; label:
   )
 }
 
-function MarkDuplicate({ eventId, r, others }: { eventId: string; r: RsvpRow; others: RsvpRow[] }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+function MarkDuplicate({
+  eventId,
+  r,
+  others,
+  dialog,
+}: {
+  eventId: string
+  r: RsvpRow
+  others: RsvpRow[]
+  dialog: React.RefObject<HTMLDialogElement | null>
+}) {
   const [keep, setKeep] = useState('')
   const close = () => dialog.current?.close()
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => dialog.current?.showModal()}>
-        <DuplicateIcon aria-hidden="true" />
-        Duplicate
-      </Button>
       <dialog
         ref={dialog}
         onClick={(e) => e.target === dialog.current && close()}

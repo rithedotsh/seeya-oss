@@ -12,6 +12,8 @@ type Props = Omit<React.ComponentProps<typeof Button>, 'action' | 'onClick' | 't
   title: string
   body: string
   confirmLabel: string
+  /** Open the dialog from somewhere else, such as a menu item. Leave out children to show no button. */
+  dialogRef?: React.RefObject<HTMLDialogElement | null>
 }
 
 function ConfirmButton({ label }: { label: string }) {
@@ -29,15 +31,18 @@ function ConfirmButton({ label }: { label: string }) {
 }
 
 // Wraps a destructive button so nothing is removed until the host confirms in a dialog.
-export function ConfirmAction({ action, onConfirm, title, body, confirmLabel, children, ...trigger }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
+export function ConfirmAction({ action, onConfirm, title, body, confirmLabel, children, dialogRef, ...trigger }: Props) {
+  const ownDialog = useRef<HTMLDialogElement>(null)
+  const dialog = dialogRef ?? ownDialog
   const close = () => dialog.current?.close()
 
   return (
     <>
-      <Button type="button" {...trigger} onClick={() => dialog.current?.showModal()}>
-        {children}
-      </Button>
+      {children !== undefined && (
+        <Button type="button" {...trigger} onClick={() => dialog.current?.showModal()}>
+          {children}
+        </Button>
+      )}
       <dialog
         ref={dialog}
         onClick={(e) => e.target === dialog.current && close()}

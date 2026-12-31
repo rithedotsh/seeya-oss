@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, Plus, Trash2 } from 'lucide-react'
 import { updateEvent, type SaveState } from '@/app/actions/events'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -123,48 +123,6 @@ export function EventEditor({ event }: { event: EditorEvent }) {
         </label>
       </Fieldset>
 
-      <Fieldset legend="Guests">
-        <label className="flex items-start gap-3 text-sm md:col-span-2">
-          <input type="checkbox" name="showGuests" defaultChecked={event.showGuests} className={cn(checkboxClass, 'mt-0.5')} />
-          <span className="leading-relaxed">
-            <span className="font-medium">Show who&rsquo;s coming on the invite.</span>{' '}
-            <span className="text-muted-foreground">First names and last initials of guests who said yes.</span>
-          </span>
-        </label>
-        <label className="flex items-start gap-3 text-sm md:col-span-2">
-          <input type="checkbox" name="comments" defaultChecked={event.comments} className={cn(checkboxClass, 'mt-0.5')} />
-          <span className="leading-relaxed">
-            <span className="font-medium">Let guests comment on the invite.</span>{' '}
-            <span className="text-muted-foreground">You can delete any comment from the invite page.</span>
-          </span>
-        </label>
-        <label className="flex items-start gap-3 text-sm md:col-span-2">
-          <input type="checkbox" name="emailGuests" defaultChecked={event.emailGuests} className={cn(checkboxClass, 'mt-0.5')} />
-          <span className="leading-relaxed">
-            <span className="font-medium">Email guests a reminder the day before, and a link when the album is up.</span>{' '}
-            <span className="text-muted-foreground">Only guests who add their email when they reply.</span>
-          </span>
-        </label>
-      </Fieldset>
-
-      <Fieldset legend="Photos">
-        <Field
-          label="Shared photo album"
-          id="photoAlbumUrl"
-          className="md:col-span-2"
-          hint="Google Photos, iCloud or Dropbox link where guests can add and see party photos"
-        >
-          <Input
-            id="photoAlbumUrl"
-            name="photoAlbumUrl"
-            type="url"
-            inputMode="url"
-            defaultValue={event.photoAlbumUrl}
-            placeholder="https://photos.app.goo.gl/…"
-          />
-        </Field>
-      </Fieldset>
-
       <Fieldset legend="The invite">
         <Field label="Details" id="description" className="md:col-span-2" hint="What to expect, what to bring, parking">
           <Textarea id="description" name="description" defaultValue={event.description} rows={5} />
@@ -244,121 +202,177 @@ export function EventEditor({ event }: { event: EditorEvent }) {
         </Field>
       </Fieldset>
 
-      <section className="flex flex-col gap-4">
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold">Questions for guests</h2>
-            <p className="text-sm text-muted-foreground">
-              Name, adults and kids, each kid’s age and gender, food preference and allergies are always asked.
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setQuestions((qs) => [...qs, newQuestion()])}
-            disabled={questions.length >= 12}
-          >
-            <Plus aria-hidden="true" />
-            Add question
-          </Button>
+      <details className="group flex flex-col gap-8 rounded-2xl border-2 border-dashed border-foreground/25 p-4 open:border-solid open:border-transparent open:p-0">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 group-open:mb-8 [&::-webkit-details-marker]:hidden">
+          <span className="flex flex-col">
+            <span className="text-lg font-semibold">More options</span>
+            <span className="text-sm text-muted-foreground">
+              Who&rsquo;s coming list, comments, reminder emails, photo album link and extra questions
+            </span>
+          </span>
+          <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="flex flex-col gap-8">
+          <Fieldset legend="Guests">
+            <label className="flex items-start gap-3 text-sm md:col-span-2">
+              <input type="checkbox" name="showGuests" defaultChecked={event.showGuests} className={cn(checkboxClass, 'mt-0.5')} />
+              <span className="leading-relaxed">
+                <span className="font-medium">Show who&rsquo;s coming on the invite.</span>{' '}
+                <span className="text-muted-foreground">First names and last initials of guests who said yes.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 text-sm md:col-span-2">
+              <input type="checkbox" name="comments" defaultChecked={event.comments} className={cn(checkboxClass, 'mt-0.5')} />
+              <span className="leading-relaxed">
+                <span className="font-medium">Let guests comment on the invite.</span>{' '}
+                <span className="text-muted-foreground">You can delete any comment from the invite page.</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 text-sm md:col-span-2">
+              <input type="checkbox" name="emailGuests" defaultChecked={event.emailGuests} className={cn(checkboxClass, 'mt-0.5')} />
+              <span className="leading-relaxed">
+                <span className="font-medium">Email guests a reminder the day before, and a link when the album is up.</span>{' '}
+                <span className="text-muted-foreground">Only guests who add their email when they reply.</span>
+              </span>
+            </label>
+          </Fieldset>
+
+          <Fieldset legend="Photos">
+            <Field
+              label="Shared photo album"
+              id="photoAlbumUrl"
+              className="md:col-span-2"
+              hint="Google Photos, iCloud or Dropbox link where guests can add and see party photos"
+            >
+              <Input
+                id="photoAlbumUrl"
+                name="photoAlbumUrl"
+                type="url"
+                inputMode="url"
+                defaultValue={event.photoAlbumUrl}
+                placeholder="https://photos.app.goo.gl/…"
+              />
+            </Field>
+          </Fieldset>
+
+          <section className="flex flex-col gap-4">
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-semibold">Questions for guests</h2>
+                <p className="text-sm text-muted-foreground">
+                  Name, adults and kids, each kid’s age and gender, food preference and allergies are always asked.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setQuestions((qs) => [...qs, newQuestion()])}
+                disabled={questions.length >= 12}
+              >
+                <Plus aria-hidden="true" />
+                Add question
+              </Button>
+            </div>
+            {questions.length === 0 && (
+              <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                No extra questions.
+              </p>
+            )}
+            <ol className="flex flex-col gap-3">
+              {questions.map((q, i) => (
+                <li key={q.id} className="flex flex-col gap-3 rounded-xl bg-card p-4 sticker">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="flex flex-1 flex-col gap-2">
+                      <Label htmlFor={`q-${q.id}`}>Question</Label>
+                      <Input
+                        id={`q-${q.id}`}
+                        value={q.label}
+                        onChange={(e) => updateQ(i, { label: e.target.value })}
+                        placeholder="Can you bring a dish?"
+                      />
+                    </div>
+                    <div className="flex flex-col gap-2 sm:w-40">
+                      <Label htmlFor={`qt-${q.id}`}>Answer type</Label>
+                      <select
+                        id={`qt-${q.id}`}
+                        value={q.type}
+                        onChange={(e) => updateQ(i, { type: e.target.value as Question['type'] })}
+                        className={selectClass}
+                      >
+                        <option value="text">Short text</option>
+                        <option value="yesno">Yes or no</option>
+                        <option value="choice">Pick one</option>
+                      </select>
+                    </div>
+                  </div>
+                  {q.type === 'choice' && (
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor={`qo-${q.id}`}>Choices, separated by commas</Label>
+                      <Input
+                        id={`qo-${q.id}`}
+                        defaultValue={(q.options ?? []).join(', ')}
+                        onBlur={(e) =>
+                          updateQ(i, {
+                            options: e.target.value
+                              .split(',')
+                              .map((s) => s.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                        placeholder="Pizza, Pasta, No preference"
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={q.required}
+                        onChange={(e) => updateQ(i, { required: e.target.checked })}
+                        className={checkboxClass}
+                      />
+                      Required
+                    </label>
+                    <div className="flex gap-1">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Move up"
+                        disabled={i === 0}
+                        onClick={() => moveQ(i, -1)}
+                      >
+                        <ArrowUp aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Move down"
+                        disabled={i === questions.length - 1}
+                        onClick={() => moveQ(i, 1)}
+                      >
+                        <ArrowDown aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Remove question"
+                        onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== i))}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
         </div>
-        {questions.length === 0 && (
-          <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            No extra questions.
-          </p>
-        )}
-        <ol className="flex flex-col gap-3">
-          {questions.map((q, i) => (
-            <li key={q.id} className="flex flex-col gap-3 rounded-xl bg-card p-4 sticker">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                <div className="flex flex-1 flex-col gap-2">
-                  <Label htmlFor={`q-${q.id}`}>Question</Label>
-                  <Input
-                    id={`q-${q.id}`}
-                    value={q.label}
-                    onChange={(e) => updateQ(i, { label: e.target.value })}
-                    placeholder="Can you bring a dish?"
-                  />
-                </div>
-                <div className="flex flex-col gap-2 sm:w-40">
-                  <Label htmlFor={`qt-${q.id}`}>Answer type</Label>
-                  <select
-                    id={`qt-${q.id}`}
-                    value={q.type}
-                    onChange={(e) => updateQ(i, { type: e.target.value as Question['type'] })}
-                    className={selectClass}
-                  >
-                    <option value="text">Short text</option>
-                    <option value="yesno">Yes or no</option>
-                    <option value="choice">Pick one</option>
-                  </select>
-                </div>
-              </div>
-              {q.type === 'choice' && (
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor={`qo-${q.id}`}>Choices, separated by commas</Label>
-                  <Input
-                    id={`qo-${q.id}`}
-                    defaultValue={(q.options ?? []).join(', ')}
-                    onBlur={(e) =>
-                      updateQ(i, {
-                        options: e.target.value
-                          .split(',')
-                          .map((s) => s.trim())
-                          .filter(Boolean),
-                      })
-                    }
-                    placeholder="Pizza, Pasta, No preference"
-                  />
-                </div>
-              )}
-              <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={q.required}
-                    onChange={(e) => updateQ(i, { required: e.target.checked })}
-                    className={checkboxClass}
-                  />
-                  Required
-                </label>
-                <div className="flex gap-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Move up"
-                    disabled={i === 0}
-                    onClick={() => moveQ(i, -1)}
-                  >
-                    <ArrowUp aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Move down"
-                    disabled={i === questions.length - 1}
-                    onClick={() => moveQ(i, 1)}
-                  >
-                    <ArrowDown aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Remove question"
-                    onClick={() => setQuestions((qs) => qs.filter((_, j) => j !== i))}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      </details>
 
       <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-border bg-background/95 px-4 py-3 backdrop-blur">
         <Button type="submit" size="lg" disabled={pending}>

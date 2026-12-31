@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { AdminNav } from '@/components/admin-nav'
 import { AppHeader } from '@/components/app-header'
 import { ADMIN_TZ, loadAdminStats, type AdminStats } from '@/lib/admin-stats'
 import { insightsEnabled } from '@/lib/insights'
@@ -48,10 +49,10 @@ export default async function AdminPage() {
           <p className="text-sm text-muted-foreground">
             Visits and clicks are counted without cookies or IP addresses. Days are in {ADMIN_TZ}.
           </p>
-          <a href="/admin/reports" className="text-sm font-semibold underline underline-offset-4">
-            Reported content and blocks
-          </a>
         </div>
+        <AdminNav current="overview" />
+
+        {s.alerts.length > 0 && <Alerts alerts={s.alerts} />}
 
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Totals">
           <Stat label="Hosts" value={t.hosts} sub={`+${t.hosts7} this week · +${t.hosts1} today`} />
@@ -59,8 +60,6 @@ export default async function AdminPage() {
           <Stat label="Parties" value={t.parties} sub={`+${t.parties7} this week`} />
           <Stat label="Guest replies" value={t.replies} sub={`+${t.replies7} this week`} />
         </section>
-
-        {s.alerts.length > 0 && <Alerts alerts={s.alerts} />}
 
         <section className="grid gap-4 md:grid-cols-2">
           <DayBars title="Sign-ups per day" days={s.signups} />
@@ -106,12 +105,15 @@ export default async function AdminPage() {
           </div>
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2">
-          <TopList title="Top pages this week" rows={s.routes.map((r) => ({ label: r.path, n: r.visitors, hint: `${num(r.views)} views` }))} unit="visitors" />
-          <TopList title="Clicks this week" rows={s.clicks.map((c) => ({ label: c.target, n: c.clicks }))} unit="clicks" />
-          <TopList title="Where visitors came from" rows={s.referrers.map((r) => ({ label: r.referrer, n: r.visitors }))} unit="visitors" empty="No outside links yet." />
-          <TopList title="Countries" rows={s.countries.map((c) => ({ label: c.country, n: c.visitors }))} unit="visitors" />
-          <TopList title="Devices" rows={s.devices.map((d) => ({ label: d.device, n: d.visitors }))} unit="visitors" />
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-2xl font-extrabold">Traffic this week</h2>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <TopList title="Top pages" rows={s.routes.map((r) => ({ label: r.path, n: r.visitors, hint: `${num(r.views)} views` }))} unit="visitors" />
+            <TopList title="Clicks" rows={s.clicks.map((c) => ({ label: c.target, n: c.clicks }))} unit="clicks" />
+            <TopList title="Where visitors came from" rows={s.referrers.map((r) => ({ label: r.referrer, n: r.visitors }))} unit="visitors" empty="No outside links yet." />
+            <TopList title="Countries" rows={s.countries.map((c) => ({ label: c.country, n: c.visitors }))} unit="visitors" />
+            <TopList title="Devices" rows={s.devices.map((d) => ({ label: d.device, n: d.visitors }))} unit="visitors" />
+          </div>
         </section>
 
         <section className="flex flex-col gap-3">
