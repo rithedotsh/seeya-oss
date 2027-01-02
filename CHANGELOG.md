@@ -30,6 +30,7 @@ All notable changes to Seeya are listed here. Versions follow [Semantic Versioni
 
 ### Fixed
 
+- Deleting a party now also deletes its cover photos and baby photos when files are kept on the server's disk or in S3. Before, only Vercel Blob copies were deleted.
 - Deleting a party now also deletes the comments on its invite.
 - Saving an invite no longer drops the end time of a party that ends at midnight or later.
 - A new party less than 9 days away no longer starts with replies already closed.
