@@ -74,8 +74,12 @@ milliseconds. No extra services to run. Every question, prompt and drawing word 
 | Animated, themed invites                | ✅        | ✅           | ✅             | ✅       | ❌     |
 | Shared photo album                      | ✅        | ✅           | –              | ✅       | ❌     |
 | TV slideshow and party games            | ✅        | –            | –              | –        | ❌     |
+| Co-hosts                                | ❌        | ✅           | ✅             | ✅       | –     |
+| One message to every guest at once      | ❌        | ✅           | ✅             | ✅       | –     |
+| Date poll                               | ❌        | –           | –             | ✅       | –     |
+| iPhone and Android apps                 | ❌        | ✅           | ✅             | ✅       | –     |
 
-<sub>Based on each product's public pages in December 2026. A dash means we found no mention of it. If something here is wrong
+<sub>Based on each product's public pages in December 2026 and January 2027. A dash means we found no mention of it. If something here is wrong
 or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
 and we'll fix it.</sub>
 
@@ -362,6 +366,7 @@ its print shop cost money, and the shop isn't part of this code.
 - [x] Seeya Games: trivia, a write-and-vote game, Most Likely To, a clue game and live drawing
 - [x] More games and question packs: Who Said It, Photo Bingo and more packs for the rest
 - [x] More invite themes, and a way for anyone to add one ([guide](themes/README.md))
+- [ ] Co-hosts, a guest limit with a waitlist, and your own questions in games
 - [ ] Translations
 - [ ] One-click deploys for Railway, Render and Fly.io
 
