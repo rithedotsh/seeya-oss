@@ -2,18 +2,17 @@
 
 <img src="docs/media/logo.png" alt="seeya!" width="260">
 
-### The open source Evite alternative
+### The open source Evite alternative, with party games for the TV
 
-Animated invites, one-link RSVPs, a shared photo album and party games for the TV.<br>
+Send an animated invite, collect replies from one link, share photos, and play games on everyone's phones.<br>
 Self-host it for free, or use it free at **[seeya.events](https://seeya.events)**.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 [![Build](https://img.shields.io/github/actions/workflow/status/rithedotsh/seeya-oss/ci.yml?branch=main&label=build)](https://github.com/rithedotsh/seeya-oss/actions/workflows/ci.yml)
 [![Self-host with Docker](https://img.shields.io/badge/self--host-Docker-2496ED?logo=docker&logoColor=white)](#quick-start)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
-[![GitHub stars](https://img.shields.io/github/stars/rithedotsh/seeya-oss?style=flat&logo=github)](https://github.com/rithedotsh/seeya-oss/stargazers)
 
-[Try it](https://seeya.events) · [Watch the 1-minute demo](docs/media/demo.mp4) · [Self-host](#quick-start) · [Roadmap](#roadmap) · [Contribute](CONTRIBUTING.md)
+[Open a sample party](https://seeya.events/demo) · [Play the games](https://seeya.events/games) · [Watch the 1-minute demo](docs/media/demo.mp4) · [Self-host](#quick-start) · [Roadmap](#roadmap) · [Contribute](CONTRIBUTING.md)
 
 <a href="docs/media/demo.mp4"><img src="docs/media/hero.gif" alt="A guest opens an animated invite and replies, guests share photos, and the TV runs a slideshow and a baby photo game" width="800"></a>
 
@@ -34,21 +33,6 @@ New Year's, baby showers, game nights.
   TV slideshow, and a baby photo guessing game played on everyone's phones.
 - **Your guests' data stays yours.** No ads, no tracking cookies, no data sales. A
   self-hosted install sends nothing to us or anyone else.
-
-### How it compares
-
-|                                         | **Seeya** | Evite (free) | Paperless Post | Partiful | Gathio |
-| --------------------------------------- | :-------: | :----------: | :------------: | :------: | :----: |
-| Open source                             | ✅        | ❌           | ❌             | ❌       | ✅     |
-| Self-host on your own server            | ✅        | ❌           | ❌             | ❌       | ✅     |
-| No ads shown to guests                  | ✅        | ❌           | ✅             | ✅       | ✅     |
-| Animated, themed invites                | ✅        | ✅           | ✅             | ✅       | ❌     |
-| Shared photo album                      | ✅        | ✅           | –              | ✅       | ❌     |
-| TV slideshow and party games            | ✅        | –            | –              | –        | ❌     |
-
-<sub>Based on each product's public pages in December 2026. A dash means we found no mention of it. If something here is wrong
-or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
-and we'll fix it.</sub>
 
 ## 🎮 Seeya Games
 
@@ -79,6 +63,21 @@ Under the hood, the rules are pure functions in [`lib/games/engine.ts`](lib/game
 race, and screens stay in sync by polling a tiny endpoint that answers "nothing changed" in a few
 milliseconds. No extra services to run. Every question, prompt and drawing word is in
 [`lib/games/content.ts`](lib/games/content.ts), so adding a pack is a one-file pull request.
+
+## How it compares
+
+|                                         | **Seeya** | Evite (free) | Paperless Post | Partiful | Gathio |
+| --------------------------------------- | :-------: | :----------: | :------------: | :------: | :----: |
+| Open source                             | ✅        | ❌           | ❌             | ❌       | ✅     |
+| Self-host on your own server            | ✅        | ❌           | ❌             | ❌       | ✅     |
+| No ads shown to guests                  | ✅        | ❌           | ✅             | ✅       | ✅     |
+| Animated, themed invites                | ✅        | ✅           | ✅             | ✅       | ❌     |
+| Shared photo album                      | ✅        | ✅           | –              | ✅       | ❌     |
+| TV slideshow and party games            | ✅        | –            | –              | –        | ❌     |
+
+<sub>Based on each product's public pages in December 2026. A dash means we found no mention of it. If something here is wrong
+or out of date, please [open an issue](https://github.com/rithedotsh/seeya-oss/issues/new/choose)
+and we'll fix it.</sub>
 
 ## Features
 
@@ -381,10 +380,6 @@ and offer the code under other licenses, while this repository stays AGPL.
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem,
 see [SECURITY.md](SECURITY.md).
-
-## Star history
-
-[![Star history chart](https://api.star-history.com/svg?repos=rithedotsh/seeya-oss&type=Date)](https://star-history.com/#rithedotsh/seeya-oss&Date)
 
 ## License
 
